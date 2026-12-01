@@ -3,7 +3,8 @@
 import { Grid, Box, Avatar } from "@mui/material";
 import AuthLogo from "@/app/(DashboardLayout)/layout/shared/logo/AuthLogo";
 import { CustomizerContext } from "@/app/context/customizerContext";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
+import { signOut, useSession } from "next-auth/react";
 import PageContainer from "@/components/container/PageContainer";
 import LoginForm from "@/ui/auth/LoginForm";
 import { useSearchParams } from "next/navigation";
@@ -14,6 +15,17 @@ export default function Login() {
 
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
+  const { status } = useSession();
+
+  // Arriving here because the session ended (row deleted, expired, browser or IP changed):
+  // its NextAuth cookie still reads as "authenticated", and anything that calls a protected
+  // API from this page would be sent back here again and again. Sign out without leaving
+  // the page, which clears the cookie.
+  useEffect(() => {
+    if (error && status === "authenticated") {
+      signOut({ redirect: false }).catch(() => undefined);
+    }
+  }, [error, status]);
 
   const getErrorMessage = () => {
     switch (error) {

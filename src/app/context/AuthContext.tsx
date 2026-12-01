@@ -114,7 +114,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     async function fetch_Auth() {
-      if (status === "authenticated" && userId) {
+      // Not on /auth pages (login): a session that ended still reads as "authenticated" there
+      if (status === "authenticated" && userId && !pathName?.startsWith("/auth")) {
         //consoleInfo("AuthProvider fetch_User");
         const allCookies = getAllCookies();
         try {
