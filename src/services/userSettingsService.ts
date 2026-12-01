@@ -80,10 +80,15 @@ export const loadTableState = <T extends Record<string, any>>(
   return settings?.state || null;
 };
 
-export const deleteTableState = (
+export const deleteTableState = <T extends Record<string, any>>(
   userId: string,
-  tableName: string ): void => {
+  tableName: string
+): TableState<T> | null => {
+  const state = loadTableState<T>(userId, tableName);
+  if (state) {
     deleteSettings(userId, tableName);
+  }
+  return state;
 }
 
 export const saveLastViewedId = (

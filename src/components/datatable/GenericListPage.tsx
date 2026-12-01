@@ -181,9 +181,14 @@ export function GenericListPage<T extends Record<string, any>>({
   const handleDeleteContext = () => {
     if (user) {
       // The saved context (localStorage) and this tab's state of the list (sessionStorage)
-      deleteTableState(user.id, tableName);
+      const savedState = deleteTableState<T>(user.id, tableName);
       deleteSessionTableState(user.id, tableName, pathname);
-      addNotification("Contexte supprimé", "success");
+      if (savedState) {
+        addNotification("Contexte supprimé", "success");
+      }
+      else {
+        addNotification("Aucun contexte sauvegardé", "warning");
+      }
     }
   };  
 

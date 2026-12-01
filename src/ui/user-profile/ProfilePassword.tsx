@@ -129,7 +129,7 @@ const ProfilePassword = () => {
           error={errors.new_password} autoComplete="new-password" onChange={handleChange} />
         <PasswordField name="confirm_password" label="Confirmer le nouveau mot de passe" value={values.confirm_password}
           error={errors.confirm_password} autoComplete="new-password" onChange={handleChange} />
-        <Typography variant="body2" color="text.secondary" sx={{ px: 1 }}>
+        <Typography variant="body2" color="warning" sx={{ px: 1 }}>
           Au moins 6 caractères, différent de l&apos;actuel. Toutes vos sessions seront terminées : vous vous reconnecterez avec le nouveau mot de passe.
         </Typography>
         <Box sx={{ px: 1, pt: 1 }}>

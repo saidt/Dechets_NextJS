@@ -1,12 +1,8 @@
 - Internationalization
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Use all hooks before any return (## Error Message: Rendered more hooks than during the previous render)
-*- Corriger décalage heure DateTimePicker 1 heure
-*- Afficher le menu seulement si session active
-*- Filtre on dates bug (sorties déchets par ex)
 - Ajouter un état de pointage des sorties déchets pour KarimJ
-- Add "Supprimer contexte'
-- Save list state through session
-- Print childs only if list role granted
+- Run checks on every push (CI). A GitHub Actions workflow running tsc, eslint and next build on each push to main. Today a broken build only shows up when someone runs it. About an hour of work.
+
 
 Last commit to imacab: 019a1b4 (019a1b4bd5e4b542bb0d3f1da9f02d8f22b417b0)

@@ -15,15 +15,12 @@ import { fetch_All_Pesee_List, fetch_Pesee_List } from "@/fetch/pesee";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { firstDayOfMonthOffset } from "@/lib/date-utils";
-import { consoleWarn } from "@/lib/clientLog";
 
 dayjs.extend(utc);
 
 const Pesee_List = (props: CmListProps<Pesee_Type>) => {
   const initialFilter: Filter<Pesee_Type> = 
     props.initialFilter ?? { date_1: `>=${dayjs.utc(firstDayOfMonthOffset(-1)).format("DD/MM/YYYY")}` };
-
-  consoleWarn("Pesee_List initialFilter", initialFilter);
       
   async function fetchRows(
     tableState: TableState<Pesee_Type>
