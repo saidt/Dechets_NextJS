@@ -92,13 +92,13 @@ About 40 commits, 105 files changed.
 ### Documentation
 - **`RAPPORT_TECHNIQUE.docx`:** technical report (packages, structure, features, authentication, security, lists, forms, master/detail, reports, database and logging, known limits), updated with the changes above. It is the only copy, edited in Word; `CLAUDE.md` says to edit it in place.
 
-## 9. Since production 019a1b4 (2026-11-27)
-16 commits, 69 files changed (most of it the telemetry packages in `package-lock.json`).
+## 9. Since production 019a1b4 (2026-11-26 → 2026-12-01)
+33 commits, 171 files changed (much of it the telemetry packages in `package-lock.json`).
 
 ### Lists
 - **State kept for the browser tab:** every change of a list's state (page, page size, sort, column filters, quick search) is saved in `sessionStorage`, keyed by user, table (title for in-memory lists) and page path, so a child list keeps one state per parent record. A list displayed again starts from that state; if there is none, from the saved context (`localStorage`); then from its `initialFilter` / defaults. Pick-lists neither save nor restore.
 - **Server lists starting from defaults open on their last page** (the first answer gives the total, then the last page is loaded). Restored states keep their page. **In-memory lists always open on page 1.**
-- **"Supprimer contexte"** in the list options menu (SaidT) deletes the list's saved context (`localStorage`) and its state for the browser tab (`sessionStorage`). The tab states are kept after logout; this is the way to start a list again from its defaults.
+- **"Supprimer contexte"** in the list options menu (SaidT) deletes the list's saved context (`localStorage`) and its state for the browser tab (`sessionStorage`). The tab states are kept after logout; this is the way to start a list again from its defaults. Without a saved context it says "Aucun contexte sauvegardé".
 - **Pesées** start with `date_1 >=` the 1st of last month, like the other lists with a date pièce (SaidT).
 
 ### Numbers
@@ -110,9 +110,32 @@ About 40 commits, 105 files changed.
 - **Thin lines** under the title, above and under the column headers and above the footer (the old borders were never drawn). Empty values print blank instead of "undefined".
 - **Child lists in record prints** (sortie lignes / détails, sortie simple, retour, règlement, versement, paramètre) are loaded and printed only when the user has the child's `.LIST` role: the screen passes `hasLigneRole` / `hasDetailRole` to the print function (SaidT's pattern, `data, hasLigneRole, userId?`).
 
+### Login, sessions, security
+- **Password change in the profile** (new "Mot de passe" tab): current, new and confirmation (at least 6 characters, different from the current one). The server checks the current password (a wrong one counts toward the login lockout), saves the bcrypt hash, ends **all** the user's sessions and logs it (`Password changed`); the browser signs out and goes to `/auth/login?error=PasswordChanged`.
+- **Idle pages go to the login page when the session ends:** `SessionWatcher` (in `app.tsx`) at the session's end time, and every `SESSION_CHECK_INTERVAL_SECONDS` / when the tab becomes visible through `GET /api/protected/session-check` (sessions ended early). Only on protected pages; `callbackUrl` brings the user back to the page.
+- **Super user badge** in Profile › Utilisateur when `USER_.SUPER_USER = 'O'`.
+- **"Terminer les autres sessions"** counts only sessions that were still active (expired rows are deleted too).
+- **Fixes:**
+  - the login form overwrote the typed password with the `.env` pre-fill on a re-render (first click "wrong password", second click fine);
+  - a check loop on `session-check` (a `NaN` interval when the variable was missing, seconds used as milliseconds);
+  - a redirect loop on the login page with a dead session cookie: the login page now signs out such a cookie, `AuthProvider` doesn't load user data on `/auth` pages, and `apiFetch` never redirects the login page to itself.
+
+### Settings in `.env`
+- **Server** (`src/lib/authSettings.ts`, read at start): `SESSION_MAX_AGE_HOURS` (24), `LOGIN_MAX_FAILURES` (5), `LOGIN_LOCK_MINUTES` (15).
+- **Browser** (`src/lib/consts.ts`, written into the app at build): `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` (500), `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` (60).
+- A missing or invalid value uses the default. Each constant has the name of its variable, with its unit (`SESSION_MAX_AGE_HOURS`, `FILTER_DEBOUNCE_MS`, `SESSION_CHECK_INTERVAL_SECONDS`…), converted where it is used. `.env.example` lists them.
+
+### Code quality
+- **`zod` declared in `package.json`:** it was only installed through an ESLint plugin (a dev dependency), so a production install without dev dependencies would have left it out.
+- **Lint errors 500 → 319:** `catch (err: unknown)` in 158 places; the shared core (`types.ts`, `lib.ts`, `localData.ts`, `html.ts`) without `any` (`T extends object`, generic `getResponseData<T>`).
+- **Fix:** `trimStrings` and `emptyStringsToNull` turned dates into `{}` (they walked into `Date` objects); they now only walk into plain objects and arrays.
+
 ### Telemetry (SaidT)
 - **OpenTelemetry** for the Node server (`src/lib/telemetry`): request traces and the `http.server.request.duration` metric per route, SQL Server calls (tedious), Node runtime metrics, a health gauge, and the user id on request spans (`checkRole` registers it). Nothing is exported without `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - **JSON logs:** with `LOG_FORMAT=json`, the server log (`logInfo`, `logWarn`, `logError`) writes one JSON line per entry on stdout, with the error in `err`, instead of the log files.
+
+### Other (SaidT)
+- **`Dockerfile`** (multi-stage build on the team's Node 24 image) and `allowScripts` in `package.json` (Prisma, protobufjs, unrs-resolver install scripts).
 
 ---
 
@@ -146,7 +169,8 @@ About 40 commits, 105 files changed.
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
 - **`NEXTAUTH_SECRET`** must be the same as the one used for the hashes. Changing it invalidates every password.
 - **`TRUSTED_PROXY_COUNT`:** the number of reverse proxies in front of Next.js, for example `1` behind a Kubernetes Ingress. Behind Kubernetes, also set `externalTrafficPolicy: Local` on the Ingress controller's Service, or IP changes will log users out.
-- **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build: their values end up in the JavaScript sent to browsers.
+- **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build (the `Dockerfile` passes them as build arguments: leave them empty): their values end up in the JavaScript sent to browsers.
+- **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
 ### Build
 - `npm install`, then `npx prisma generate`, then rebuild.
@@ -157,6 +181,8 @@ About 40 commits, 105 files changed.
 - Everyone logs in once again.
 - Sessions end exactly 1 day after login.
 - A user whose browser or IP changes is logged out.
+- An idle page goes to the login page when its session ends, and comes back to the same page after login.
+- Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
 
 ### Unlocking a user right away
 ```sql
