@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 
     return httpList<any>(() => periode_List(prismaParams), () => periode_Count(prismaParams.where) )
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

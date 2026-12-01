@@ -21,7 +21,7 @@ export const getUser = async(id: string) : Promise<User_Type> => {
     //consoleInfo("getUser data: ", data);
     return data
   }
-  catch (err: any) {
+  catch (err: unknown) {
     const allCookies = getAllCookies();
     const errStr = `getUSer user: ${String(err)}`
     localLog("error", errStr, allCookies, {});
@@ -53,7 +53,7 @@ export const getUserRoles = async(id: string) : Promise< string[]> => {
     const roles = result.data.map((role: User_Role_Type) => role.role_id.trim().toUpperCase());
     return roles
   }
-  catch (err: any) {
+  catch (err: unknown) {
     const allCookies = getAllCookies();
     const errStr = `Fetch user roles: ${String(err)}`
     localLog("error", errStr, allCookies, {});

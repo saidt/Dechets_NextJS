@@ -21,7 +21,7 @@ const RetourDechetCountCard = () => {
         const data = await getResponseData(response, 'Fetch Retour Déchet Count')
         setCount(data.count);
       }
-      catch (err: any) {
+      catch (err: unknown) {
         setError(`Fetch Retour Déchet Count: ${String(err)}`);
       }
       finally {

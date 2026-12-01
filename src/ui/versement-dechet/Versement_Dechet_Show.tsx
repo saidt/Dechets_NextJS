@@ -137,7 +137,7 @@ const Versement_Dechet_Show = () => {
       set_Versement_Dechet(data)
       addNotification("Versement déchets validé", "success");
     }
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleInfo('Reglement_Dechet_Show handle_Valide err: ', err)
       handleError(String(err), err, addNotification)
       return false

@@ -36,7 +36,7 @@ export async function  GET(
 
     return httpList<any>(() => parametre_Ligne_List(prismaParams), () => parametre_Ligne_Count(prismaParams.where) )
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

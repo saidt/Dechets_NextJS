@@ -36,7 +36,7 @@ export async function GET(
     const data = await list_User_Sessions(userId, session.sessionUuid);
     return NextResponse.json({ data });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },
@@ -86,7 +86,7 @@ export async function DELETE(
     }
     return NextResponse.json({ deleted });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} DELETE route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

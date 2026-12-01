@@ -53,7 +53,7 @@ export async function  GET(
 
     return httpList<any>(() => user_Table_Filter_List(prismaParams), () => user_Table_Filter_Count(prismaParams.where) )
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

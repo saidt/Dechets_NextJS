@@ -215,7 +215,7 @@ const Sortie_Dechet_Show = () => {
       set_Sortie_Dechet(data)
       addNotification("Sortie déchets validée", "success");
     }
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleInfo('Sortie_Dechet_Show handle_Valide err: ', err)
       handleError(String(err), err, addNotification)
       return false

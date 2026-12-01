@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
       { status: HttpStatus.OK }
     );
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

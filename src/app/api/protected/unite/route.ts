@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 
     return await httpList<any>(() => unite_List(prismaParams), () => unite_Count(prismaParams.where) )
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

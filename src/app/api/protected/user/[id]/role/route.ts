@@ -50,7 +50,7 @@ export async function  GET(
 
     return httpList<any>(() => user_Role_List(prismaParams), () => user_Role_Count(prismaParams.where) )
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

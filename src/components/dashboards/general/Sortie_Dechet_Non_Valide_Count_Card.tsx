@@ -21,7 +21,7 @@ const Sortie_Dechet_Non_Valide_CountCard = () => {
         const data = await getResponseData(response, 'Fetch Sortie Déchets Non Validé Count')
         setCount(data.count);
       }
-      catch (err: any) {
+      catch (err: unknown) {
         setError(`Fetch Sortie Déchets Non Validé Count: ${String(err)}`);
       }
       finally {

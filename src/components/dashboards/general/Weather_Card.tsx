@@ -48,7 +48,7 @@ const Weather_Card = () => {
       const data : WeatherData = await getResponseData(response, 'Fetch Wheather Data')
       setWeather(data);
     }
-    catch (err: any) {
+    catch (err: unknown) {
       setError(`Fetch Weather Data: ${String(err)}`);
     }
     finally {

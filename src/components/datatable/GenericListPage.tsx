@@ -207,7 +207,7 @@ export function GenericListPage<T extends Record<string, any>>({
       setTableState(newTableState)
       addNotification("Filtre chargé", "success");
     } 
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Load filter for', err, addNotification)
     }
   };
@@ -233,7 +233,7 @@ export function GenericListPage<T extends Record<string, any>>({
         await getResponseData(response, 'user-table-filter api error')
         addNotification('Filtre sauvegardé', 'success')
       }
-      catch (err: any) {
+      catch (err: unknown) {
         addNotification(err instanceof Error ? err.message : String(err), 'error')
       }
     }
@@ -256,7 +256,7 @@ export function GenericListPage<T extends Record<string, any>>({
 
       exportToExcel(tableName, columns, allData)
     } 
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Export Xlsx', err, addNotification)
     }
   };
@@ -292,7 +292,7 @@ export function GenericListPage<T extends Record<string, any>>({
 
       await downloadPdf(doc, `${title}-List.pdf`);
     } 
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Default print for', err, addNotification)
     }
   };
@@ -330,7 +330,7 @@ export function GenericListPage<T extends Record<string, any>>({
         setTotalRows(result.total);
       }
     }
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('GenericListPage fetchDataCallback api error for', err, addNotification)
       setData([]);
       setTotalRows(0);

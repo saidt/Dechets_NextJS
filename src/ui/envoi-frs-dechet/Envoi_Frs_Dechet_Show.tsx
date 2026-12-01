@@ -125,7 +125,7 @@ const Envoi_Frs_Dechet_Show = () => {
       set_Envoi_Frs_Dechet(data)
       addNotification("Envoi déchets au fournisseur validé", "success");
     }
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleInfo('Envoi_Frs_Dechet_Show handle_Valide err: ', err)
       handleError(String(err), err, addNotification)
       return false
@@ -207,7 +207,7 @@ const Envoi_Frs_Dechet_Show = () => {
       const newId = newEntity.id
       router.replace(`${ENVOI_FRS_DECHET_URL}/${newId}`);
     }
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Save failed', err, addNotification)
     } 
     finally {

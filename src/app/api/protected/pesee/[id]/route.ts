@@ -39,7 +39,7 @@ export async function GET(
     //consoleDebug('pesee/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

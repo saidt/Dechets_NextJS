@@ -39,7 +39,7 @@ export async function GET(
     //consoleInfo('retour_Dechet_Ligne/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },
@@ -70,7 +70,7 @@ export async function POST(
     }
     return response;
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} POST route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },
@@ -102,7 +102,7 @@ export async function PUT(
     }
     return response;
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} PUT route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },
@@ -144,7 +144,7 @@ export async function DELETE(
     }
     return response;
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} DELETE route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

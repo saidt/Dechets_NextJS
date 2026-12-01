@@ -224,7 +224,7 @@ export function GenericShowPage<T extends Record<string, any>>({
         handleError('Not found', '', addNotification)
       }
     }
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Failed to load', err, addNotification)
     }
     finally {
@@ -298,7 +298,7 @@ export function GenericShowPage<T extends Record<string, any>>({
         addNotification("Entity updated", "success");
       }
     }
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Save failed', err, addNotification)
     } 
     finally {
@@ -316,7 +316,7 @@ export function GenericShowPage<T extends Record<string, any>>({
       router.back();
       childUrl && router.back()
     } 
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Entity delete failed', err, addNotification)
     }
     finally {
@@ -343,7 +343,7 @@ export function GenericShowPage<T extends Record<string, any>>({
 
       await downloadPdf(doc, `${title}-detail.pdf`);
     }
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Failed to print', err, addNotification)
     }
   };

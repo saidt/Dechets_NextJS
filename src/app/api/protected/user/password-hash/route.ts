@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const hash = await hashPassword(parsed.data);
     return NextResponse.json({ hash });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} POST route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

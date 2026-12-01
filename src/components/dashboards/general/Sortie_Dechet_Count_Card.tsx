@@ -21,7 +21,7 @@ const Sortie_Dechet_CountCard = () => {
         const data = await getResponseData(response, 'Fetch Sortie Déchets Count')
         setCount(data.count);
       }
-      catch (err: any) {
+      catch (err: unknown) {
         setError(`Fetch Sortie Count: ${String(err)}`);
       }
       finally {

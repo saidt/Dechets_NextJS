@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       { status: HttpStatus.OK }
     );
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} POST route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

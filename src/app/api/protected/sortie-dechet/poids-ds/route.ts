@@ -24,7 +24,7 @@ export async function GET() {
       headers: { 'Content-Type': 'application/json' }
     });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

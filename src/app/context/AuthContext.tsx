@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       cacheUser(fetchedUser);
       //consoleInfo("AuthProvider fetchedUser: ", fetchedUser);
     }
-    catch (err: any) {
+    catch (err: unknown) {
       const allCookies = getAllCookies()
       const errStr = `refreshAuth: ${String(err)}`
       localLog("error", errStr, allCookies, {});
@@ -121,7 +121,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setUserError(null)
           await refreshAuth()       
         } 
-        catch (err: any) {
+        catch (err: unknown) {
           const errStr = `Fetch User: ${String(err)}`
           localLog("error", errStr, allCookies, {});
           setUserError(new Error(errStr));

@@ -195,7 +195,7 @@ const Reglement_Dechet_Show = () => {
       set_Reglement_Dechet(data)
       addNotification("Réglement déchets validé", "success");
     }
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleInfo('Reglement_Dechet_Show handle_Valide err: ', err)
       handleError(String(err), err, addNotification)
       return false

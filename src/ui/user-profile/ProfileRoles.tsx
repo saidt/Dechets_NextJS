@@ -65,7 +65,7 @@ const ProfileRoles = () => {
 
       return result.data
     }
-    catch (err: any) {
+    catch (err: unknown) {
       const allCookies = getAllCookies();
       const errStr = `Fetch user roles: ${String(err)}`
       localLog("error", errStr, allCookies, {});

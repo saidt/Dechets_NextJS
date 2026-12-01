@@ -48,7 +48,7 @@ const Sortie_Dechet_Dernier_Table = () => {
           "Fetch Sortie Dechet Dernières",
         );
         setData(data);
-      } catch (err: any) {
+      } catch (err: unknown) {
         setError(`Fetch Sortie Dechet Dernières: ${String(err)}`);
       } finally {
         setLoading(false);

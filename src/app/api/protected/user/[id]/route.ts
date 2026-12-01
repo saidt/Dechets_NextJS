@@ -35,7 +35,7 @@ export async function GET(
     //consoleInfo('user/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

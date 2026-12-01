@@ -37,7 +37,7 @@ export async function  GET(
 
     return httpList<any>(() => sortie_Dechet_Detail_List(prismaParams), () => sortie_Dechet_Detail_Count(prismaParams.where) )
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

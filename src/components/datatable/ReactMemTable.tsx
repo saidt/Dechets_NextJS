@@ -79,7 +79,7 @@ export function ReactMemTable<T extends Record<string, any>>({
       //consoleInfo('ReactMemTable filterDataCallback total: ', data.length)
       setFilteredData(data);
     }
-    catch (error: any) {
+    catch (error: unknown) {
       //consoleError("ReactMemTable filterDataCallback error: ", error);
       setFilteredData([]);
     }
@@ -96,7 +96,7 @@ export function ReactMemTable<T extends Record<string, any>>({
       //consoleInfo('ReactMemTable sortDataCallback data: ', data)
       setSortedData(data);
     }
-    catch (error: any) {
+    catch (error: unknown) {
       //consoleError("ReactMemTable sortDataCallback error: ", error);
       setSortedData([]);
     }
@@ -113,7 +113,7 @@ export function ReactMemTable<T extends Record<string, any>>({
       //consoleInfo('ReactMemTable paginateDataCallback data: ', data)
       setPaginatedData(data);
     }
-    catch (error: any) {
+    catch (error: unknown) {
       //consoleError("ReactMemTable paginateDataCallback error: ", error);
       setPaginatedData([]);
     }

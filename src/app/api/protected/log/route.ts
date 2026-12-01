@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} POST route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

@@ -129,7 +129,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
 
       exportToExcel(title, columns, localAllData)
     } 
-    catch (err: any) {
+    catch (err: unknown) {
       handleError('Export Xlsx', err, addNotification)
     }
   };
@@ -154,7 +154,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
 
       await downloadPdf(doc, `${title}.pdf`);
     } 
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleError(`Failed to print ${title}`, { error: String(err) });
       addNotification(err instanceof Error ? err.message : String(err), "error");
     }
@@ -176,7 +176,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
           setLocalAllData(data);
         }
       }
-      catch (err: any) {
+      catch (err: unknown) {
         //consoleError("GenericMemListPage fetchAllDataCallback api error: ", err);
         setLocalAllData([]);
         handleError('fetchAllDataCallback api error', err, addNotification)

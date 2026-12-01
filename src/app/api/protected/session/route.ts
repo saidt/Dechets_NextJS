@@ -22,7 +22,7 @@ export async function GET() {
     const data = await list_All_Sessions(session?.sessionUuid ?? '');
     return NextResponse.json({ data });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} GET route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

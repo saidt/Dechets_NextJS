@@ -32,7 +32,7 @@ export async function POST(
       headers: { 'Content-Type': 'application/json' }
     });
   } 
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} POST route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

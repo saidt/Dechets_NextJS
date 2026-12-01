@@ -224,7 +224,7 @@ const handle_Valide = async() => {
       set_Client_Dechet_Sld_Ini(data)
       addNotification("Solde initial client déchets validé", "success");
     }
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleInfo('Client_Dechet_Sld_Ini_Show handle_Valide err: ', err)
       handleError(String(err), err, addNotification)
       return false

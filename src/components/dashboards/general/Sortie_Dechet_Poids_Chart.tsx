@@ -31,7 +31,7 @@ const SortieDechetPoidsChart = () => {
         setSeries(data.poids);
         setTotal(data.total)
       }
-      catch (err: any) {
+      catch (err: unknown) {
         setError(`Fetch Sortie Déchets Poids DataSet: ${String(err)}`);
       }
       finally {

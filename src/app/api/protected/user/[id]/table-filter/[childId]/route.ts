@@ -50,7 +50,7 @@ export async function PUT(
     
     return NextResponse.json(result.data, { status: HttpStatus.OK })
   } 
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} PUT route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },
@@ -104,7 +104,7 @@ export async function DELETE(
     }
     return NextResponse.json(item);
   } 
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} DELETE route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

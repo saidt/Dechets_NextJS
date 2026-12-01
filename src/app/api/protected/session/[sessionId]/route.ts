@@ -42,7 +42,7 @@ export async function DELETE(
     }).catch(() => undefined);
     return NextResponse.json({ deleted: true });
   }
-  catch (err: any) {
+  catch (err: unknown) {
     logError(`${pathname} DELETE route`, err);
     return NextResponse.json(
       { error: getErrorMessage(err) },

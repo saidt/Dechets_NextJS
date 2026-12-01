@@ -194,7 +194,7 @@ const Retour_Dechet_Show = () => {
       set_Retour_Dechet(data)
       addNotification("Retour déchets validé", "success");
     }
-    catch (err: any) {
+    catch (err: unknown) {
       //consoleInfo('Retour_Dechet_Show handle_Valide err: ', err)
       handleError(String(err), err, addNotification)
       return false

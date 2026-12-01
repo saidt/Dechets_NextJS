@@ -31,7 +31,7 @@ const Sortie_Dechet_Count_Chart = () => {
         setTotal(data.total)
 
       }
-      catch (err: any) {
+      catch (err: unknown) {
         setError(`Fetch Sortie Déchet Count DataSet: ${String(err)}`);
       }
       finally {
