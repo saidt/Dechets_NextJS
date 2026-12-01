@@ -21,6 +21,13 @@ export function filterValueText(v: FilterValue | null | undefined): string {
   return v === null || v === undefined ? '' : typeof v === 'string' ? v : String(v.value ?? '');
 }
 
+/** The filter without its empty fields (blank or spaces only): what a saved filter keeps. */
+export function filledFilter<T>(filter: Filter<T>): Filter<T> {
+  return Object.fromEntries(
+    Object.entries(filter).filter(([, v]) => filterValueText(v as FilterValue).trim() !== '')
+  ) as Filter<T>;
+}
+
 /** True for an exact-match filter value ({ value, exactFilter: true }). */
 export function isExactFilter(v: FilterValue | null | undefined): boolean {
   return typeof v === 'object' && v !== null && v.exactFilter === true;

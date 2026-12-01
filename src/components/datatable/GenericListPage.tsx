@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiFetch";
 import { Box, IconButton } from "@mui/material";
 import { usePathname, useRouter } from "next/navigation";
-import { Column, Filter, Sort, TableState } from "@/lib/types";
+import { Column, Filter, Sort, TableState, filledFilter } from "@/lib/types";
 import ToolbarList from "./ToolBarList";
 import { useAppContext } from "@/app/context/AppContext";
 import { deleteSessionTableState, deleteTableState, loadLastViewedId, loadSessionTableState, loadTableState, saveSessionTableState, saveTableState } from "@/services/userSettingsService";
@@ -214,6 +214,12 @@ export function GenericListPage<T extends Record<string, any>>({
 
   const handleSaveFilter = async(filterName: string) => {
     if (user) {
+      // Only the fields with a value are saved
+      const filter = filledFilter(tableState.filter);
+      if (Object.keys(filter).length === 0) {
+        addNotification('Aucun filtre à sauvegarder : saisir au moins un filtre de colonne', 'warning');
+        return;
+      }
       try {
         const response = await apiFetch(
           `${USER_FETCH_URL}/${user.id}/${USER_TABLE_FILTER_CHILD_URL}/null`,
@@ -224,7 +230,7 @@ export function GenericListPage<T extends Record<string, any>>({
               user_id: user.id,
               table_name: tableName,
               filter_name: filterName,
-              filter: JSON.stringify(tableState.filter),
+              filter: JSON.stringify(filter),
             }),
           }
         );

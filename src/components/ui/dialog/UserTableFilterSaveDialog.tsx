@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CancelIcon from "@mui/icons-material/Cancel";
-import { Filter } from "@/lib/types";
+import { Filter, filledFilter } from "@/lib/types";
 
 export interface DataGridMenuProps<T extends Record<string, any>> extends DialogProps {
   filter: Filter<T>;
@@ -32,7 +32,8 @@ export default function UserTableFilterSaveDialog<T extends Record<string, any>>
     props.onClose ? props.onClose({}, "backdropClick") : null;
   };
 
-  const textFilter = JSON.stringify(props.filter)
+  // What will be saved: the fields with a value only
+  const textFilter = JSON.stringify(filledFilter(props.filter))
 
   return (
     <Dialog open={props.open}>
