@@ -10,5 +10,5 @@ const fromEnv = (raw: string | undefined, defaultValue: number): number => {
   const value = Number(raw);
   return Number.isFinite(value) && value > 0 ? value : defaultValue;
 };
-export const FILTER_DEBOUCE_TIME = fromEnv(process.env.NEXT_PUBLIC_FILTER_DEBOUNCE_MS, 500); // ms
-export const SESSION_CHECK_INTERVAL = fromEnv(process.env.NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS, 60) * 1000; // seconds -> ms
+export const FILTER_DEBOUNCE_MS = fromEnv(process.env.NEXT_PUBLIC_FILTER_DEBOUNCE_MS, 500); // ms
+export const SESSION_CHECK_INTERVAL_SECONDS = fromEnv(process.env.NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS, 60); // seconds

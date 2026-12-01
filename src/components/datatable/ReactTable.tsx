@@ -18,7 +18,7 @@ import Pagination, { PaginationProps } from "./Pagination";
 import { TableStatusBar } from "./TableStatusBar";
 import { LoadingBar } from "../ui/LoadingBar";
 import { formatValue } from "@/lib/number-utils";
-import { FILTER_DEBOUCE_TIME } from "@/lib/consts";
+import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
 
 const TablePagination = React.memo((props: PaginationProps) => {
   return (
@@ -98,7 +98,7 @@ export function ReactTable<T extends Record<string, any>>({
             [field]: value,
           },
         }));
-      }, FILTER_DEBOUCE_TIME);
+      }, FILTER_DEBOUNCE_MS);
     },
     [onTableStateChange]
   );

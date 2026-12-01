@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { apiFetch } from "@/lib/apiFetch";
-import { SESSION_CHECK_INTERVAL } from "@/lib/consts";
+import { SESSION_CHECK_INTERVAL_SECONDS } from "@/lib/consts";
 
 const LOGIN_PATH = "/auth/login";
 const CHECK_URL = "/api/protected/session-check";
@@ -23,7 +23,7 @@ function goToLogin(reason: string) {
  * - at the session's end time (expiresAt, from the Session row);
  * - when the server says the session has ended early (terminated in "Sessions",
  *   "Terminer les autres sessions", browser or IP changed): checked every
- *   SESSION_CHECK_INTERVAL and as soon as the tab becomes visible again.
+ *   SESSION_CHECK_INTERVAL_SECONDS and as soon as the tab becomes visible again.
  * A network error doesn't log the user out: the next check tries again.
  * Only on protected pages (/protected/...): after a session ends, its NextAuth cookie still
  * reads as "authenticated", so watching the login or public pages too would send the login
@@ -70,7 +70,7 @@ export default function SessionWatcher() {
       }
     };
 
-    const interval = setInterval(check, SESSION_CHECK_INTERVAL);
+    const interval = setInterval(check, SESSION_CHECK_INTERVAL_SECONDS * 1000);
     const onVisible = () => { if (document.visibilityState === "visible") check(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => {

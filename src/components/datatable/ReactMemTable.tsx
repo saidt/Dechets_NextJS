@@ -20,7 +20,7 @@ import { LoadingBar } from "../ui/LoadingBar";
 import { applyFilter, applyPagination, applySort } from "@/lib/localData";
 //import { consoleError } from "@/lib/clientLog";
 import { formatValue } from "@/lib/number-utils";
-import { FILTER_DEBOUCE_TIME } from "@/lib/consts";
+import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
 
 const TablePagination = React.memo((props: PaginationProps) => {
   return (
@@ -157,7 +157,7 @@ export function ReactMemTable<T extends Record<string, any>>({
             [field]: value,
           },
         }));
-      }, FILTER_DEBOUCE_TIME);
+      }, FILTER_DEBOUNCE_MS);
     },
     [onTableStateChange]
   );
