@@ -2,14 +2,17 @@
 
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
 import { apiFetch } from "@/lib/apiFetch";
 import { SESSION_CHECK_INTERVAL } from "@/lib/consts";
 
 const LOGIN_PATH = "/auth/login";
 const CHECK_URL = "/api/protected/session-check";
+const PROTECTED_PATH = "/protected";
 
 /** Sends the whole page to the login page, then back to this page after login. */
 function goToLogin(reason: string) {
+  if (window.location.pathname.startsWith(LOGIN_PATH)) return; // already there: never loop
   const back = window.location.pathname + window.location.search;
   window.location.assign(`${LOGIN_PATH}?error=${encodeURIComponent(reason)}&callbackUrl=${encodeURIComponent(back)}`);
 }
@@ -22,15 +25,20 @@ function goToLogin(reason: string) {
  *   "Terminer les autres sessions", browser or IP changed): checked every
  *   SESSION_CHECK_INTERVAL and as soon as the tab becomes visible again.
  * A network error doesn't log the user out: the next check tries again.
+ * Only on protected pages (/protected/...): after a session ends, its NextAuth cookie still
+ * reads as "authenticated", so watching the login or public pages too would send the login
+ * page to itself again and again.
  * Renders nothing; mounted once in app.tsx.
  */
 export default function SessionWatcher() {
   const { data: session, status } = useSession();
+  const pathname = usePathname();
+  const watching = status === "authenticated" && !!pathname?.startsWith(PROTECTED_PATH);
   const expiresAt = session?.expiresAt ? new Date(session.expiresAt).getTime() : null;
 
   // 1. At the end time
   useEffect(() => {
-    if (status !== "authenticated" || expiresAt === null) return;
+    if (!watching || expiresAt === null) return;
     const delay = expiresAt - Date.now();
     if (delay <= 0) {
       goToLogin("SessionExpired");
@@ -39,11 +47,11 @@ export default function SessionWatcher() {
     // setTimeout holds at most ~24.8 days; sessions last 1 day
     const timer = setTimeout(() => goToLogin("SessionExpired"), Math.min(delay + 1000, 2 ** 31 - 1));
     return () => clearTimeout(timer);
-  }, [status, expiresAt]);
+  }, [watching, expiresAt]);
 
   // 2. Ended early on the server
   useEffect(() => {
-    if (status !== "authenticated") return;
+    if (!watching) return;
     let stopped = false;
 
     const check = async () => {
@@ -70,7 +78,7 @@ export default function SessionWatcher() {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [status]);
+  }, [watching]);
 
   return null;
 }
