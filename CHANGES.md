@@ -92,7 +92,7 @@ About 40 commits, 105 files changed.
 ### Documentation
 - **`RAPPORT_TECHNIQUE.docx`:** technical report (packages, structure, features, authentication, security, lists, forms, master/detail, reports, database and logging, known limits), updated with the changes above. It is the only copy, edited in Word; `CLAUDE.md` says to edit it in place.
 
-## 9. Since production 019a1b4 (2026-11-26 → 2026-12-01)
+## 9. Since production 019a1b4 (2026-11-26 → 2026-12-01), deployed with 9892e06
 35 commits, 171 files changed (much of it the telemetry packages in `package-lock.json`).
 
 ### Lists
@@ -106,7 +106,7 @@ About 40 commits, 105 files changed.
 - **Formatting by type:** lists, PDFs, Excel exports and in-memory filters treat a value as a number only when `typeof value === "number"`. A string made of digits (a code such as `"00123"`) stays a string: no number formatting, left-aligned, text in Excel.
 
 ### Reports
-- **`meta.printed` and `meta.print_width`** are required on every column (`Column<T>`): `printed: false` leaves a column out of PDFs (child ids, the Actions column), `print_width` is its width on paper. The print widths were then adjusted per column (SaidT).
+- **`meta.printed` and `meta.printWidth`** are required on every column (`Column<T>`): `printed: false` leaves a column out of PDFs (child ids, the Actions column), `printWidth` is its width on paper. The print widths were then adjusted per column (SaidT).
 - **Thin lines** under the title, above and under the column headers and above the footer (the old borders were never drawn). Empty values print blank instead of "undefined".
 - **Child lists in record prints** (sortie lignes / détails, sortie simple, retour, règlement, versement, paramètre) are loaded and printed only when the user has the child's `.LIST` role: the screen passes `hasLigneRole` / `hasDetailRole` to the print function (SaidT's pattern, `data, hasLigneRole, userId?`).
 
@@ -137,6 +137,22 @@ About 40 commits, 105 files changed.
 
 ### Other (SaidT)
 - **`Dockerfile`** (multi-stage build on the team's Node 24 image) and `allowScripts` in `package.json` (Prisma, protobufjs, unrs-resolver install scripts).
+
+## 10. Deployed with 2be7d8f (2026-12-01)
+3 commits after 9892e06 (and the docs commit 10fbcc8).
+
+### Filters
+- **Expressions in column filters** (`src/lib/filterOperator.ts`, `parseFilterExpression`): terms joined by `|` (or) and `&` (and), grouped with parentheses; `&` binds tighter than `|`, as AND before OR in SQL. Each term keeps the operators (`=`, `<>`, `>=`, `<=`, `>`, `<`, `%` like) and `<>X%` is "not like". `\|`, `\&`, `\(`, `\)`, `\\` stand for the character itself. Examples:
+  - `=CM | =KM | COUR%`: one of these;
+  - `>=01/10/2026 & <=31/10/2026`: between two dates;
+  - `(C0% | COUR%) & <>COUR100`: grouping.
+- **OR between columns:** a filter can hold `"$or"`, a list of filters with OR between them (each one AND of its columns): `{"$or":[{"code":"=CM"},{"designation":"%longueur%"}]}`. A saved filter written as a list (`[{…},{…}]`) is read as `"$or"`. The status bar shows the alternatives as `( … ) OU ( … )`.
+- Server lists (Prisma `where` with `OR` / `AND` / `NOT`, no raw SQL) and in-memory lists share the parser. A value without `|`, `&` or a leading `(` works as before; "Sac (25 kg)" and "(25 kg) sac" stay plain text. A saved filter whose text really contains `|` or `&` must now escape it (`Sable \& gravier`).
+- The quick search is unchanged: plain "contains" on all fields.
+- **Saved filters keep only the fields with a value** (`filledFilter`): the save dialog shows the cleaned filter, and saving with no filled field shows a warning instead of saving an empty filter. Older saved filters with empty fields still load.
+
+### Lists (SaidT)
+- **Child lists no longer show the id column** (sortie lignes / détails, retour, règlement and versement lignes, user roles).
 
 ---
 
@@ -184,6 +200,7 @@ About 40 commits, 105 files changed.
 - A user whose browser or IP changes is logged out.
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
 - Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
+- Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
 
 ### Unlocking a user right away
 ```sql
