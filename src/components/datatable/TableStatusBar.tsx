@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import { Column, Filter, filterValueText, isExactFilter, TableState } from "@/lib/types";
+import { Column, columnFilterEntries, Filter, filledFilter, filterValueText, isExactFilter, TableState } from "@/lib/types";
 
 export interface TableStatusBarProps<T extends Record<string, any>> {
   columns: Column<T>[];
@@ -34,11 +34,17 @@ export function TableStatusBar<T extends Record<string, any>>({
   const header = (field: keyof T) =>
     columns.find((c) => c.accessor === field)?.header ?? String(field);
 
-  // "Column : « text »", or "Column = « text »" for an exact filter
-  const describe = (f: Filter<T> | undefined): string[] =>
-    (Object.keys(f ?? {}) as (keyof T)[])
-      .filter((field) => filterValueText(f?.[field]).trim() !== "")
-      .map((field) => `${header(field)} ${isExactFilter(f?.[field]) ? "=" : ":"} [ ${filterValueText(f?.[field])} ]`);
+  // "Column : [ text ]", or "Column = [ text ]" for an exact filter; "$or" alternatives
+  // as "( … ) OU ( … )"
+  const describe = (f: Filter<T> | undefined): string[] => {
+    const clean = filledFilter(f ?? {});
+    const parts = columnFilterEntries(clean)
+      .map(([field, value]) => `${header(field)} ${isExactFilter(value) ? "=" : ":"} [ ${filterValueText(value)} ]`);
+    if (clean.$or && clean.$or.length > 0) {
+      parts.push(clean.$or.map((alt) => `( ${describe(alt).join(", ")} )`).join(" OU "));
+    }
+    return parts;
+  };
 
   const filters = describe(filter);
   const fixedFilters = describe(permanentFilter);

@@ -1,7 +1,7 @@
 import { consoleWarn } from "./clientLog";
 import { DateStrToDate } from "./date-utils";
-import { FilterOperator, ParsedFilter, parseFilterOperator } from "./filterOperator";
-import { filterValueText, isExactFilter, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";
+import { FilterExpr, FilterOperator, ParsedFilter, parseFilterExpression } from "./filterOperator";
+import { columnFilterEntries, Filter, filterValueText, isExactFilter, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";
 
 export enum PrismaFieldType {
   STRING,
@@ -66,6 +66,7 @@ function likeClause(key: string, pattern: string): object | null {
  * - No operator: text contains (or like when it has %), number equals, date = that day.
  * - "=X", "<>X", ">=X", "<=X", ">X", "<X": compared with X. Dates are compared by day
  *   (DD/MM/YYYY): ">=01/10/2026" from that day on, "<01/10/2026" before it, "<>" not that day.
+ * - "<>X%" on text: not like.
  * Returns null when the value can't be read for the column's type (no filter).
  */
 function columnFilterClause(key: string, fieldType: PrismaFieldType | undefined, { op, value }: ParsedFilter): object | null {
@@ -103,9 +104,52 @@ function columnFilterClause(key: string, fieldType: PrismaFieldType | undefined,
 
   default: // STRING and unknown types
     if (op === null) return value.includes('%') ? likeClause(key, value) : { [key]: { contains: value } };
+    if (op === '<>' && value.includes('%')) { // not like
+      const like = likeClause(key, value);
+      return like === null ? null : { NOT: like };
+    }
     if (op === '=') return { [key]: { equals: value } };
     return { [key]: { [PRISMA_OPERATOR[op]]: value } };
   }
+}
+
+/** The Prisma where clause of a column filter expression (| or, & and, parentheses). */
+function expressionClause(key: string, fieldType: PrismaFieldType | undefined, expr: FilterExpr): object | null {
+  if (expr.kind === 'term') return columnFilterClause(key, fieldType, expr.filter);
+  const clauses = expr.items
+    .map(item => expressionClause(key, fieldType, item))
+    .filter((c): c is object => c !== null);
+  if (clauses.length === 0) return null;
+  if (clauses.length === 1) return clauses[0];
+  return expr.kind === 'and' ? { AND: clauses } : { OR: clauses };
+}
+
+/**
+ * The Prisma where clause of a filter: its columns combined with AND, and its "$or"
+ * alternatives (each one a filter) combined with OR. Null when nothing filters.
+ */
+function filterClause<T>(filter: Filter<T>, schema: PrismaSchema<T>): object | null {
+  const clauses: object[] = columnFilterEntries(filter)
+    .map(([key, value]) => {
+      const text = filterValueText(value);
+      if (text.trim() === '') return null;
+      // { value, exactFilter: true }: exact match, operators not read
+      if (isExactFilter(value)) return columnFilterClause(String(key), schema[key], { op: '=', value: text });
+      const expr = parseFilterExpression(text);
+      return expr === null ? null : expressionClause(String(key), schema[key], expr);
+    })
+    .filter((c): c is object => c !== null);
+
+  if (Array.isArray(filter.$or)) {
+    const alternatives = filter.$or.map(f => filterClause(f, schema));
+    // An empty alternative matches everything: the OR then filters nothing
+    if (alternatives.length > 0 && alternatives.every(a => a !== null)) {
+      clauses.push(alternatives.length === 1 ? alternatives[0]! : { OR: alternatives });
+    }
+  }
+
+  if (clauses.length === 0) return null;
+  return clauses.length === 1 ? clauses[0] : { AND: clauses };
 }
 
 export function tableStateToPrismaQuery<T extends object>(
@@ -151,23 +195,10 @@ export function tableStateToPrismaQuery<T extends object>(
   // 4. Filtering
   const allWhereClauses: any[] = [];
 
-  // 4a. Column-specific filter (operators: see parseFilterOperator / columnFilterClause)
-  const columnFilterClauses = (Object.keys(filter) as Array<keyof T>)
-    .map(key => {
-        const filterValue = filterValueText(filter[key]);
-        if (filterValue === null || filterValue === undefined || filterValue.trim() === '') {
-            return null;
-        }
-        // { value, exactFilter: true }: exact match, operators not read
-        const parsed: ParsedFilter = isExactFilter(filter[key])
-          ? { op: '=', value: filterValue }
-          : parseFilterOperator(filterValue);
-        return columnFilterClause(String(key), schema[key], parsed);
-    })
-    .filter(c => c !== null);
-
-  if (columnFilterClauses.length > 0) {
-      allWhereClauses.push({ AND: columnFilterClauses });
+  // 4a. Column filters: expressions (filterOperator.ts) and "$or" alternatives
+  const columnClause = filterClause(filter, schema);
+  if (columnClause !== null) {
+      allWhereClauses.push(columnClause);
   }
 
   // 4b. Global filter

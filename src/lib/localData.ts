@@ -1,7 +1,7 @@
-import { Column, Filter, FilterValue, filterValueText, isExactFilter, Sort } from "./types";
+import { Column, columnFilterEntries, Filter, filterValueText, isExactFilter, Sort } from "./types";
 import { formatValue } from "./number-utils";
 import { DateStrToDate } from "./date-utils";
-import { FilterOperator, likeToRegExp, ParsedFilter, parseFilterOperator } from "./filterOperator";
+import { FilterExpr, FilterOperator, likeToRegExp, ParsedFilter, parseFilterExpression } from "./filterOperator";
 
 // Safely get a (possibly nested, "a.b") property value
 const resolvePath = (obj: unknown, path: string): unknown =>
@@ -40,8 +40,8 @@ function compare(a: number | string, b: number | string, op: FilterOperator): bo
  * One column filter on one row, with the operators of server lists (filterOperator.ts):
  * - no operator: the displayed text contains the value (or matches it as "like" with %);
  * - with an operator: dates (DD/MM/YYYY) are compared by day, numbers (typeof number) as numbers, other
- *   values on the displayed text (case-insensitive). Empty values never match an
- *   operator, as in SQL.
+ *   values on the displayed text (case-insensitive); "<>" with % is "not like". Empty
+ *   values never match an operator, as in SQL.
  */
 function matchesFilter(raw: unknown, shown: string, { op, value }: ParsedFilter): boolean {
   const text = shown.toLowerCase();
@@ -49,6 +49,9 @@ function matchesFilter(raw: unknown, shown: string, { op, value }: ParsedFilter)
     return value.includes('%') ? likeToRegExp(value).test(shown.trim()) : text.includes(value.toLowerCase());
   }
   if (raw === null || raw === undefined || raw === '') return false;
+  if (op === '<>' && value.includes('%')) { // not like
+    return !likeToRegExp(value).test(shown.trim());
+  }
 
   const rowDay = dayNumber(raw);
   if (rowDay !== null) {
@@ -67,11 +70,58 @@ function matchesFilter(raw: unknown, shown: string, { op, value }: ParsedFilter)
   return compare(text.trim(), value.toLowerCase(), op);
 }
 
+/** One column filter expression (| or, & and, parentheses) on one row. */
+function matchesExpression(raw: unknown, shown: string, expr: FilterExpr): boolean {
+  if (expr.kind === 'term') return matchesFilter(raw, shown, expr.filter);
+  return expr.kind === 'and'
+    ? expr.items.every(item => matchesExpression(raw, shown, item))
+    : expr.items.some(item => matchesExpression(raw, shown, item));
+}
+
+/** A row test for a filter: its columns (AND) and its "$or" alternatives; null when nothing filters. */
+function filterTest<T extends object>(filter: Filter<T>, columns?: Column<T>[]): ((item: T) => boolean) | null {
+  const tests: ((item: T) => boolean)[] = [];
+
+  columnFilterEntries(filter).forEach(([field, value]) => {
+    const key = String(field);
+    const text = filterValueText(value);
+    if (!text || !text.trim()) return;
+
+    // { value, exactFilter: true } (permanentFilter): exact match on the raw value
+    // (trimmed, case-insensitive, like SQL Server equality); operators not read
+    if (isExactFilter(value)) {
+      const wanted = text.trim().toLowerCase();
+      tests.push(item => String(resolvePath(item, key) ?? "").trim().toLowerCase() === wanted);
+      return;
+    }
+
+    const expr = parseFilterExpression(text);
+    if (expr === null) return;
+    const col = columns?.find(c => String(c.accessor) === key);
+    tests.push(item => matchesExpression(
+      resolvePath(item, key),
+      col ? displayedValue(item, col) : String(resolvePath(item, key) ?? ""),
+      expr
+    ));
+  });
+
+  if (Array.isArray(filter.$or) && filter.$or.length > 0) {
+    const alternatives = filter.$or.map(f => filterTest(f, columns));
+    // An empty alternative matches everything: the OR then filters nothing
+    if (alternatives.every(a => a !== null)) {
+      tests.push(item => alternatives.some(test => test!(item)));
+    }
+  }
+
+  return tests.length === 0 ? null : item => tests.every(test => test(item));
+}
+
 /**
  * In-memory filtering. With columns, column filters and the quick search compare with
  * what the table displays (accessorFn, date and number formatting), so what the user
- * types matches what they see. Column filters accept the server lists' operators
- * (matchesFilter). Exact filters (permanentFilter) compare with the raw value.
+ * types matches what they see. Column filters accept the server lists' operators and
+ * expressions (matchesFilter, parseFilterExpression) and "$or" alternatives. Exact
+ * filters (permanentFilter) compare with the raw value.
  */
 export const applyFilter = <T extends object>(
   data: T[],
@@ -80,7 +130,6 @@ export const applyFilter = <T extends object>(
   columns?: Column<T>[]
 ): T[] => {
   let filteredData = [...data];
-
 
   // Global filter: the displayed values of the columns (or all raw values without columns)
   if (quickSearch) {
@@ -93,25 +142,8 @@ export const applyFilter = <T extends object>(
   }
 
   // Column filters
-  Object.entries(filter).forEach(([key, value]) => {
-    const text = filterValueText(value as FilterValue);
-    if (!text || !text.trim()) return;
-
-    // { value, exactFilter: true } (permanentFilter): exact match on the raw value
-    // (trimmed, case-insensitive, like SQL Server equality); operators not read
-    if (isExactFilter(value as FilterValue)) {
-      const wanted = text.trim().toLowerCase();
-      filteredData = filteredData.filter(item => String(resolvePath(item, key) ?? "").trim().toLowerCase() === wanted);
-      return;
-    }
-
-    const parsed = parseFilterOperator(text);
-    if (parsed.value === '') return;
-    const col = columns?.find(c => String(c.accessor) === key);
-    filteredData = filteredData.filter(item => matchesFilter(resolvePath(item, key), col ? displayedValue(item, col) : String(resolvePath(item, key) ?? ""), parsed));
-  });
-
-  return filteredData
+  const test = filterTest(filter, columns);
+  return test === null ? filteredData : filteredData.filter(test);
 }
 
 /**

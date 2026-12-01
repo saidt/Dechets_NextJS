@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/lib/apiFetch";
 import { Box, IconButton } from "@mui/material";
 import { usePathname, useRouter } from "next/navigation";
-import { Column, Filter, Sort, TableState, filledFilter } from "@/lib/types";
+import { Column, Filter, Sort, TableState, filledFilter, normalizeFilter } from "@/lib/types";
 import ToolbarList from "./ToolBarList";
 import { useAppContext } from "@/app/context/AppContext";
 import { deleteSessionTableState, deleteTableState, loadLastViewedId, loadSessionTableState, loadTableState, saveSessionTableState, saveTableState } from "@/services/userSettingsService";
@@ -199,7 +199,8 @@ export function GenericListPage<T extends Record<string, any>>({
       page: 0,
       pageSize: tableState.pageSize,
       sort: tableState.sort,
-      filter: filter,
+      // A saved filter written as a list of filters is read as "$or" alternatives
+      filter: normalizeFilter<T>(filter),
       quickSearch: tableState.quickSearch
     }
     //consoleInfo('GenericListPage handleLoadFilter newTableState.filter: ', newTableState.filter)

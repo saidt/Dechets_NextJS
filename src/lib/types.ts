@@ -14,7 +14,38 @@ export interface Sort<T extends object> {
  */
 export type FilterValue = string | { value: string; exactFilter?: boolean };
 
-export type Filter<T> = Partial<Record<keyof T, FilterValue>>;
+/**
+ * Column filters, combined with AND. "$or" holds alternative filters (OR between them,
+ * each one AND of its columns): {"$or":[{"code":"=CM"},{"designation":"%longueur%"}]}.
+ * A saved filter may also be a list of filters, read as "$or" (normalizeFilter).
+ */
+export type Filter<T> = Partial<Record<keyof T, FilterValue>> & { $or?: Filter<T>[] };
+
+/** Key of the alternative filters in a Filter. */
+export const OR_FILTER_KEY = '$or';
+
+/** The column entries of a filter (without "$or"). */
+export function columnFilterEntries<T>(filter: Filter<T>): [keyof T, FilterValue][] {
+  return (Object.entries(filter) as [string, unknown][])
+    .filter(([key]) => key !== OR_FILTER_KEY)
+    .map(([key, v]) => [key as keyof T, v as FilterValue]);
+}
+
+/** The alternatives of a filter ("$or"), each cleaned; empty ones dropped. */
+function orAlternatives<T>(filter: Filter<T>): Filter<T>[] {
+  return Array.isArray(filter.$or)
+    ? filter.$or.map(f => filledFilter(f)).filter(f => Object.keys(f).length > 0)
+    : [];
+}
+
+/**
+ * A filter as read from a saved filter: a list of filters becomes {"$or": list};
+ * anything that is not an object gives no filter.
+ */
+export function normalizeFilter<T>(filter: unknown): Filter<T> {
+  if (Array.isArray(filter)) return { $or: filter.filter(f => f && typeof f === 'object') } as Filter<T>;
+  return filter && typeof filter === 'object' ? filter as Filter<T> : {};
+}
 
 /** The text of a filter value, whatever its form. */
 export function filterValueText(v: FilterValue | null | undefined): string {
@@ -23,9 +54,12 @@ export function filterValueText(v: FilterValue | null | undefined): string {
 
 /** The filter without its empty fields (blank or spaces only): what a saved filter keeps. */
 export function filledFilter<T>(filter: Filter<T>): Filter<T> {
-  return Object.fromEntries(
-    Object.entries(filter).filter(([, v]) => filterValueText(v as FilterValue).trim() !== '')
+  const result = Object.fromEntries(
+    columnFilterEntries(filter).filter(([, v]) => filterValueText(v).trim() !== '')
   ) as Filter<T>;
+  const alternatives = orAlternatives(filter);
+  if (alternatives.length > 0) result.$or = alternatives;
+  return result;
 }
 
 /** True for an exact-match filter value ({ value, exactFilter: true }). */
