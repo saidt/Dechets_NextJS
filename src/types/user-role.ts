@@ -23,12 +23,6 @@ export const Empty_User_Role : User_Role_Type = {
 
 export const user_Role_Columns: Column<User_Role_Type>[] = [
   {
-    accessor: "id" as keyof User_Role_Type,
-    header: "Id",
-    width: 150,
-    meta: { isPrimaryKey: true, align: "right", printed: false },
-  },
-  {
     accessor: "role_id" as keyof User_Role_Type,
     header: "Rôle",
     width: 150,

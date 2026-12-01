@@ -48,12 +48,6 @@ export type Reglement_Dechet_Ligne_FormData = z.infer<
 
 export const reglement_Dechet_Ligne_Columns: Column<Reglement_Dechet_Ligne_Type>[] = [
   {
-    accessor: "id" as keyof Reglement_Dechet_Ligne_Type,
-    header: "Id",
-    width: 150,
-    meta: { isPrimaryKey: true, align: 'right', printed: false }
-  },
-  {
     accessor: "sortie_dechet_numero" as keyof Reglement_Dechet_Ligne_Type,
     header: "N° sortie",
     width: 150,

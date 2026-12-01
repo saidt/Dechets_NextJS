@@ -5,4 +5,4 @@
 - Run checks on every push (CI). A GitHub Actions workflow running tsc, eslint and next build on each push to main. Today a broken build only shows up when someone runs it. About an hour of work.
 
 
-Last commit to imacab: 019a1b4 (019a1b4bd5e4b542bb0d3f1da9f02d8f22b417b0)
+Last commit to imacab: 9892e06 (9892e061226a79b03e51c52a128a22295753353a)

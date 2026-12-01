@@ -49,12 +49,6 @@ export type Sortie_Dechet_Detail_FormData = z.infer<typeof sortie_Dechet_Detail_
 
 export const sortie_Dechet_Detail_Columns: Column<Sortie_Dechet_Detail_Type>[] = [
   {
-    accessor: "id" as keyof Sortie_Dechet_Detail_Type,
-    header: "Id",
-    width: 70,
-    meta: { isPrimaryKey: true, align: 'right', printed: false },
-  },
-  {
     accessor: "ligne_numero" as keyof Sortie_Dechet_Detail_Type,
     header: "Ligne",
     width: 50,
