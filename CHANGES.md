@@ -13,7 +13,7 @@
 
 ## 2. Sessions
 - **Database session check** on every page and API call (`checkSession()` in `src/lib/auth-lib.ts`), used by `proxy.ts` and the API routes. The open `/api/session` route is removed.
-- **Fixed lifetime:** 1 day after login (`SESSION_MAX_AGE`), whatever the activity.
+- **Fixed lifetime:** 1 day after login (`SESSION_MAX_AGE_HOURS`, set in `.env`), whatever the activity.
 - **Bound to the browser and IP address:** a change of either one ends the session and writes a `LOG` entry ("Session revoked: …"). `TRUSTED_PROXY_COUNT` sets how the client IP is read behind a reverse proxy (`src/lib/client-info.ts`).
 - **Only a SHA-256 of the session ID** is stored in `SESSION.SESSION_TOKEN`. The clear ID only exists in the encrypted cookie.
 - **Profile › "Sessions" tab:** your active sessions, terminate one, or "Terminer les autres sessions".

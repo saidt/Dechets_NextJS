@@ -21,8 +21,8 @@ function positiveIntFromEnv(name: string, defaultValue: number): number {
   return value;
 }
 
-/** Session length in seconds: a session expires this long after login, whatever the activity. */
-export const SESSION_MAX_AGE = positiveIntFromEnv("SESSION_MAX_AGE_HOURS", 24) * 60 * 60;
+/** Session length in hours: a session expires this long after login, whatever the activity. */
+export const SESSION_MAX_AGE_HOURS = positiveIntFromEnv("SESSION_MAX_AGE_HOURS", 24);
 /** Failed logins (within LOGIN_LOCK_MINUTES) that lock a user id. */
 export const LOGIN_MAX_FAILURES = positiveIntFromEnv("LOGIN_MAX_FAILURES", 5);
 /** Lock duration in minutes, counted from the oldest of those failures. */

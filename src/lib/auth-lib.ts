@@ -19,7 +19,7 @@ export type SessionCheck =
  * the row must exist, belong to the same user and not be expired. Deleting a
  * Session row therefore logs that user out on their next request.
  *
- * Fixed expiry: the row expires SESSION_MAX_AGE after login, whatever the
+ * Fixed expiry: the row expires SESSION_MAX_AGE_HOURS after login, whatever the
  * activity, so a stolen session cookie stops working at that time at the latest.
  *
  * Browser and network binding: the request's User-Agent and IP address must be

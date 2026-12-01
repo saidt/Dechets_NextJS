@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { SESSION_MAX_AGE } from "@/lib/authSettings";
+import { SESSION_MAX_AGE_HOURS } from "@/lib/authSettings";
 import { hashSessionToken } from "@/lib/crypt";
 import { User_Session_Type } from "@/types/user-session";
 import { Admin_Session_Type } from "@/types/admin-session";
@@ -15,8 +15,8 @@ export async function list_User_Sessions(userId: string, currentSessionId: strin
 
   return rows.map((row) => ({
     id: row.id,
-    // Sessions have a fixed lifetime, so the login time is expires - SESSION_MAX_AGE
-    started: new Date(row.expires.getTime() - SESSION_MAX_AGE * 1000).toISOString(),
+    // Sessions have a fixed lifetime, so the login time is expires - SESSION_MAX_AGE_HOURS
+    started: new Date(row.expires.getTime() - SESSION_MAX_AGE_HOURS * 60 * 60 * 1000).toISOString(),
     expires: row.expires.toISOString(),
     userAgent: row.userAgent,
     ipAddress: row.ipAddress,
@@ -48,7 +48,7 @@ export async function list_All_Sessions(currentSessionId: string): Promise<Admin
     id: row.id,
     userId: row.userId.trim(),
     userName: row.user?.name?.trim() ?? null,
-    started: new Date(row.expires.getTime() - SESSION_MAX_AGE * 1000).toISOString(),
+    started: new Date(row.expires.getTime() - SESSION_MAX_AGE_HOURS * 60 * 60 * 1000).toISOString(),
     expires: row.expires.toISOString(),
     userAgent: row.userAgent,
     ipAddress: row.ipAddress,
