@@ -47,7 +47,7 @@ const Admin_Sessions = () => {
 
   async function fetchAllRows() : Promise<Admin_Session_Type[]> {
     const response = await apiFetch(ADMIN_SESSIONS_FETCH_URL);
-    const result = await getResponseData(response, 'Admin_Sessions fetchAllRows');
+    const result = await getResponseData<{ data: Admin_Session_Type[] }>(response, 'Admin_Sessions fetchAllRows');
     return result.data
   }
 

@@ -4,11 +4,14 @@ import { DateStrToDate } from "./date-utils";
 import { FilterOperator, likeToRegExp, ParsedFilter, parseFilterOperator } from "./filterOperator";
 
 // Safely get a (possibly nested, "a.b") property value
-const resolvePath = (obj: any, path: string): any =>
-  path.split('.').reduce((prev, curr) => (prev ? prev[curr] : undefined), obj);
+const resolvePath = (obj: unknown, path: string): unknown =>
+  path.split('.').reduce<unknown>(
+    (prev, curr) => (prev && typeof prev === 'object' ? (prev as Record<string, unknown>)[curr] : undefined),
+    obj
+  );
 
 /** The text a table cell shows for a row: accessorFn if any, then the table's formatting. */
-export function displayedValue<T extends Record<string, any>>(row: T, col: Column<T>): string {
+export function displayedValue<T extends object>(row: T, col: Column<T>): string {
   const raw = col.accessorFn ? col.accessorFn(row) : resolvePath(row, String(col.accessor));
   const { formatted } = formatValue(raw, col.meta?.decimals);
   return formatted === null || formatted === undefined ? '' : String(formatted);
@@ -70,7 +73,7 @@ function matchesFilter(raw: unknown, shown: string, { op, value }: ParsedFilter)
  * types matches what they see. Column filters accept the server lists' operators
  * (matchesFilter). Exact filters (permanentFilter) compare with the raw value.
  */
-export const applyFilter = <T extends Record<string, any>>(
+export const applyFilter = <T extends object>(
   data: T[],
   filter: Filter<T>,
   quickSearch: string,
@@ -78,10 +81,6 @@ export const applyFilter = <T extends Record<string, any>>(
 ): T[] => {
   let filteredData = [...data];
 
-  // Helper to safely get nested property value
-  const resolve = (obj: T, path: string): any => {
-    return path.split('.').reduce((prev, curr) => (prev ? prev[curr] : undefined), obj);
-  };
 
   // Global filter: the displayed values of the columns (or all raw values without columns)
   if (quickSearch) {
@@ -102,51 +101,49 @@ export const applyFilter = <T extends Record<string, any>>(
     // (trimmed, case-insensitive, like SQL Server equality); operators not read
     if (isExactFilter(value as FilterValue)) {
       const wanted = text.trim().toLowerCase();
-      filteredData = filteredData.filter(item => String(resolve(item, key) ?? "").trim().toLowerCase() === wanted);
+      filteredData = filteredData.filter(item => String(resolvePath(item, key) ?? "").trim().toLowerCase() === wanted);
       return;
     }
 
     const parsed = parseFilterOperator(text);
     if (parsed.value === '') return;
     const col = columns?.find(c => String(c.accessor) === key);
-    filteredData = filteredData.filter(item => matchesFilter(resolve(item, key), col ? displayedValue(item, col) : String(resolve(item, key) ?? ""), parsed));
+    filteredData = filteredData.filter(item => matchesFilter(resolvePath(item, key), col ? displayedValue(item, col) : String(resolvePath(item, key) ?? ""), parsed));
   });
 
   return filteredData
 }
 
-export const applySort = <T extends Record<string, any>>(
+/**
+ * Order of two raw values, exactly as the < / > operators order them: numbers by value,
+ * dates by time, strings by code point (ISO dates sort by date), null as 0. The cast only
+ * tells TypeScript the values can be compared; JavaScript's comparison rules apply as before.
+ */
+function compareRaw(a: unknown, b: unknown): number {
+  const x = a as number, y = b as number;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+export const applySort = <T extends object>(
   data: T[],
   sort: Sort<T> | null,
 ): T[] => {
   const sortedData = [...data];
 
-  // Helper to safely get nested property value
-  const resolve = (obj: T, path: string): any => {
-    return path.split('.').reduce((prev, curr) => (prev ? prev[curr] : undefined), obj);
-  };
 
   // Sorting
   if (sort) {
     const { field, direction } = sort;
     sortedData.sort((a, b) => {
-      const valA = resolve(a, String(field));
-      const valB = resolve(b, String(field));
-
-      if (valA < valB) {
-        return direction === 'asc' ? -1 : 1;
-      }
-      if (valA > valB) {
-        return direction === 'asc' ? 1 : -1;
-      }
-      return 0;
+      const order = compareRaw(resolvePath(a, String(field)), resolvePath(b, String(field)));
+      return direction === 'asc' ? order : -order;
     });
   }
 
   return sortedData
 }
 
-export const applyPagination = <T extends Record<string, any>>(
+export const applyPagination = <T extends object>(
   data: T[],
   page: number,
   pageSize: number

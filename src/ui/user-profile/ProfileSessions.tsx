@@ -52,7 +52,7 @@ const ProfileSessions = () => {
       return Promise.reject(null)
     }
     const response = await apiFetch(sessionsUrl);
-    const result = await getResponseData(response, 'ProfileSessions fetchAllRows');
+    const result = await getResponseData<{ data: User_Session_Type[] }>(response, 'ProfileSessions fetchAllRows');
     return result.data
   }
 
@@ -88,7 +88,7 @@ const ProfileSessions = () => {
     setTerminating(true);
     try {
       const response = await apiFetch(sessionsUrl, { method: "DELETE" });
-      const result = await getResponseData(response, 'ProfileSessions handleTerminateOthers');
+      const result = await getResponseData<{ deleted: number }>(response, 'ProfileSessions handleTerminateOthers');
       addNotification(result.deleted > 0 ? `${result.deleted} session(s) terminée(s)` : "Aucune autre session", "success");
       setReloadKey((k) => k + 1);
     }

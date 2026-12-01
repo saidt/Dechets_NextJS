@@ -18,7 +18,7 @@ const Retour_Dechet_Non_Valide_CountCard = () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       try {
         const response = await fetch_Retour_Dechet_Non_Valide_Count();
-        const data = await getResponseData(response, 'Fetch Retour Déchet Non Validé Count')
+        const data = await getResponseData<{ count: number }>(response, 'Fetch Retour Déchet Non Validé Count')
         setCount(data.count);
       }
       catch (err: unknown) {

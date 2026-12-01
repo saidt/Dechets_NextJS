@@ -52,7 +52,7 @@ const Password_Hash = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = await getResponseData(response, "Password_Hash handleGenerate");
+      const data = await getResponseData<{ hash: string }>(response, "Password_Hash handleGenerate");
       setHash(data.hash);
     }
     catch (err) {

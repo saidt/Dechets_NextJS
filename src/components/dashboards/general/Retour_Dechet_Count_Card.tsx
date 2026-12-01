@@ -18,7 +18,7 @@ const RetourDechetCountCard = () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       try {
         const response = await fetch_Retour_Dechet_Count()
-        const data = await getResponseData(response, 'Fetch Retour Déchet Count')
+        const data = await getResponseData<{ count: number }>(response, 'Fetch Retour Déchet Count')
         setCount(data.count);
       }
       catch (err: unknown) {

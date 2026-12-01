@@ -18,7 +18,7 @@ const Sortie_Dechet_CountCard = () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       try {
         const response = await fetch_Sortie_Dechet_Count();
-        const data = await getResponseData(response, 'Fetch Sortie Déchets Count')
+        const data = await getResponseData<{ count: number }>(response, 'Fetch Sortie Déchets Count')
         setCount(data.count);
       }
       catch (err: unknown) {

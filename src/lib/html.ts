@@ -1,28 +1,29 @@
-export async function getResponseJson(response: Response) : Promise<any> {
+/**
+ * The response body: JSON when the response says so, else its text. Generic: the caller
+ * states what it expects (const data: X = await getResponseJson(...)); there is no run-time
+ * check, so validate with a zod schema where the content matters.
+ */
+export async function getResponseJson<T = unknown>(response: Response) : Promise<T> {
   const contentType = response.headers.get("content-type");
 
   if (contentType && contentType.includes("application/json")) {
-    return await response.json();
+    return (await response.json()) as T;
     // Handle JSON data
   } else {
-    return await response.text();
+    return (await response.text()) as T;
     // Handle non-JSON response
   }
 }
 
-export async function getResponseData(response: Response, title: string) : Promise<any> {
-  const data = await getResponseJson(response)
+/** Like getResponseJson, but throws the API's { error } message (or the status) when the response is not ok. */
+export async function getResponseData<T = unknown>(response: Response, title: string) : Promise<T> {
+  const data = await getResponseJson<unknown>(response)
   if (!response.ok) {
-    var error: string
-    if (data.error) {
-      error=data.error
-    }
-    else {
-      error=`${title}: ${response.status} / ${response.statusText}`;
-    }
+    const apiError = data !== null && typeof data === 'object' && 'error' in data ? (data as { error?: unknown }).error : undefined;
+    const error = apiError ? String(apiError) : `${title}: ${response.status} / ${response.statusText}`;
     throw new Error(error)
   }
-  return data;
+  return data as T;
 }
 
 export function getAllCookies() {

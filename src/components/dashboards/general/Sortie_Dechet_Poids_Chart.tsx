@@ -26,7 +26,7 @@ const SortieDechetPoidsChart = () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       try {
         const response = await fetch_Sortie_Dechet_Poids_DataSet()
-        const data = await getResponseData(response, 'Fetch Sortie Déchets Poids DataSet')
+        const data = await getResponseData<{ anneeMois: number[]; poids: number[]; total: number }>(response, 'Fetch Sortie Déchets Poids DataSet')
         setXAxisData(data.anneeMois);
         setSeries(data.poids);
         setTotal(data.total)

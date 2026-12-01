@@ -2,7 +2,7 @@ import { AlertColor } from '@mui/material/Alert';
 
 export type SortDirection = 'asc' | 'desc';
 
-export interface Sort<T extends Record<string, any>> {
+export interface Sort<T extends object> {
   field: keyof T;
   direction: SortDirection;
 }
@@ -26,7 +26,7 @@ export function isExactFilter(v: FilterValue | null | undefined): boolean {
   return typeof v === 'object' && v !== null && v.exactFilter === true;
 }
 
-export interface TableState<T extends Record<string, any>> {
+export interface TableState<T extends object> {
   page: number;
   pageSize: number;
   sort: Sort<T> | null;
@@ -34,7 +34,7 @@ export interface TableState<T extends Record<string, any>> {
   quickSearch: string;
 }
 
-export interface PaginatedResponse<T extends Record<string, any>> {
+export interface PaginatedResponse<T extends object> {
   data: T[];
   total: number;
 }
@@ -50,7 +50,7 @@ export interface PrismaQuery {
   where?: any;
 }
 
-export interface Column<T extends Record<string, any>> {
+export interface Column<T extends object> {
   accessor: keyof T;
   header: string;
   width: number;
@@ -72,15 +72,15 @@ export interface Notification {
   severity: AlertColor;
 }
 
-export interface ListResponse {
-  rows: any[];
+export interface ListResponse<T = unknown> {
+  rows: T[];
   count: number;
 }
 
 export type Mode = "Browse" | "Create" | "Edit";
 
 // Cm : Custom
-export interface CmListProps<T extends Record<string, any>> {
+export interface CmListProps<T extends object> {
   isModalList: boolean;
   initialFilter?: Filter<T>;
   permanentFilter?: Filter<T>;

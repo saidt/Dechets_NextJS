@@ -25,7 +25,7 @@ const Sortie_Dechet_Count_Chart = () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       try {
         const response = await fetch_Sortie_Dechet_Count_DataSet()
-        const data = await getResponseData(response, 'Fetch Sortie Déchets Count DataSet')
+        const data = await getResponseData<{ anneeMois: number[]; nombres: number[]; total: number }>(response, 'Fetch Sortie Déchets Count DataSet')
         setXAxisData(data.anneeMois);
         setSeries(data.nombres);
         setTotal(data.total)

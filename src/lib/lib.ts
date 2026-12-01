@@ -4,17 +4,17 @@ export function isObjectEmpty(obj: object): boolean {
   return Object.keys(obj).length === 0;
 }
 
-export function removeEmptyValues(obj: object): object {
+export function removeEmptyValues<T extends object>(obj: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(obj).filter(([, value]) => value !== "")
-  );
+  ) as Partial<T>;
 }
 
-export function getObjectDifferences<T extends Record<string, any>>(
+export function getObjectDifferences<T extends object>(
   obj1: T,
   obj2: T
 ): Partial<T> {
-  const diff: any = {};
+  const diff: Partial<T> = {};
 
   // Check all keys in obj2 (new/modified values)
   for (const key in obj2) {
@@ -32,7 +32,7 @@ export function getObjectDifferences<T extends Record<string, any>>(
         !Array.isArray(obj1[key]) &&
         !Array.isArray(obj2[key])
       ) {
-        const nestedDiff = getObjectDifferences(obj1[key], obj2[key]);
+        const nestedDiff = getObjectDifferences(obj1[key] as object, obj2[key] as object);
         if (Object.keys(nestedDiff).length > 0) {
           diff[key] = obj2[key]; // Include the entire nested object
         }
@@ -46,9 +46,21 @@ export function getObjectDifferences<T extends Record<string, any>>(
   return diff;
 }
 
+/**
+ * True for arrays and plain objects ({...}, rows, nested relations): the helpers below walk
+ * into those only. A Date, Buffer or other class instance has no own fields to walk and is
+ * kept as it is (walking into a Date used to turn it into {}).
+ */
+function isPlainObjectOrArray(value: unknown): value is object {
+  if (Array.isArray(value)) return true;
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 export function emptyStringsToNull<T>(obj: T): T {
-  if (typeof obj !== 'object' || obj === null) {
-    return obj; // Return primitives or null/undefined as is
+  if (!isPlainObjectOrArray(obj)) {
+    return obj; // Primitives, null/undefined, dates and other objects as they are
   }
 
   if (Array.isArray(obj)) {
@@ -57,25 +69,22 @@ export function emptyStringsToNull<T>(obj: T): T {
   }
 
   // If it's a plain object, iterate over its properties
-  const newObj: { [key: string]: any } = {};
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      const value = (obj as any)[key];
-      if (typeof value === 'string' && value === '') {
-        newObj[key] = null; // Replace empty string with null
-      } else if (typeof value === 'object' && value !== null) {
-        newObj[key] = emptyStringsToNull(value); // Recursively process nested objects
-      } else {
-        newObj[key] = value; // Keep other values as they are
-      }
+  const newObj: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj) as [string, unknown][]) {
+    if (typeof value === 'string' && value === '') {
+      newObj[key] = null; // Replace empty string with null
+    } else if (isPlainObjectOrArray(value)) {
+      newObj[key] = emptyStringsToNull(value); // Recursively process nested objects
+    } else {
+      newObj[key] = value; // Keep other values (dates included) as they are
     }
   }
   return newObj as T;
 }
 
 export function trimStrings<T>(obj: T): T {
-  if (typeof obj !== 'object' || obj === null) {
-    return obj; // Return primitives or null/undefined as is
+  if (!isPlainObjectOrArray(obj)) {
+    return obj; // Primitives, null/undefined, dates and other objects as they are
   }
 
   if (Array.isArray(obj)) {
@@ -84,17 +93,14 @@ export function trimStrings<T>(obj: T): T {
   }
 
   // If it's a plain object, iterate over its properties
-  const newObj: { [key: string]: any } = {};
-  for (const key in obj) {
-    if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      const value = (obj as any)[key];
-      if (typeof value === 'string' && value !== '') {
-        newObj[key] = value.trim(); // Trim string
-      } else if (typeof value === 'object' && value !== null) {
-        newObj[key] = trimStrings(value); // Recursively process nested objects
-      } else {
-        newObj[key] = value; // Keep other values as they are
-      }
+  const newObj: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj) as [string, unknown][]) {
+    if (typeof value === 'string' && value !== '') {
+      newObj[key] = value.trim(); // Trim string
+    } else if (isPlainObjectOrArray(value)) {
+      newObj[key] = trimStrings(value); // Recursively process nested objects
+    } else {
+      newObj[key] = value; // Keep other values (dates included) as they are
     }
   }
   return newObj as T;
@@ -104,7 +110,7 @@ export function uniqueId(prefix = '') : string {
   return prefix + crypto.randomUUID();
 }
 
-export function addTableStateFilter<T extends Record<string, any>>(
+export function addTableStateFilter<T extends object>(
   tableState: TableState<T>,
   otherFilter?: Filter<T>
 ) : TableState<T> {

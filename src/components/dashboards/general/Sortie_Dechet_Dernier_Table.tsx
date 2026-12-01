@@ -43,7 +43,7 @@ const Sortie_Dechet_Dernier_Table = () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
       try {
         const response = await fetch_Sortie_Dechet_Dernier_DataSet()
-        const data = await getResponseData(
+        const data = await getResponseData<Sortie_Dechet_Dernier_Type[]>(
           response,
           "Fetch Sortie Dechet Dernières",
         );

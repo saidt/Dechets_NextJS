@@ -201,7 +201,7 @@ const Envoi_Frs_Dechet_Show = () => {
         }),
       });
   
-      const newEntity = await getResponseData(response, 'Envoi_Frs_Dechet_Show handleRowClick')
+      const newEntity = await getResponseData<Envoi_Frs_Dechet_Type>(response, 'Envoi_Frs_Dechet_Show handleRowClick')
       //consoleInfo('Envoi_Frs_Dechet_Show handleRowClick newEntity ', newEntity)
       addNotification("Entity created", "success");
       const newId = newEntity.id

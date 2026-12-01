@@ -11,7 +11,7 @@ export const getUser = async(id: string) : Promise<User_Type> => {
   try {
     const response = await fetch_User(id);
     //consoleInfo("getUser response : ", response);
-    const data = await getResponseJson(response)
+    const data = await getResponseJson<User_Type & { error?: string }>(response)
     if (!response.ok) {
       const allCookies = getAllCookies();
       const errStr : string = data.error ? data.error : `getUSer: ${response.status} / ${response.statusText}`
