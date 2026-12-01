@@ -93,7 +93,7 @@ About 40 commits, 105 files changed.
 - **`RAPPORT_TECHNIQUE.docx`:** technical report (packages, structure, features, authentication, security, lists, forms, master/detail, reports, database and logging, known limits), updated with the changes above. It is the only copy, edited in Word; `CLAUDE.md` says to edit it in place.
 
 ## 9. Since production 019a1b4 (2026-11-26 → 2026-12-01)
-33 commits, 171 files changed (much of it the telemetry packages in `package-lock.json`).
+35 commits, 171 files changed (much of it the telemetry packages in `package-lock.json`).
 
 ### Lists
 - **State kept for the browser tab:** every change of a list's state (page, page size, sort, column filters, quick search) is saved in `sessionStorage`, keyed by user, table (title for in-memory lists) and page path, so a child list keeps one state per parent record. A list displayed again starts from that state; if there is none, from the saved context (`localStorage`); then from its `initialFilter` / defaults. Pick-lists neither save nor restore.
@@ -118,7 +118,8 @@ About 40 commits, 105 files changed.
 - **Fixes:**
   - the login form overwrote the typed password with the `.env` pre-fill on a re-render (first click "wrong password", second click fine);
   - a check loop on `session-check` (a `NaN` interval when the variable was missing, seconds used as milliseconds);
-  - a redirect loop on the login page with a dead session cookie: the login page now signs out such a cookie, `AuthProvider` doesn't load user data on `/auth` pages, and `apiFetch` never redirects the login page to itself.
+  - a redirect loop on the login page with a dead session cookie: the login page now signs out such a cookie, `AuthProvider` doesn't load user data on `/auth` pages, and `apiFetch` never redirects the login page to itself;
+  - a loop after logout: that sign-out also hit the session of a login made on the same page (its address still had `?error=…`), so the user was sent back to the login page. The cookie is now checked once, when the page opens.
 
 ### Settings in `.env`
 - **Server** (`src/lib/authSettings.ts`, read at start): `SESSION_MAX_AGE_HOURS` (24), `LOGIN_MAX_FAILURES` (5), `LOGIN_LOCK_MINUTES` (15).
