@@ -3,7 +3,7 @@
 import { Box, TextField, Button, Typography, Divider, IconButton, InputAdornment } from '@mui/material'
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from "next/navigation";
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,7 +18,6 @@ export default function LoginForm({
   const { 
     register, 
     handleSubmit, 
-    reset, 
     formState: { errors },
   } = useForm<Credentials_Form_Data>({
     resolver: zodResolver(credentials_Schema),
@@ -34,11 +33,10 @@ export default function LoginForm({
   //consoleInfo('LoginForm callbackUrl: ', callbackUrl)
 
 
-  useEffect(() => {
-    if (credentials) {
-      reset(credentials);
-    }
-  }, [credentials, reset]);
+  // No reset(credentials) effect: the page builds a new credentials object on every render,
+  // so resetting on change overwrote what the user had typed (or the browser had filled in)
+  // with the .env pre-fill, and the first click sent that password. defaultValues above
+  // pre-fill the form once, when it opens.
 
   const onSubmit = async (data: Credentials_Form_Data) => {
     //e.preventDefault();
