@@ -3,7 +3,7 @@
 import { Grid, Box, Avatar } from "@mui/material";
 import AuthLogo from "@/app/(DashboardLayout)/layout/shared/logo/AuthLogo";
 import { CustomizerContext } from "@/app/context/customizerContext";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { signOut, useSession } from "next-auth/react";
 import PageContainer from "@/components/container/PageContainer";
 import LoginForm from "@/ui/auth/LoginForm";
@@ -21,7 +21,13 @@ export default function Login() {
   // its NextAuth cookie still reads as "authenticated", and anything that calls a protected
   // API from this page would be sent back here again and again. Sign out without leaving
   // the page, which clears the cookie.
+  // Checked ONCE, when the page first learns its session status: a login made on this page
+  // (whose address still has ?error=...) also makes the status "authenticated", and that
+  // new session must not be signed out.
+  const staleChecked = useRef(false);
   useEffect(() => {
+    if (staleChecked.current || status === "loading") return;
+    staleChecked.current = true;
     if (error && status === "authenticated") {
       signOut({ redirect: false }).catch(() => undefined);
     }
