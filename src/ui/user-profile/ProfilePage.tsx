@@ -1,6 +1,7 @@
 'use client'
 
-import { Grid, TextField, Toolbar } from "@mui/material";
+import { Chip, Grid, TextField, Toolbar } from "@mui/material";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import ProfileRoles from "./ProfileRoles";
 import ProfileSessions from "./ProfileSessions";
 import ProfilePassword from "./ProfilePassword";
@@ -30,13 +31,24 @@ type UserData_Props = {
   user: Session['user'] | undefined;
   lastConnected: string;
   formattedExpiresAt: string;
+  isSuperUser: boolean;
 };
 
 // Module level: declared inside its parent it was a new component type on every
 // re-render, so React remounted it each time.
-const UserData = ({ user, lastConnected, formattedExpiresAt }: UserData_Props) => (
+const UserData = ({ user, lastConnected, formattedExpiresAt, isSuperUser }: UserData_Props) => (
     <BlankCard>
       <Grid sx={{ m: 3 }}>
+        {isSuperUser && (
+          // USER_.SUPER_USER = 'O': passes every role check
+          <Chip
+            icon={<AdminPanelSettingsIcon />}
+            label="Super utilisateur : accès à toutes les fonctions, sans rôles"
+            color="warning"
+            variant="outlined"
+            sx={{ m: 1 }}
+          />
+        )}
         <TextField
           label="Name"
           value={user?.name}
@@ -83,7 +95,9 @@ const ProfilePage = () => {
   const [lastConnected, setLastConnected] = useState<string>('');
 
   const { data: session, status } = useSession();
-  const { authLoading, refreshAuth } = useAuth();
+  const { user: authUser, authLoading, refreshAuth } = useAuth();
+  // From USER_.SUPER_USER (loaded with the roles), not from the NextAuth session
+  const isSuperUser = authUser?.super_user?.trim().toUpperCase() === 'O';
   const router = useRouter();
   const { getCurrentUrl } = useAppContext();
   const curUrl = getCurrentUrl()
@@ -180,7 +194,7 @@ const ProfilePage = () => {
         </TabList>
         <Divider />
         <TabPanel key={"1"} value={"1"}>
-          <UserData user={user} lastConnected={lastConnected} formattedExpiresAt={formattedExpiresAt} />
+          <UserData user={user} lastConnected={lastConnected} formattedExpiresAt={formattedExpiresAt} isSuperUser={isSuperUser} />
         </TabPanel>
         <TabPanel key={"2"} value={"2"}>
           <ProfileRoles />
