@@ -3,7 +3,8 @@
 import BlankCard from "../../components/shared/BlankCard";
 import { GenericMemListPage } from "@/components/datatable/GenericMemListPage";
 import { admin_Session_Columns, Admin_Session_Type, ADMIN_SESSIONS_FETCH_URL, SESSION_ADMIN_ROLE, ADMIN_SESSION_DEFAULT_SORT } from "@/types/admin-session";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutTo } from "@/lib/signOutTo";
 import { apiFetch } from "@/lib/apiFetch";
 import { getResponseData } from "@/lib/html";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,7 @@ const Admin_Sessions = () => {
       if (target.current) {
         // The admin's own session in this browser: log out now
         sessionStorage.removeItem(ROLES_CACHE_KEY);
-        await signOut({ callbackUrl: "/auth/login", redirect: true });
+        await signOutTo("/auth/login");
         return;
       }
       addNotification(`Session de ${target.userId} terminée`, "success");

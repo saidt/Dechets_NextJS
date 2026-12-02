@@ -14,7 +14,8 @@ import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
 import TitleCard from "../../components/shared/TitleCard";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutTo } from "@/lib/signOutTo";
 import { LogoutButton, RefreshButton } from "@/components/ui/ActionButtons";
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { useRouter } from "next/navigation";
@@ -130,7 +131,7 @@ const ProfilePage = () => {
 
   const handleLogout = async () => {
     sessionStorage.removeItem(ROLES_CACHE_KEY);
-    signOut({ callbackUrl: "/auth/login", redirect: true })
+    signOutTo("/auth/login")
   };
 
 

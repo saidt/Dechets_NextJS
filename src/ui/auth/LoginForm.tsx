@@ -13,6 +13,27 @@ import LoginIcon from '@mui/icons-material/Login';
 import ErrorMsg from '@/components/ErrorMsg';
 //import { consoleError, consoleInfo } from '@/lib/clientLog';
 
+
+/**
+ * The page to open after login, as a path of this site: an absolute address is kept
+ * only when it is on this site (never another host, nor a localhost address built by
+ * NextAuth without NEXTAUTH_URL); anything else gives "/".
+ */
+function sameSitePath(callbackUrl: string | null): string {
+  if (!callbackUrl) return "/";
+  // Server render: no window; a plain path of this site is kept
+  if (typeof window === "undefined") {
+    return callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/";
+  }
+  try {
+    const url = new URL(callbackUrl, window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
+  }
+  catch {
+    return "/";
+  }
+}
+
 export default function LoginForm({ 
   credentials, errorMsg }: {credentials: Credentials, errorMsg: string | null}) {
   const { 
@@ -26,7 +47,7 @@ export default function LoginForm({
 
   const [submitting, setSubmitting] = useState(false);
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = sameSitePath(searchParams.get("callbackUrl"));
   const [error, setError] = useState(errorMsg)
   const [showPassword, setShowPassword] = useState(false)
 

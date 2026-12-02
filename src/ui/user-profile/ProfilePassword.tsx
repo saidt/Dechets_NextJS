@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Box, IconButton, InputAdornment, Stack, Typography } from "@mui/material";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutTo } from "@/lib/signOutTo";
 import { BasicTextField } from "@/components/form-show/Inputs";
 import { TipButton } from "@/components/ui/ActionButtons";
 import SaveIcon from "@mui/icons-material/Save";
@@ -105,7 +106,7 @@ const ProfilePassword = () => {
       await getResponseData(response, "Changement du mot de passe");
       // All the user's sessions are ended on the server: sign out (clears the cookie)
       // and log in again with the new password
-      await signOut({ callbackUrl: "/auth/login?error=PasswordChanged", redirect: true });
+      await signOutTo("/auth/login?error=PasswordChanged");
       return;
     }
     catch (err) {

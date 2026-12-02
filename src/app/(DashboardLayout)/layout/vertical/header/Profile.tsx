@@ -6,7 +6,8 @@ import { CustomizerContext } from '@/app/context/customizerContext'
 import { Stack } from '@mui/material';
 import { Icon } from '@iconify/react';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { signIn, signOut, useSession } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
+import { signOutTo } from '@/lib/signOutTo'
 import Loading from '@/components/ui/Loading';
 import { ROLES_CACHE_KEY } from '@/lib/consts';
 import type { Session } from "next-auth";
@@ -204,13 +205,16 @@ const Profile = () => {
     setAnchorEl2(null);
   };
 
-  const handleLogin = async () => {
-    signIn()
+  // Login page of this site, back to the current page afterwards. signIn() would build
+  // the addresses from NEXTAUTH_URL (localhost when it is not set, see signOutTo).
+  const handleLogin = () => {
+    const back = window.location.pathname + window.location.search;
+    window.location.assign(`/auth/login?callbackUrl=${encodeURIComponent(back)}`);
   };
 
   const handleLogout = async () => {
     sessionStorage.removeItem(ROLES_CACHE_KEY);
-    signOut({ callbackUrl: "/auth/login", redirect: true })
+    signOutTo("/auth/login")
   };
 
   const { data: session, status } = useSession()

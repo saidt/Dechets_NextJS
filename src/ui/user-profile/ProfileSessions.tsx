@@ -3,7 +3,8 @@
 import BlankCard from "../../components/shared/BlankCard";
 import { GenericMemListPage } from "@/components/datatable/GenericMemListPage";
 import { USER_SESSION_CHILD_URL, user_Session_Columns, User_Session_Type, USER_SESSION_DEFAULT_SORT } from "@/types/user-session";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { signOutTo } from "@/lib/signOutTo";
 import { USER_FETCH_URL } from "@/types/user";
 import { apiFetch } from "@/lib/apiFetch";
 import { getResponseData } from "@/lib/html";
@@ -67,7 +68,7 @@ const ProfileSessions = () => {
       if (target.current) {
         // This browser's own session: log out now instead of waiting for the next request
         sessionStorage.removeItem(ROLES_CACHE_KEY);
-        await signOut({ callbackUrl: "/auth/login", redirect: true });
+        await signOutTo("/auth/login");
         return;
       }
       addNotification("Session terminée", "success");
