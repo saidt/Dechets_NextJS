@@ -35,6 +35,10 @@ export function ReferenceField<T extends Record<string, any>>({
   followUrl,
   isPK,
   forceOpen,
+  // Used here, not passed to the TextField (React warns about unknown DOM props)
+  mode,
+  onClear,
+  maxWidth,
   ...restProps
 }: ReferenceFieldProps) {
   const [open, setOpen] = React.useState(false);
@@ -68,7 +72,7 @@ export function ReferenceField<T extends Record<string, any>>({
   const listModes: Mode[] = ["Create", "Edit"];
   const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     restProps.onDoubleClick?.(event);
-    if (listModes.includes(restProps.mode)) {
+    if (listModes.includes(mode)) {
       handleListClick();
     }
   };
@@ -80,27 +84,27 @@ export function ReferenceField<T extends Record<string, any>>({
         onDoubleClick={handleDoubleClick}
         disabled={
           isPK
-            ? restProps.mode === "Browse" || restProps.mode === "Edit"
-            : restProps.mode === "Browse"
+            ? mode === "Browse" || mode === "Edit"
+            : mode === "Browse"
         }
         slotProps={{
           input: {
             endAdornment: (
               <>
-                {renderLockEndAdornment(restProps.mode, ["Browse"])}
+                {renderLockEndAdornment(mode, ["Browse"])}
                 {renderClearEndAdornment(
-                  restProps.mode,
+                  mode,
                   ["Edit"],
-                  restProps.onClear,
+                  onClear,
                 )}
                 {followUrl &&
                   renderFollowEndAdornment(
-                    restProps.mode,
+                    mode,
                     ["Browse"],
                     handleFollowClick,
                   )}
                 {renderListEndAdornment(
-                  restProps.mode,
+                  mode,
                   listModes,
                   handleListClick,
                 )}
@@ -114,6 +118,7 @@ export function ReferenceField<T extends Record<string, any>>({
         open={open}
         onClose={() => setOpen(false)}
         title="Choisir une valeur référence"
+        maxWidth={maxWidth}
         children={<DataTableComponent {...dataTableProps} onRowClick={handleRowClick} />}
       />
     </>
