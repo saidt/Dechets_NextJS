@@ -22,21 +22,21 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/user/[id]/password';
-  const session = await getValidSession();
-  if (!session) {
-    const err = new Error('Session not found or expired !');
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json({ error: `${pathname} POST route ${err.message}` }, { status: HttpStatus.UNAUTHORIZED });
-  }
-  const userId = session.user.id;
-  const { id: urlUserId } = await params;
-  if (!isSameUser(urlUserId, userId)) {
-    const err = new Error(`Forbidden: user ${userId} cannot change the password of user ${urlUserId}`);
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json({ error: `${pathname} POST route ${err.message}` }, { status: HttpStatus.FORBIDDEN });
-  }
 
   try {
+    const session = await getValidSession();
+    if (!session) {
+      const err = new Error('Session not found or expired !');
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json({ error: `${pathname} POST route ${err.message}` }, { status: HttpStatus.UNAUTHORIZED });
+    }
+    const userId = session.user.id;
+    const { id: urlUserId } = await params;
+    if (!isSameUser(urlUserId, userId)) {
+      const err = new Error(`Forbidden: user ${userId} cannot change the password of user ${urlUserId}`);
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json({ error: `${pathname} POST route ${err.message}` }, { status: HttpStatus.FORBIDDEN });
+    }
     const lockedUntil = await loginLockedUntil(userId);
     if (lockedUntil) {
       return NextResponse.json(

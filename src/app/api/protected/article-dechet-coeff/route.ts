@@ -10,15 +10,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
   const pathname = '/article-dechet-coeff';
-  if (! await checkRole(ARTICLE_DECHET_COEFF_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${ARTICLE_DECHET_COEFF_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ARTICLE_DECHET_COEFF_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${ARTICLE_DECHET_COEFF_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Article_Dechet_Coeff_Type> = httpListParams<Article_Dechet_Coeff_Type>(searchParams, ARTICLE_DECHET_COEFF_DEFAULT_SORT)

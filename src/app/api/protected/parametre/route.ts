@@ -10,15 +10,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
   const pathname = '/parametre';
-  if (! await checkRole(PARAMETRE_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${PARAMETRE_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(PARAMETRE_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${PARAMETRE_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Parametre_Type> = httpListParams<Parametre_Type>(searchParams, PARAMETRE_DEFAULT_SORT)

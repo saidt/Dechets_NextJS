@@ -1,3 +1,4 @@
+import { getResponseData } from '@/lib/html';
 import { ReportDetail, ReportLayout, ReportList } from '@/components/pdf/ReportComponent';
 import { downloadPdf } from '@/components/pdf/pdfService';
 import { MAX_ALL_DATA_SIZE } from '@/lib/consts';
@@ -27,7 +28,7 @@ export async function Sortie_Dechet_Show_Print(
   let lignesData: Sortie_Dechet_Ligne_Type[] = [];
   if (hasLigneRole) {
     const lignesResponse = await fetchAllData<Sortie_Dechet_Ligne_Type>(`${SORTIE_DECHET_FETCH_URL}/${data.numero}/${SORTIE_DECHET_LIGNE_CHILD_URL}`, lignesTableState);
-    const lignesJson = await lignesResponse.json();
+    const lignesJson = await getResponseData<{ data: Sortie_Dechet_Ligne_Type[] }>(lignesResponse, 'Impression : lignes');
     lignesData = lignesJson.data;
   }
 
@@ -42,7 +43,7 @@ export async function Sortie_Dechet_Show_Print(
   let detailsData: Sortie_Dechet_Detail_Type[] = [];
   if (hasDetailRole) {
     const detailsResponse = await fetchAllData<Sortie_Dechet_Detail_Type>(`${SORTIE_DECHET_FETCH_URL}/${data.numero}/${SORTIE_DECHET_DETAIL_CHILD_URL}`, detailsTableState);
-    const detailsJson = await detailsResponse.json();
+    const detailsJson = await getResponseData<{ data: Sortie_Dechet_Detail_Type[] }>(detailsResponse, 'Impression : details');
     detailsData = detailsJson.data;
   }
 

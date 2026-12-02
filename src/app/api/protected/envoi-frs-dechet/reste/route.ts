@@ -8,15 +8,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET() {
   const pathname = '/envoi-frs-dechet/reste';
-  if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const result = await envoi_Frs_Dechet_Reste();
 
     return new Response(JSON.stringify(result), {

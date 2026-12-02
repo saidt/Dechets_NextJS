@@ -314,7 +314,12 @@ const Sortie_Dechet_Show = () => {
   }
 
   const handle_Print_Simple = async() : Promise<void> => {
-    await Sortie_Dechet_Show_Print_Simple(sortie_Dechet, hasLigneRole);
+    try {
+      await Sortie_Dechet_Show_Print_Simple(sortie_Dechet, hasLigneRole);
+    }
+    catch (err: unknown) {
+      handleError('Impression simple', err, addNotification);
+    }
   };
 
   const { hasRole } = useAuth();

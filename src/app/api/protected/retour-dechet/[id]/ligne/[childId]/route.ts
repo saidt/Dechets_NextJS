@@ -15,26 +15,26 @@ export async function GET(
   { params }: { params: Promise<{ childId: string }> }
 ) {
   const pathname = '/retour-dechet/[id]/ligne/[childId]';
-  if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.SHOW')) {
-    const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.SHOW`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  const prms = await params;
-  const id = prms.childId;
-  //consoleInfo('Retour_Dechet_Ligne GET id: ', id);
-
-  if (!id) {
-    return NextResponse.json(
-      { error: `${pathname} GET route id not found` },
-      { status: HttpStatus.BAD_REQUEST }
-    );
-  }
 
   try {
+    if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.SHOW')) {
+      const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.SHOW`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    const prms = await params;
+    const id = prms.childId;
+    //consoleInfo('Retour_Dechet_Ligne GET id: ', id);
+  
+    if (!id) {
+      return NextResponse.json(
+        { error: `${pathname} GET route id not found` },
+        { status: HttpStatus.BAD_REQUEST }
+      );
+    }
     const data = await read_Retour_Dechet_Ligne(Number(id))
     //consoleInfo('retour_Dechet_Ligne/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);
@@ -52,15 +52,15 @@ export async function POST(
   request: NextRequest,
 ) {
   const pathname = '/retour-dechet/[id]/ligne/[childId]';
-  if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.ADD')) {
-    const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.ADD`);
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json(
-      { error: `${pathname} POST route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.ADD')) {
+      const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.ADD`);
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json(
+        { error: `${pathname} POST route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const data = await request.json();
     const response = await httpAction<Retour_Dechet_Ligne_Type>(() => create_Retour_Dechet_Ligne(data.data))
     if (response.ok) {
@@ -83,15 +83,15 @@ export async function PUT(
   request: NextRequest,
 ) {
   const pathname = '/retour-dechet/[id]/ligne/[childId]';
-  if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.UPDATE')) {
-    const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.UPDATE`);
-    logError(`${pathname} PUT route`, err);
-    return NextResponse.json(
-      { error: `${pathname} PUT route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.UPDATE')) {
+      const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.UPDATE`);
+      logError(`${pathname} PUT route`, err);
+      return NextResponse.json(
+        { error: `${pathname} PUT route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const data = await request.json();
     const response = await httpAction<Retour_Dechet_Ligne_Type>(() => update_Retour_Dechet_Ligne(data.data))
     //consoleInfo('retour_Dechet_Ligne api PUT response.ok: ', response.ok)
@@ -116,15 +116,15 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string; childId: string }> }
 ) {
   const pathname = '/retour-dechet/[id]/ligne/[childId]';
-  if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.DELETE')) {
-    const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.DELETE`);
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(RETOUR_DECHET_LIGNE_TABLE_NAME+'.DELETE')) {
+      const err = new Error(`Forbidden: ${RETOUR_DECHET_LIGNE_TABLE_NAME}.DELETE`);
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.childId;
     //consoleInfo('Retour_Dechet_Ligne DELETE id: ', id);

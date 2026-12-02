@@ -11,15 +11,15 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/client-dechet/[id]/reste-a-payer';
-  if (! await checkRole(CLIENT_DECHET_TABLE_NAME+'.SHOW')) {
-    const err = new Error(`Forbidden: ${CLIENT_DECHET_TABLE_NAME}.SHOW`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(CLIENT_DECHET_TABLE_NAME+'.SHOW')) {
+      const err = new Error(`Forbidden: ${CLIENT_DECHET_TABLE_NAME}.SHOW`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
     const result = await client_Dechet_Reste_A_Payer(id);

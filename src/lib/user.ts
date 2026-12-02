@@ -13,19 +13,16 @@ export const getUser = async(id: string) : Promise<User_Type> => {
     //consoleInfo("getUser response : ", response);
     const data = await getResponseJson<User_Type & { error?: string }>(response)
     if (!response.ok) {
-      const allCookies = getAllCookies();
-      const errStr : string = data.error ? data.error : `getUSer: ${response.status} / ${response.statusText}`
-      localLog("error", errStr, allCookies, {});
-      return Promise.reject(null)
+      throw new Error(data.error ? data.error : `getUSer: ${response.status} / ${response.statusText}`)
     }
     //consoleInfo("getUser data: ", data);
     return data
   }
   catch (err: unknown) {
     const allCookies = getAllCookies();
-    const errStr = `getUSer user: ${String(err)}`
-    localLog("error", errStr, allCookies, {});
-    return Promise.reject(null)
+    localLog("error", `getUSer user: ${String(err)}`, allCookies, {});
+    // The caller (AuthContext.refreshAuth) shows the message
+    throw err instanceof Error ? err : new Error(String(err))
   }
 }
 
@@ -43,11 +40,8 @@ export const getUserRoles = async(id: string) : Promise< string[]> => {
     const result = await response.json();
     //consoleInfo("user getUserRoles result: ", result);
 
-    if (!response.ok) {
-      const allCookies = getAllCookies();
-      const errStr : string = result.error ? result.error : `Fetch User Roles: ${response.status} / ${response.statusText}`
-      localLog("error", errStr, allCookies, {});
-      return Promise.reject(null)
+    if (!response.ok || result.error) {
+      throw new Error(result.error ? String(result.error) : `Fetch User Roles: ${response.status} / ${response.statusText}`)
     }
 
     const roles = result.data.map((role: User_Role_Type) => role.role_id.trim().toUpperCase());
@@ -55,8 +49,7 @@ export const getUserRoles = async(id: string) : Promise< string[]> => {
   }
   catch (err: unknown) {
     const allCookies = getAllCookies();
-    const errStr = `Fetch user roles: ${String(err)}`
-    localLog("error", errStr, allCookies, {});
-    return Promise.reject(null)
+    localLog("error", `Fetch user roles: ${String(err)}`, allCookies, {});
+    throw err instanceof Error ? err : new Error(String(err))
   }
 }

@@ -21,6 +21,8 @@ import { applyFilter, applyPagination, applySort } from "@/lib/localData";
 //import { consoleError } from "@/lib/clientLog";
 import { formatValue } from "@/lib/number-utils";
 import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
+import { useAppContext } from "@/app/context/AppContext";
+import { handleError } from "@/lib/error";
 
 const TablePagination = React.memo((props: PaginationProps) => {
   return (
@@ -65,6 +67,7 @@ export function ReactMemTable<T extends Record<string, any>>({
   const { page, pageSize, sort, filter, quickSearch } = tableState;
 
   const [localFilter, setLocalFilter] = useState<Filter<T>>(filter);
+  const { addNotification } = useAppContext();
   const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const filterDataCallback = useCallback(async () => {
@@ -80,8 +83,8 @@ export function ReactMemTable<T extends Record<string, any>>({
       setFilteredData(data);
     }
     catch (error: unknown) {
-      //consoleError("ReactMemTable filterDataCallback error: ", error);
       setFilteredData([]);
+      handleError('Filtrage de la liste', error, addNotification);
     }
     finally {
       setLocalLoading(false);
@@ -97,8 +100,8 @@ export function ReactMemTable<T extends Record<string, any>>({
       setSortedData(data);
     }
     catch (error: unknown) {
-      //consoleError("ReactMemTable sortDataCallback error: ", error);
       setSortedData([]);
+      handleError('Tri de la liste', error, addNotification);
     }
     finally {
       setLocalLoading(false);
@@ -114,8 +117,8 @@ export function ReactMemTable<T extends Record<string, any>>({
       setPaginatedData(data);
     }
     catch (error: unknown) {
-      //consoleError("ReactMemTable paginateDataCallback error: ", error);
       setPaginatedData([]);
+      handleError('Pagination de la liste', error, addNotification);
     }
     finally {
       setLocalLoading(false);

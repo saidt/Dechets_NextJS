@@ -14,15 +14,15 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/sortie-dechet/[id]/maj-prix-detail';
-  if (! await checkRole(SORTIE_DECHET_TABLE_NAME+'.UPDATE')) {
-    const err = new Error(`Forbidden: ${SORTIE_DECHET_TABLE_NAME}.UPDATE`);
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json(
-      { error: `${pathname} POST route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(SORTIE_DECHET_TABLE_NAME+'.UPDATE')) {
+      const err = new Error(`Forbidden: ${SORTIE_DECHET_TABLE_NAME}.UPDATE`);
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json(
+        { error: `${pathname} POST route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
     const result = await sortie_Dechet_Maj_Prix_Detail(Number(id));

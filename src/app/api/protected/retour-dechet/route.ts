@@ -11,15 +11,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
   const pathname = '/retour-dechet';
-  if (! await checkRole(RETOUR_DECHET_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${RETOUR_DECHET_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(RETOUR_DECHET_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${RETOUR_DECHET_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Retour_Dechet_Type> = httpListParams<Retour_Dechet_Type>(searchParams, RETOUR_DECHET_DEFAULT_SORT)

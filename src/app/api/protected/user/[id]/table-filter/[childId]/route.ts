@@ -10,27 +10,27 @@ export async function PUT(
   { params }: { params: Promise<{ id: string; childId: string }> }
 ) {
   const pathname = '/user/[id]/table-filter/[childId]';
-  const session = await getValidSession();
-  if (!session) {
-    const err = new Error('Session not found or expired !');
-    logError(`${pathname} PUT route`, err);
-    return NextResponse.json(
-      { error: `${pathname} PUT route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  // Only the logged-in user's own data: the user id comes from the session
-  const userId = session.user.id;
-  const { id: urlUserId } = await params;
-  if (!isSameUser(urlUserId, userId)) {
-    const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
-    logError(`${pathname} PUT route`, err);
-    return NextResponse.json(
-      { error: `${pathname} PUT route ${err.message}` },
-      { status: HttpStatus.FORBIDDEN }
-    );
-  }
   try {
+    const session = await getValidSession();
+    if (!session) {
+      const err = new Error('Session not found or expired !');
+      logError(`${pathname} PUT route`, err);
+      return NextResponse.json(
+        { error: `${pathname} PUT route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    // Only the logged-in user's own data: the user id comes from the session
+    const userId = session.user.id;
+    const { id: urlUserId } = await params;
+    if (!isSameUser(urlUserId, userId)) {
+      const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
+      logError(`${pathname} PUT route`, err);
+      return NextResponse.json(
+        { error: `${pathname} PUT route ${err.message}` },
+        { status: HttpStatus.FORBIDDEN }
+      );
+    }
     const req = await request.json();
     //consoleInfo('user-table-filter PUT req: ', req);
     const tableName = req.table_name;
@@ -64,27 +64,27 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string; childId: string }> }
 ) {
   const pathname = '/user/[id]/table-filter/[childId]';
-  const session = await getValidSession();
-  if (!session) {
-    const err = new Error('Session not found or expired !');
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  // Only the logged-in user's own data: the user id comes from the session
-  const userId = session.user.id;
-  const { id: urlUserId } = await params;
-  if (!isSameUser(urlUserId, userId)) {
-    const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.FORBIDDEN }
-    );
-  }
   try {
+    const session = await getValidSession();
+    if (!session) {
+      const err = new Error('Session not found or expired !');
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    // Only the logged-in user's own data: the user id comes from the session
+    const userId = session.user.id;
+    const { id: urlUserId } = await params;
+    if (!isSameUser(urlUserId, userId)) {
+      const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.FORBIDDEN }
+      );
+    }
     const data = await request.json();
     const id = Number(data.id)
     const item = await delete_User_Table_Filter(id, userId);

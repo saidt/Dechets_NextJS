@@ -16,15 +16,15 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/envoi-frs-dechet/[id]';
-  if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.SHOW')) {
-    const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.SHOW`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.SHOW')) {
+      const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.SHOW`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
 
@@ -55,15 +55,15 @@ export async function POST(
   request: NextRequest,
 ) {
   const pathname = '/envoi-frs-dechet/[id]';
-  if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.ADD')) {
-    const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.ADD`);
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json(
-      { error: `${pathname} POST route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.ADD')) {
+      const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.ADD`);
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json(
+        { error: `${pathname} POST route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const data = await request.json();
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => create_Envoi_Frs_Dechet(data.data))
     if (response.ok) {
@@ -86,15 +86,15 @@ export async function PUT(
   request: NextRequest,
 ) {
   const pathname = '/envoi-frs-dechet/[id]';
-  if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.UPDATE')) {
-    const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.UPDATE`);
-    logError(`${pathname} PUT route`, err);
-    return NextResponse.json(
-      { error: `${pathname} PUT route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.UPDATE')) {
+      const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.UPDATE`);
+      logError(`${pathname} PUT route`, err);
+      return NextResponse.json(
+        { error: `${pathname} PUT route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const data = await request.json();
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => update_Envoi_Frs_Dechet(data.data))
     //consoleDebug('envoi_Frs_Dechet api PUT response.ok: ', response.ok)
@@ -119,15 +119,15 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/envoi-frs-dechet/[id]';
-  if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.DELETE')) {
-    const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.DELETE`);
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ENVOI_FRS_DECHET_TABLE_NAME+'.DELETE')) {
+      const err = new Error(`Forbidden: ${ENVOI_FRS_DECHET_TABLE_NAME}.DELETE`);
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
     //consoleDebug('Envoi_Frs_Dechet DELETE id: ', id);

@@ -11,15 +11,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
   const pathname = '/unite-conversion';
-  if (! await checkRole(UNITE_CONVERSION_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${UNITE_CONVERSION_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(UNITE_CONVERSION_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${UNITE_CONVERSION_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Unite_Conversion_Type> = httpListParams<Unite_Conversion_Type>(searchParams, UNITE_CONVERSION_DEFAULT_SORT)

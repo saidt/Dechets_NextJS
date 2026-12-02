@@ -9,15 +9,15 @@ import { execScalarFunction } from "@/lib/db";
 
 export async function GET() {
   const pathname = '/retour-dechet/non-valide-count';
-  if (! await checkRole(RETOUR_DECHET_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${RETOUR_DECHET_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(RETOUR_DECHET_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${RETOUR_DECHET_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const dateDeb = await execScalarFunction<Date>('dbo.d_DATE_DEBUT_PERIODE');
     const dateFin = await execScalarFunction<Date>('dbo.d_DATE_FIN_PERIODE')
     const result = await retour_Dechet_Count({ date_piece: { gte: dateDeb, lte: dateFin }, valide: 'N' });

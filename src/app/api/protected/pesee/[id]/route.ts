@@ -13,15 +13,15 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/pesee/[id]';
-  if (! await checkRole(PESEE_TABLE_NAME+'.SHOW')) {
-    const err = new Error(`Forbidden: ${PESEE_TABLE_NAME}.SHOW`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(PESEE_TABLE_NAME+'.SHOW')) {
+      const err = new Error(`Forbidden: ${PESEE_TABLE_NAME}.SHOW`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
 

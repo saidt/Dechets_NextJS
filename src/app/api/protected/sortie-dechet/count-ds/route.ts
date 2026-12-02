@@ -8,15 +8,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET() {
   const pathname = '/sortie-dechet/count-ds';
-  if (! await checkRole(SORTIE_DECHET_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${SORTIE_DECHET_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(SORTIE_DECHET_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${SORTIE_DECHET_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const result = await sortie_Dechet_Count_DataSet();
 
     return new Response(JSON.stringify(result), {

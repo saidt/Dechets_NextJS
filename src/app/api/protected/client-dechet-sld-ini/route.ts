@@ -11,15 +11,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
   const pathname = '/client-dechet-sld-ini';
-  if (! await checkRole(CLIENT_DECHET_SLD_INI_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${CLIENT_DECHET_SLD_INI_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(CLIENT_DECHET_SLD_INI_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${CLIENT_DECHET_SLD_INI_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Client_Dechet_Sld_Ini_Type> = httpListParams<Client_Dechet_Sld_Ini_Type>(searchParams, CLIENT_DECHET_SLD_INI_DEFAULT_SORT)

@@ -6,15 +6,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function POST(req: NextRequest) {
   const pathname = '/log';
-  if (! await checkLoggedIn()) {
-    const err = new Error('Session not found or expired !');
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json(
-      { error: `${pathname} POST route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkLoggedIn()) {
+      const err = new Error('Session not found or expired !');
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json(
+        { error: `${pathname} POST route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const body = await req.json();
 
     const {

@@ -9,15 +9,15 @@ import { SESSION_ADMIN_ROLE } from "@/types/admin-session";
 // Active sessions of all users (admin "Sessions actives" page)
 export async function GET() {
   const pathname = '/session';
-  if (! await checkRole(SESSION_ADMIN_ROLE)) {
-    const err = new Error(`Forbidden: ${SESSION_ADMIN_ROLE}`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(SESSION_ADMIN_ROLE)) {
+      const err = new Error(`Forbidden: ${SESSION_ADMIN_ROLE}`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const session = await getValidSession();
     const data = await list_All_Sessions(session?.sessionUuid ?? '');
     return NextResponse.json({ data });

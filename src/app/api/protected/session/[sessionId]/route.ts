@@ -14,15 +14,15 @@ export async function DELETE(
   { params }: { params: Promise<{ sessionId: string }> }
 ) {
   const pathname = '/session/[sessionId]';
-  if (! await checkRole(SESSION_ADMIN_ROLE)) {
-    const err = new Error(`Forbidden: ${SESSION_ADMIN_ROLE}`);
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(SESSION_ADMIN_ROLE)) {
+      const err = new Error(`Forbidden: ${SESSION_ADMIN_ROLE}`);
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const { sessionId } = await params;
     const sessionUserId = await delete_Session(sessionId);
     if (!sessionUserId) {

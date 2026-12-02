@@ -1,3 +1,4 @@
+import { getResponseData } from '@/lib/html';
 import { ReportDetail, ReportLayout, ReportList } from '@/components/pdf/ReportComponent';
 import { downloadPdf } from '@/components/pdf/pdfService';
 import { MAX_ALL_DATA_SIZE } from '@/lib/consts';
@@ -24,7 +25,7 @@ export async function Parametre_Show_Print(
   let parametre_Ligne_Data: Parametre_Ligne_Type[] = [];
   if (hasLigneRole) {
     const parametre_Ligne_Response = await fetchAllData<Parametre_Ligne_Type>(`${ PARAMETRE_FETCH_URL}/${data.rubrique}/${ PARAMETRE_LIGNE_CHILD_URL}`, parametre_Ligne_TableState);
-    const parametre_Ligne_Json = await parametre_Ligne_Response.json();
+    const parametre_Ligne_Json = await getResponseData<{ data: Parametre_Ligne_Type[] }>(parametre_Ligne_Response, 'Impression : parametre_Ligne');
     parametre_Ligne_Data = parametre_Ligne_Json.data;
   }
 

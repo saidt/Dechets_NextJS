@@ -12,20 +12,20 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function  GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/sortie-dechet/[id]/detail';
-  if (! await checkRole(SORTIE_DECHET_DETAIL_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${SORTIE_DECHET_DETAIL_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  const prms = await params;
-  const id = prms.id;
   try {
+    if (! await checkRole(SORTIE_DECHET_DETAIL_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${SORTIE_DECHET_DETAIL_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    const prms = await routeParams;
+    const id = prms.id;
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Sortie_Dechet_Detail_Type> = httpListParams<Sortie_Dechet_Detail_Type>(searchParams, SORTIE_DECHET_DETAIL_DEFAULT_SORT)

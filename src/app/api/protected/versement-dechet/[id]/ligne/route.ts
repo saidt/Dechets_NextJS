@@ -12,20 +12,20 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function  GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/versement-dechet/[id]/ligne';
-  if (! await checkRole(VERSEMENT_DECHET_LIGNE_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${VERSEMENT_DECHET_LIGNE_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  const prms = await params;
-  const id = prms.id;
   try {
+    if (! await checkRole(VERSEMENT_DECHET_LIGNE_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${VERSEMENT_DECHET_LIGNE_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    const prms = await routeParams;
+    const id = prms.id;
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Versement_Dechet_Ligne_Type> = httpListParams<Versement_Dechet_Ligne_Type>(searchParams, VERSEMENT_DECHET_LIGNE_DEFAULT_SORT)

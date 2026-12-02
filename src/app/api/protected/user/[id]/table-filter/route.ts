@@ -11,30 +11,30 @@ import { getValidSession, isSameUser } from "@/lib/auth-lib";
 
 export async function  GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params: routeParams }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/user/[id]/table-filter';
-  const session = await getValidSession();
-  if (!session) {
-    const err = new Error('Session not found or expired !');
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  // Only the logged-in user's own data: the user id comes from the session
-  const userId = session.user.id;
-  const { id: urlUserId } = await params;
-  if (!isSameUser(urlUserId, userId)) {
-    const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.FORBIDDEN }
-    );
-  }
   try {
+    const session = await getValidSession();
+    if (!session) {
+      const err = new Error('Session not found or expired !');
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    // Only the logged-in user's own data: the user id comes from the session
+    const userId = session.user.id;
+    const { id: urlUserId } = await routeParams;
+    if (!isSameUser(urlUserId, userId)) {
+      const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.FORBIDDEN }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("user-table-filter GET searchParams....................:", searchParams);
     const params : TableState<User_Table_Filter_Type> = httpListParams<User_Table_Filter_Type>(searchParams, USER_TABLE_FILTER_DEFAULT_SORT)

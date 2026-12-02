@@ -11,15 +11,15 @@ import { USER_UPDATE_PSWD_ROLE } from "@/types/user";
 // to the database. Never log the request body: it contains the password.
 export async function POST(request: NextRequest) {
   const pathname = '/user/password-hash';
-  if (! await checkRole(USER_UPDATE_PSWD_ROLE)) {
-    const err = new Error(`Forbidden: ${USER_UPDATE_PSWD_ROLE}`);
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json(
-      { error: `${pathname} POST route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(USER_UPDATE_PSWD_ROLE)) {
+      const err = new Error(`Forbidden: ${USER_UPDATE_PSWD_ROLE}`);
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json(
+        { error: `${pathname} POST route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const body = await request.json();
     // Only the password is needed: bcrypt adds its own random salt
     const parsed = credentials_Schema.shape.password.safeParse(body?.password);

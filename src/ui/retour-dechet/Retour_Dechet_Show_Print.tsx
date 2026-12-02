@@ -1,3 +1,4 @@
+import { getResponseData } from '@/lib/html';
 import { ReportDetail, ReportLayout, ReportList } from '@/components/pdf/ReportComponent';
 import { downloadPdf } from '@/components/pdf/pdfService';
 import { MAX_ALL_DATA_SIZE } from '@/lib/consts';
@@ -24,7 +25,7 @@ export async function Retour_Dechet_Show_Print(
   let retour_Dechet_Ligne_Data: Retour_Dechet_Ligne_Type[] = [];
   if (hasLigneRole) {
     const retour_Dechet_Ligne_Response = await fetchAllData<Retour_Dechet_Ligne_Type>(`${ RETOUR_DECHET_FETCH_URL}/${data.numero}/${ RETOUR_DECHET_LIGNE_CHILD_URL}`, retour_Dechet_Ligne_TableState);
-    const retour_Dechet_Ligne_Json = await retour_Dechet_Ligne_Response.json();
+    const retour_Dechet_Ligne_Json = await getResponseData<{ data: Retour_Dechet_Ligne_Type[] }>(retour_Dechet_Ligne_Response, 'Impression : retour_Dechet_Ligne');
     retour_Dechet_Ligne_Data = retour_Dechet_Ligne_Json.data;
   }
 

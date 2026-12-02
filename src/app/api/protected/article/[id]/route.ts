@@ -14,15 +14,15 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/article/[id]';
-  if (! await checkRole(ARTICLE_TABLE_NAME+'.SHOW')) {
-    const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.SHOW`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ARTICLE_TABLE_NAME+'.SHOW')) {
+      const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.SHOW`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
     //consoleInfo('Article GET id: ', id);
@@ -51,15 +51,15 @@ export async function POST(
   request: NextRequest,
 ) {
   const pathname = '/article/[id]';
-  if (! await checkRole(ARTICLE_TABLE_NAME+'.ADD')) {
-    const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.ADD`);
-    logError(`${pathname} POST route`, err);
-    return NextResponse.json(
-      { error: `${pathname} POST route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ARTICLE_TABLE_NAME+'.ADD')) {
+      const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.ADD`);
+      logError(`${pathname} POST route`, err);
+      return NextResponse.json(
+        { error: `${pathname} POST route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const data = await request.json();
     const response = await httpAction<Article_Type>(() => create_Article(data.data))
     if (response.ok) {
@@ -82,15 +82,15 @@ export async function PUT(
   request: NextRequest,
 ) {
   const pathname = '/article/[id]';
-  if (! await checkRole(ARTICLE_TABLE_NAME+'.UPDATE')) {
-    const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.UPDATE`);
-    logError(`${pathname} PUT route`, err);
-    return NextResponse.json(
-      { error: `${pathname} PUT route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ARTICLE_TABLE_NAME+'.UPDATE')) {
+      const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.UPDATE`);
+      logError(`${pathname} PUT route`, err);
+      return NextResponse.json(
+        { error: `${pathname} PUT route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const data = await request.json();
     const response = await httpAction<Article_Type>(() => update_Article(data.data))
     //consoleInfo('article api PUT response.ok: ', response.ok)
@@ -115,15 +115,15 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const pathname = '/article/[id]';
-  if (! await checkRole(ARTICLE_TABLE_NAME+'.DELETE')) {
-    const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.DELETE`);
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(ARTICLE_TABLE_NAME+'.DELETE')) {
+      const err = new Error(`Forbidden: ${ARTICLE_TABLE_NAME}.DELETE`);
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const prms = await params;
     const id = prms.id;
     //consoleInfo('Article DELETE id: ', id);

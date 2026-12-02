@@ -11,15 +11,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
   const pathname = '/sortie-dechet';
-  if (! await checkRole(SORTIE_DECHET_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${SORTIE_DECHET_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(SORTIE_DECHET_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${SORTIE_DECHET_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Sortie_Dechet GET searchParams....................:", searchParams);
     const params : TableState<Sortie_Dechet_Type> = httpListParams<Sortie_Dechet_Type>(searchParams, SORTIE_DECHET_DEFAULT_SORT)

@@ -41,7 +41,7 @@ const ProfileRoles = () => {
 
   async function fetchAllRows() : Promise<User_Role_Type[]> {
     if (! user) {
-      return Promise.reject(null)
+      throw new Error('Fetch user roles: no user')
     }
     try {
       const tableState : TableState<User_Role_Type> = {
@@ -56,20 +56,17 @@ const ProfileRoles = () => {
       const result = await response.json();
       //consoleInfo("user getUserRoles result: ", result);
 
-      if (!response.ok) {
-        const allCookies = getAllCookies();
-        const errStr : string = result.error ? result.error : `Fetch User Roles: ${response.status} / ${response.statusText}`
-        localLog("error", errStr, allCookies, {});
-        return Promise.reject(null)
+      if (!response.ok || result.error) {
+        throw new Error(result.error ? String(result.error) : `Fetch User Roles: ${response.status} / ${response.statusText}`)
       }
 
       return result.data
     }
     catch (err: unknown) {
+      // Logged here; GenericMemListPage shows the message
       const allCookies = getAllCookies();
-      const errStr = `Fetch user roles: ${String(err)}`
-      localLog("error", errStr, allCookies, {});
-      return Promise.reject(null)
+      localLog("error", `Fetch user roles: ${String(err)}`, allCookies, {});
+      throw err instanceof Error ? err : new Error(String(err))
     }
   }
 

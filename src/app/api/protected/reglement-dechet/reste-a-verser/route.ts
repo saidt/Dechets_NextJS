@@ -8,15 +8,15 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET() {
   const pathname = '/reglement-dechet/reste-a-verser';
-  if (! await checkRole(REGLEMENT_DECHET_TABLE_NAME+'.LIST')) {
-    const err = new Error(`Forbidden: ${REGLEMENT_DECHET_TABLE_NAME}.LIST`);
-    logError(`${pathname} GET route`, err);
-    return NextResponse.json(
-      { error: `${pathname} GET route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
   try {
+    if (! await checkRole(REGLEMENT_DECHET_TABLE_NAME+'.LIST')) {
+      const err = new Error(`Forbidden: ${REGLEMENT_DECHET_TABLE_NAME}.LIST`);
+      logError(`${pathname} GET route`, err);
+      return NextResponse.json(
+        { error: `${pathname} GET route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
     const result = await reglement_Dechet_Reste_A_Verser();
 
     return new Response(JSON.stringify(result), {

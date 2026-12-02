@@ -13,27 +13,27 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string; sessionId: string }> }
 ) {
   const pathname = '/user/[id]/session/[sessionId]';
-  const session = await getValidSession();
-  if (!session) {
-    const err = new Error('Session not found or expired !');
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.UNAUTHORIZED }
-    );
-  }
-  // Only the logged-in user's own sessions: the user id comes from the session
-  const userId = session.user.id;
-  const { id: urlUserId, sessionId } = await params;
-  if (!isSameUser(urlUserId, userId)) {
-    const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
-    logError(`${pathname} DELETE route`, err);
-    return NextResponse.json(
-      { error: `${pathname} DELETE route ${err.message}` },
-      { status: HttpStatus.FORBIDDEN }
-    );
-  }
   try {
+    const session = await getValidSession();
+    if (!session) {
+      const err = new Error('Session not found or expired !');
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.UNAUTHORIZED }
+      );
+    }
+    // Only the logged-in user's own sessions: the user id comes from the session
+    const userId = session.user.id;
+    const { id: urlUserId, sessionId } = await params;
+    if (!isSameUser(urlUserId, userId)) {
+      const err = new Error(`Forbidden: user ${userId} cannot access user ${urlUserId}`);
+      logError(`${pathname} DELETE route`, err);
+      return NextResponse.json(
+        { error: `${pathname} DELETE route ${err.message}` },
+        { status: HttpStatus.FORBIDDEN }
+      );
+    }
     const deleted = await delete_User_Session(userId, sessionId);
     if (!deleted) {
       return NextResponse.json(
