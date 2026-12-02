@@ -313,6 +313,11 @@ const Sortie_Dechet_Show = () => {
     setMajPrixDetailOpen(true)
   }
 
+  const { hasRole } = useAuth();
+
+  const hasLigneRole = hasRole(SORTIE_DECHET_LIGNE_TABLE_NAME + '.LIST')
+  const hasDetailRole = hasRole(SORTIE_DECHET_DETAIL_TABLE_NAME + '.LIST')
+
   const handle_Print_Simple = async() : Promise<void> => {
     try {
       await Sortie_Dechet_Show_Print_Simple(sortie_Dechet, hasLigneRole);
@@ -321,8 +326,6 @@ const Sortie_Dechet_Show = () => {
       handleError('Impression simple', err, addNotification);
     }
   };
-
-  const { hasRole } = useAuth();
 
   const optionsMenu : React.ReactNode[] = [
     (hasRole('dbo.SORTIE_DECHET.VALIDER') && <ValiderMenu onClick={handle_Valide} />),
@@ -349,9 +352,6 @@ const Sortie_Dechet_Show = () => {
       </MenuItem>    
     )
   ]
-
-  const hasLigneRole = hasRole(SORTIE_DECHET_LIGNE_TABLE_NAME + '.LIST')
-  const hasDetailRole = hasRole(SORTIE_DECHET_DETAIL_TABLE_NAME + '.LIST')
 
   const handlePrint = async(data: Sortie_Dechet_Type) : Promise<void> => {
     await Sortie_Dechet_Show_Print(data, hasLigneRole, hasDetailRole, user?.id);
