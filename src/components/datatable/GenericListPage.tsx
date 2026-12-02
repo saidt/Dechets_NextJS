@@ -371,6 +371,9 @@ export function GenericListPage<T extends Record<string, any>>({
     router.push(`${pathname}/${editUrl}`)
   };
 
+  const hasShowRole = hasRole(`${tableName}.SHOW`);
+  const hasEditRole = hasRole(`${tableName}.EDIT`);
+
   const renderActions = (item: T) => {
     if (isModalList) {
       return null
@@ -378,12 +381,16 @@ export function GenericListPage<T extends Record<string, any>>({
     else {
       return (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
-          <IconButton onClick={() => handleShow(item) } aria-label='Afficher'>
+          {hasShowRole && (
+            <IconButton onClick={() => handleShow(item) } aria-label='Afficher'>
               <VisibilityIcon />
-          </IconButton>
-          <IconButton onClick={() => handleEdit(item) } color="primary" aria-label='Modifier'>
+            </IconButton>
+          )}
+          {hasEditRole && (
+            <IconButton onClick={() => handleEdit(item) } color="primary" aria-label='Modifier'>
               <EditIcon />
-          </IconButton>
+            </IconButton>
+          )}
         </Box>
       )
     }

@@ -449,7 +449,7 @@ go
 /* Index : IDX_SORTIE_DECHET_LIGNE_SORTIE_DECHET_NUMERO_LIGNE_NUMERO */
 /*===================================================================*/
 create unique index IDX_SORTIE_DECHET_LIGNE_SORTIE_DECHET_NUMERO_LIGNE_NUMERO on SORTIE_DECHET_LIGNE (
-SORTIE_DECHET_NUMERO ASC,
+   SORTIE_DECHET_NUMERO ASC,
    LIGNE_NUMERO ASC
 )
 go
@@ -465,15 +465,16 @@ go
 /*==============================================================*/
 /* Index : IDX_SORTIE_DECHET_LIGNE_ARTICLE_CODE                 */
 /*==============================================================*/
-create index IDX_SORTIE_DECHET_LIGNE_ARTICLE_CODE on SORTIE_DECHET_LIGNE (
-   ARTICLE_CODE ASC
+create unique index IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO on SORTIE_DECHET_LIGNE (
+   PESEE_NUMERO ASC
 )
+where PESEE_NUMERO IS NOT NULL
 go
 
 /*==============================================================*/
 /* Index : IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO                 */
 /*==============================================================*/
-create index IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO on SORTIE_DECHET_LIGNE (
+create unique index IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO on SORTIE_DECHET_LIGNE (
    PESEE_NUMERO ASC
 )
 go
