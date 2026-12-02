@@ -154,6 +154,29 @@ About 40 commits, 105 files changed.
 ### Lists (SaidT)
 - **Child lists no longer show the id column** (sortie lignes / détails, retour, règlement and versement lignes, user roles).
 
+## 11. Since production 2be7d8f (2026-12-01 → 2026-12-02), not deployed yet
+7 commits after 2be7d8f (and the docs commit f27ccd2).
+
+### Errors
+- **Every failed `await` is caught and shown.** A scan of all `await`s, unawaited promises and `catch` blocks found these gaps, now fixed:
+  - **API routes (61 files):** the role check (`checkRole`) and `await params` ran before the handler's `try`; a database or session failure gave an empty 500 (the browser showed "Unexpected end of JSON input") and was not logged by `logError`. They are now inside the `try`, which answers `{ error }` and logs it. Child list routes name the route argument `routeParams` (the list settings keep `params`).
+  - **List fetch helpers** (`fetchData`, `fetchAllData`, stored procedures, scalar functions) keep the API's status (they always answered 200); a non-JSON answer (an error page) becomes `{ error: "<status> <text>" }`.
+  - **Record prints with child lists** read them with `getResponseData`: an API error stops the print with its message instead of "Cannot read properties of undefined".
+  - **Sortie "Impression simple"** had no `try/catch`: its errors now show.
+  - **In-memory tables** show filter, sort and paging errors instead of an empty list.
+  - **Profile › Rôles and the user / roles load** (`AuthContext`) throw the real message instead of rejecting with `null`.
+- **`ReferenceField`** no longer passes `onClear`, `mode` and `maxWidth` to MUI's TextField (React warned "Unknown event handler property `onClear`" when the tab became active again). `maxWidth` now sizes the pick-list dialog.
+
+### Logout and login
+- **Logout went to `http://localhost:3000/auth/login` in production.** `signOut({ callbackUrl, redirect: true })` lets NextAuth build the address from `NEXTAUTH_URL`, which falls back to localhost when it is not set. `signOutTo()` (`src/lib/signOutTo.ts`) ends the session without a redirect, then goes to the relative login path; used by every logout (header, profile, password change, ending one's own session).
+- **The header's Login entry** goes to `/auth/login?callbackUrl=<current page>` itself (`signIn()` had the same problem).
+- **The login form** only returns to a `callbackUrl` on this site; anything else gives `/`.
+
+### Lists and sorties (SaidT)
+- **Show and Edit buttons in lists** appear only with the table's `.SHOW` / `.UPDATE` role (`GenericListPage`).
+- **`hasLigneRole`** declared before its first use in `Sortie_Dechet_Show.tsx`.
+- **A pesée can be used by one sortie line only:** unique index `IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO` on `SORTIE_DECHET_LIGNE (PESEE_NUMERO) WHERE PESEE_NUMERO IS NOT NULL` (`sql/Tables.sql`). Already applied in production.
+
 ---
 
 ## Production checklist
@@ -186,6 +209,7 @@ About 40 commits, 105 files changed.
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
 - **`NEXTAUTH_SECRET`** must be the same as the one used for the hashes. Changing it invalidates every password.
 - **`TRUSTED_PROXY_COUNT`:** the number of reverse proxies in front of Next.js, for example `1` behind a Kubernetes Ingress. Behind Kubernetes, also set `externalTrafficPolicy: Local` on the Ingress controller's Service, or IP changes will log users out.
+- **`NEXTAUTH_URL`:** set it to the public HTTPS address (for example `https://<production host>`). Logout no longer depends on it, but NextAuth still uses it for its own addresses and to mark the session cookie `Secure`; once set, the cookie name changes and everyone logs in once again.
 - **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build (the `Dockerfile` passes them as build arguments: leave them empty): their values end up in the JavaScript sent to browsers.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
