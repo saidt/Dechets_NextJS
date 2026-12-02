@@ -372,7 +372,7 @@ export function GenericListPage<T extends Record<string, any>>({
   };
 
   const hasShowRole = hasRole(`${tableName}.SHOW`);
-  const hasEditRole = hasRole(`${tableName}.EDIT`);
+  const hasEditRole = hasRole(`${tableName}.UPDATE`);
 
   const renderActions = (item: T) => {
     if (isModalList) {

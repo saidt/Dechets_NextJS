@@ -465,10 +465,9 @@ go
 /*==============================================================*/
 /* Index : IDX_SORTIE_DECHET_LIGNE_ARTICLE_CODE                 */
 /*==============================================================*/
-create unique index IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO on SORTIE_DECHET_LIGNE (
-   PESEE_NUMERO ASC
+create index IDX_SORTIE_DECHET_LIGNE_ARTICLE_CODE on SORTIE_DECHET_LIGNE (
+   ARTICLE_CODE ASC
 )
-where PESEE_NUMERO IS NOT NULL
 go
 
 /*==============================================================*/
@@ -477,6 +476,7 @@ go
 create unique index IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO on SORTIE_DECHET_LIGNE (
    PESEE_NUMERO ASC
 )
+WHERE PESEE_NUMERO IS NOT NULL
 go
 
 alter table SORTIE_DECHET_LIGNE
