@@ -30,10 +30,18 @@ export interface SplMemListPageProps extends DialogProps{
 
 const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProps }: SplMemListPageProps) => {
   // ✅ STATE
-  const [columns, setColumns] = useState<Column<Record<string, any>>[]>([]);
+  const [columnsOf, setColumnsOf] = useState<{ spName: string, columns: Column<Record<string, any>>[] } | null>(null);
+  const columns = useMemo(
+    () => columnsOf?.spName === spName ? columnsOf.columns : [],
+    [columnsOf, spName]
+  );
   // Changing it remounts the list, which reloads it (after Corriger)
   const [refreshKey, setRefreshKey] = useState(0);
-  const [localParams, setLocalParams] = useState<Stored_Proc_Param_Type[] | null>(params ? params : null);
+  // The parameters and columns are kept with the name of the proc they belong to: when
+  // spName changes (next proc in Stored_Proc_Manager), the previous proc's ones are ignored
+  // at once, so the new proc never runs with them ("has no parameters and arguments were supplied").
+  const [procParamsOf, setProcParamsOf] = useState<{ spName: string, params: Stored_Proc_Param_Type[] } | null>(null);
+  const localParams = procParamsOf?.spName === spName ? procParamsOf.params : null;
   const [loading, setLoading] = useState(false);
 
   // ✅ CONTEXT / HOOKS
@@ -91,14 +99,15 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
   // ✅ DATA FETCHING
 
   const fetchParams = async () => {
+    const name = spName;
     setLoading(true);
     try {
-      const response = await storedProcParams(spName);
+      const response = await storedProcParams(name);
       const result = await response.json();
 
       if (result.error) {
         addNotification(result.error, "error");
-        setLocalParams([]);
+        setProcParamsOf({ spName: name, params: [] });
       }
       else {
         const data = result.data;
@@ -108,11 +117,11 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
           value: null
         }));
 
-        setLocalParams(newParams)
-        //consoleInfo('Stored_Proc_List fetchParams params : ', localParams);
+        setProcParamsOf({ spName: name, params: newParams })
       }
     } catch (err) {
       handleError("fetchParams failed", err, addNotification);
+      setProcParamsOf({ spName: name, params: [] });
     } finally {
       setLoading(false);
     }
@@ -139,15 +148,10 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
   const fetchAllData = async (): Promise<Record<string, any>[]> => {
     const data = await runProc();
     if (data.length > 0) {
-      setColumns(deriveColumns(data[0]));
+      setColumnsOf({ spName, columns: deriveColumns(data[0]) });
     }
     return data;
   }
-
-  useEffect(() => {
-    setLocalParams(null)
-    setColumns([])
-  }, [spName]);
 
   useEffect(() => {
     const loadParams = async () => {
@@ -156,7 +160,7 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
       };
     }
     loadParams();
-  }, [localParams, open]);
+  }, [localParams, open, spName]);
 
   // ✅ ACTIONS
 
