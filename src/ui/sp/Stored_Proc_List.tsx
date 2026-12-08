@@ -35,8 +35,6 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
     () => columnsOf?.spName === spName ? columnsOf.columns : [],
     [columnsOf, spName]
   );
-  // Changing it remounts the list, which reloads it (after Corriger)
-  const [refreshKey, setRefreshKey] = useState(0);
   // The parameters and columns are kept with the name of the proc they belong to: when
   // spName changes (next proc in Stored_Proc_Manager), the previous proc's ones are ignored
   // at once, so the new proc never runs with them ("has no parameters and arguments were supplied").
@@ -164,12 +162,12 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
 
   // ✅ ACTIONS
 
-  // Runs the proc once with MAJ = 'O' (corrects), then reloads the list (MAJ = 'N')
+  // Runs the proc once with MAJ = 'O' (corrects). The list is hidden meanwhile (loading)
+  // and shown again afterwards, which reloads it.
   const handleCorriger = async () => {
     setLoading(true);
     try {
       await runProc("O");
-      setRefreshKey((k) => k + 1);
     } catch (err) {
       handleError("Corriger failed", err, addNotification);
     } finally {
@@ -198,14 +196,12 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
       open={open}
       onClose={onClose}
     >
-      {localParams ? (
+      {localParams && !loading ? (
         <GenericMemListPage<Record<string, any>>
-          key={`${spName}-${refreshKey}`}
           title={spName}
           columns={columns}
           isModalList={false}
           fetchAllData={fetchAllData}
-          loading={loading}
           optionsMenu={optionsMenu}
         />
       ) : (
