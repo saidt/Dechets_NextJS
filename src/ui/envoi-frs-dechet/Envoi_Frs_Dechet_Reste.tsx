@@ -23,7 +23,7 @@ export type Envoi_Frs_Dechet_Reste_Type = {
 export interface EfdrMemListPageProps
   extends Omit<
     GenericMemListPageProps<Envoi_Frs_Dechet_Reste_Type>,
-    "title" | "columns" 
+    "title" | "columns" | "fetchAllData"
   > {
 }
 

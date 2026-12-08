@@ -23,7 +23,7 @@ export type Reste_A_Verser_Type = {
   RESTE_A_VERSER: number;
 };
 
-export interface RdravMemListPageProps extends GenericMemListPageProps<Reste_A_Verser_Type> {
+export interface RdravMemListPageProps extends Omit<GenericMemListPageProps<Reste_A_Verser_Type>, "fetchAllData"> {
 }
 
 const Reglement_Dechet_Reste_A_Verser = (props: RdravMemListPageProps) => {

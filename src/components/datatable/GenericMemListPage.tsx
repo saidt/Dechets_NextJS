@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadSessionTableState, saveSessionTableState } from "@/services/userSettingsService";
 import { Box } from "@mui/material";
 import { Column, Filter, Sort, TableState } from "@/lib/types";
@@ -26,9 +26,9 @@ export interface GenericMemListPageProps<T extends Record<string, any>> {
   permanentFilter? : Filter<T>;
   initialPageSize?: number;
   loading?: boolean;
-  allData?: T[];
   optionsMenu?: React.ReactNode[];
-  fetchAllData?: () => Promise<T[]>;
+  // Returns the rows, or throws an Error whose message is shown
+  fetchAllData: () => Promise<T[]>;
   //getId: (item: T) => string | number;
   renderRowActions?: (item: T) => React.ReactNode;
   onRowClick?: (item: T) => void;
@@ -43,7 +43,6 @@ export function GenericMemListPage<T extends Record<string, any>>({
   permanentFilter,
   initialPageSize,
   loading,
-  allData,
   optionsMenu,
   fetchAllData,
   //getId,
@@ -113,13 +112,6 @@ export function GenericMemListPage<T extends Record<string, any>>({
     }
   }, [user, status, authLoading, curUrl, router]);
 
-  useEffect(() => {
-    if (!fetchAllData && !allData) {
-    clientError('GenericMemListPage: please give either fetchAllData or allData !', null, curUrl, router)
-    return
-  }
-  }, [fetchAllData, allData, curUrl, router]);
-
   const handleExportXls = async () => {
     try {
       if (localAllData.length === 0) {
@@ -160,51 +152,47 @@ export function GenericMemListPage<T extends Record<string, any>>({
     }
   };
 
+  // The latest fetchAllData, so the loader below always calls the caller's current one
+  // (with its current props/state) without being re-created, which would reload the list
+  // on every render of the caller.
+  const fetchAllDataRef = useRef(fetchAllData);
+  useLayoutEffect(() => {
+    fetchAllDataRef.current = fetchAllData;
+  });
+
   const fetchAllDataCallback = useCallback(async () => {
-    if (fetchAllData) {
-      //consoleInfo('GenericMemListPage fetchAllDataCallback')
-      setLocalLoading(true);
-      try {
-        await new Promise((resolve) => setTimeout(resolve, 100)); // ???
-        const data = await fetchAllData();
-        //consoleInfo('GenericMemListPage fetchAllDataCallback data: ', data)
-        if (permanentFilter) {
-          const filteredData = applyFilter(data, permanentFilter, "")
-          setLocalAllData(filteredData);
-        }
-        else {
-          setLocalAllData(data);
-        }
+    //consoleInfo('GenericMemListPage fetchAllDataCallback')
+    setLocalLoading(true);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 100)); // ???
+      const data = await fetchAllDataRef.current();
+      //consoleInfo('GenericMemListPage fetchAllDataCallback data: ', data)
+      if (permanentFilter) {
+        const filteredData = applyFilter(data, permanentFilter, "")
+        setLocalAllData(filteredData);
       }
-      catch (err: unknown) {
-        //consoleError("GenericMemListPage fetchAllDataCallback api error: ", err);
-        setLocalAllData([]);
-        handleError('fetchAllDataCallback api error', err, addNotification)
+      else {
+        setLocalAllData(data);
       }
-      finally {
-        setLocalLoading(false);
-      }
+    }
+    catch (err: unknown) {
+      //consoleError("GenericMemListPage fetchAllDataCallback api error: ", err);
+      setLocalAllData([]);
+      handleError('fetchAllDataCallback api error', err, addNotification)
+    }
+    finally {
+      setLocalLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    setTableState(createInitialTableState(columns, initialPageSize))
-  }, [fetchAllData, allData]);
-  
   const handleResfresh = async () => {
-    if (allData === undefined) {
-      await fetchAllDataCallback()
-    }
+    await fetchAllDataCallback()
   };
 
+  // Loaded once when the list is mounted, then by the Refresh button
   useEffect(() => {
-    if (allData === undefined) {
-      fetchAllDataCallback();
-    }
-    else {
-      setLocalAllData(allData)
-    }
-  }, [allData, fetchAllDataCallback]);
+    fetchAllDataCallback();
+  }, [fetchAllDataCallback]);
 
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;

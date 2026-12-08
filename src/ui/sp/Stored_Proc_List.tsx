@@ -31,10 +31,10 @@ export interface SplMemListPageProps extends DialogProps{
 const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProps }: SplMemListPageProps) => {
   // ✅ STATE
   const [columns, setColumns] = useState<Column<Record<string, any>>[]>([]);
-  const [rows, setRows] = useState<Record<string, any>[]>([]);
+  // Changing it remounts the list, which reloads it (after Corriger)
+  const [refreshKey, setRefreshKey] = useState(0);
   const [localParams, setLocalParams] = useState<Stored_Proc_Param_Type[] | null>(params ? params : null);
   const [loading, setLoading] = useState(false);
-  const [optionsMenu, setOptionsMenu] = useState<React.ReactNode[]>([]);
 
   // ✅ CONTEXT / HOOKS
   const { data: session, status } = useSession();
@@ -118,35 +118,35 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
     }
   }
 
-  const fetchAllData = async () => {
-    if (!localParams) return;
+  // The proc's parameters, with the values given in params (and MAJ when given)
+  const procParams = (maj?: "O" | "N"): Stored_Proc_Param_Type[] =>
+    (localParams ?? []).map((lp) => {
+      if (maj && lp.name === "MAJ") return { ...lp, value: maj };
+      const given = params?.find((p) => p.name === lp.name);
+      return given ? { ...lp, value: given.value } : lp;
+    });
 
-    setLoading(true);
-    try {
-      const response = await fetchStoredProc(spName, localParams);
-      const result = await response.json();
-
-      if (result.error) {
-        addNotification(result.error, "error");
-        setRows([]);
-      }
-      else {
-        const data = result.data;
-
-        setRows(data);
-        if (data.length > 0) {
-          setColumns(deriveColumns(data[0]));
-        }
-      }
-    } catch (err) {
-      handleError("fetchAllData failed", err, addNotification);
-    } finally {
-      setLoading(false);
+  const runProc = async (maj?: "O" | "N"): Promise<Record<string, any>[]> => {
+    const response = await fetchStoredProc(spName, procParams(maj));
+    const result = await response.json();
+    if (result.error) {
+      throw new Error(result.error);
     }
+    return result.data;
+  }
+
+  // Called by the list (when it is mounted and by its Refresh button)
+  const fetchAllData = async (): Promise<Record<string, any>[]> => {
+    const data = await runProc();
+    if (data.length > 0) {
+      setColumns(deriveColumns(data[0]));
+    }
+    return data;
   }
 
   useEffect(() => {
     setLocalParams(null)
+    setColumns([])
   }, [spName]);
 
   useEffect(() => {
@@ -158,45 +158,24 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
     loadParams();
   }, [localParams, open]);
 
-  useEffect(() => {
-    const setParams = () => {
-      if (params && localParams && open) {
-        params.forEach(param => {
-          const local = localParams.find(lp => lp.name === param.name);
-          if (local) {
-            local.value = param.value;
-          }
-        });
-      }
-    }
-    setParams();
-  }, [params, localParams, open]);
-
-  useEffect(() => {
-    const loadData = async () => {
-      if (localParams && open) {
-        await fetchAllData();
-      }
-    };
-    loadData();
-  }, [localParams, open]);
-
-  useEffect(() => {
-    if (localParams?.some((p) => p.name === "MAJ")) {
-      setOptionsMenu([<CorrigerMenu key="corriger" onClick={handleCorriger} />]);
-    }
-    else {
-      setOptionsMenu([]);
-    }
-  }, [localParams]);
-
   // ✅ ACTIONS
 
-  const handleCorriger = useCallback(async () => {
-    setLocalParams([{ name: "MAJ", value: "O" }]);
-    await fetchAllData();
-    setLocalParams([{ name: "MAJ", value: "N" }]);
-  }, [fetchAllData]);
+  // Runs the proc once with MAJ = 'O' (corrects), then reloads the list (MAJ = 'N')
+  const handleCorriger = async () => {
+    setLoading(true);
+    try {
+      await runProc("O");
+      setRefreshKey((k) => k + 1);
+    } catch (err) {
+      handleError("Corriger failed", err, addNotification);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const optionsMenu: React.ReactNode[] = localParams?.some((p) => p.name === "MAJ")
+    ? [<CorrigerMenu key="corriger" onClick={handleCorriger} />]
+    : [];
 
   // ✅ RENDER GUARDS (SAFE NOW)
 
@@ -215,14 +194,19 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
       open={open}
       onClose={onClose}
     >
-      <GenericMemListPage<Record<string, any>>
-        title={spName}
-        columns={columns}
-        isModalList={false}
-        allData={rows}
-        loading={loading}
-        optionsMenu={optionsMenu}
-      />
+      {localParams ? (
+        <GenericMemListPage<Record<string, any>>
+          key={`${spName}-${refreshKey}`}
+          title={spName}
+          columns={columns}
+          isModalList={false}
+          fetchAllData={fetchAllData}
+          loading={loading}
+          optionsMenu={optionsMenu}
+        />
+      ) : (
+        <LoadingCircle />
+      )}
     </MuiDialog>
   );
 };

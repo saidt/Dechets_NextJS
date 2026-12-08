@@ -23,7 +23,7 @@ export type Reste_A_Payer_Type = {
   RESTE_A_REGLER: number;
 };
 
-export interface CdrapMemListPageProps extends GenericMemListPageProps<Reste_A_Payer_Type> {
+export interface CdrapMemListPageProps extends Omit<GenericMemListPageProps<Reste_A_Payer_Type>, "fetchAllData"> {
   code: string
 }
 
