@@ -17,7 +17,7 @@ import { downloadPdf } from "@/components/pdf/pdfService";
 import { clientError, handleError } from "@/lib/error";
 import { getResponseData } from "@/lib/html";
 import { useSession } from "next-auth/react";
-import Loading from "../ui/Loading";
+import LoadingCircle from "../ui/LoadingCircle";
 import { serializeDates } from "@/lib/date-utils";
 
 interface GenericShowPageProps<T extends Record<string, any>> {
@@ -368,7 +368,7 @@ export function GenericShowPage<T extends Record<string, any>>({
     }
   }, []);
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
   if (!authorized) return null;
 

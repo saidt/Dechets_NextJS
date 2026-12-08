@@ -13,7 +13,7 @@ import { downloadPdf } from "../pdf/pdfService";
 import { useRouter, usePathname } from "next/navigation";
 import { clientError, handleError } from "@/lib/error";
 import { useSession } from "next-auth/react";
-import Loading from "../ui/Loading";
+import LoadingCircle from "../ui/LoadingCircle";
 import { exportToExcel } from "@/lib/excel";
 import useAuth from "@/app/context/UseAuth";
 //import { consoleError } from "@/lib/clientLog";
@@ -206,7 +206,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
     }
   }, [allData, fetchAllDataCallback]);
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (

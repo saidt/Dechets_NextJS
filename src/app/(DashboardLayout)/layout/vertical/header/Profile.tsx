@@ -8,7 +8,7 @@ import { Icon } from '@iconify/react';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import { useSession } from 'next-auth/react'
 import { signOutTo } from '@/lib/signOutTo'
-import Loading from '@/components/ui/Loading';
+import LoadingCircle from '@/components/ui/LoadingCircle';
 import { ROLES_CACHE_KEY } from '@/lib/consts';
 import type { Session } from "next-auth";
 
@@ -224,11 +224,9 @@ const Profile = () => {
   // to the login page by proxy.ts.
 
   if (status === 'loading') {
-    return <Loading />
+    return <LoadingCircle />
   }
 
-
-           
   return (
     <Box>
       <IconButton

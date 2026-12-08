@@ -2,7 +2,7 @@ import { Box, CardContent, Card, Typography, Stack, Grid } from "@mui/material";
 import { Icon } from "@iconify/react";
 import { useEffect, useState } from "react";
 import { getResponseData } from "@/lib/html";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import ErrorMsg from "@/components/ErrorMsg";
 import { fetch_Sortie_Dechet_Non_Valide_Count } from "@/fetch/sortie-dechet";
 
@@ -62,7 +62,7 @@ const Sortie_Dechet_Non_Valide_CountCard = () => {
         <Grid container spacing={3}>
           <Grid sx={{ display: "flex", alignItems: "center" }} size={5}>
             {loading ? (
-              <Loading />
+              <LoadingCircle />
             ) : (
               <>
                 {error ? (                  

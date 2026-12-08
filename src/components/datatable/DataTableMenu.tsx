@@ -12,7 +12,7 @@ import { Filter } from "@/lib/types";
 import UserTableFilterSaveDialog from "../ui/dialog/UserTableFilterSaveDialog";
 import { clientError } from "@/lib/error";
 import { useSession } from "next-auth/react";
-import Loading from "../ui/Loading";
+import LoadingCircle from "../ui/LoadingCircle";
 import { OptionsButton } from "../ui/ActionButtons";
 import { DeleteContextMenu, LastAccessedMenu, ReadContextMenu, ReadFilterMenu, SaveContextMenu, SaveFilterMenu } from "../ui/menu/Menus";
 import React from "react";
@@ -97,7 +97,7 @@ export default function DataTableMenu<T extends Record<string, any>>(props: Data
     setOpenLoadDialog(true)
   };
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (

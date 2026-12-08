@@ -153,7 +153,7 @@ const ProfilePage = () => {
   }
   }, [user, user?.lastConnect]);
 
-  //if (status === "loading" || authLoading) return <Loading />;
+  //if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (

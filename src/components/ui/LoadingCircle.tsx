@@ -1,6 +1,6 @@
 import { Box, CircularProgress, Typography } from "@mui/material"
 
-const Loading = () => {
+const LoadingCircle = () => {
     return (
     <Box
       sx={{
@@ -19,4 +19,4 @@ const Loading = () => {
   );
 }   
 
-export default Loading; 
+export default LoadingCircle; 

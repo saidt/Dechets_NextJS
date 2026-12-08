@@ -9,7 +9,7 @@ import { Filter } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { clientError } from "@/lib/error";
 import { useSession } from "next-auth/react";
-import Loading from "../Loading";
+import LoadingCircle from "../LoadingCircle";
 import useAuth from "@/app/context/UseAuth";
 import { useEffect } from "react";
 import MuiDialog from "./MuiDialog";
@@ -59,7 +59,7 @@ export default function UserTableFilterLoadDialog<T extends Record<string, any>>
     table_name: { value: props.tableName, exactFilter: true },
   };
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (

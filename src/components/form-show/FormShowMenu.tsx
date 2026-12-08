@@ -5,7 +5,7 @@ import { Menu } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { clientError } from "@/lib/error";
 import { useSession } from "next-auth/react";
-import Loading from "../ui/Loading";
+import LoadingCircle from "../ui/LoadingCircle";
 import { OptionsButton, TipButtonProps } from "../ui/ActionButtons";
 import React from "react";
 import useAuth from "@/app/context/UseAuth";
@@ -48,7 +48,7 @@ export default function FormShowMenu({
 
   //consoleInfo("DataTableMenu user:", JSON.stringify(user))
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (

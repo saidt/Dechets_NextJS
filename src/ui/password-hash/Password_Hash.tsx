@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import TitleCard from "@/components/shared/TitleCard";
 import { ExecuteButton, TipButton } from "@/components/ui/ActionButtons";
 import { LoadingBar } from "@/components/ui/LoadingBar";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import { useAppContext } from "@/app/context/AppContext";
 import useAuth from "@/app/context/UseAuth";
 import { apiFetch } from "@/lib/apiFetch";
@@ -73,7 +73,7 @@ const Password_Hash = () => {
     }
   };
 
-  if (authLoading) return <Loading />;
+  if (authLoading) return <LoadingCircle />;
   if (!authorized) return null;
 
   return (

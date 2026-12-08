@@ -110,7 +110,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     );
   }
 
-  //if (status === "loading" || authLoading) return <Loading />
+  //if (status === "loading" || authLoading) return <LoadingCircle />
 
   useEffect(() => {
     async function fetch_Auth() {

@@ -1,7 +1,7 @@
 'use client'
 
 import ErrorMsg from "@/components/ErrorMsg";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import { fetch_Weather } from "@/fetch/weather";
 import { getResponseData } from "@/lib/html";
 import {
@@ -86,7 +86,7 @@ const Weather_Card = () => {
       <CardContent sx={{ padding: '24px 20px 16px !important' }}>
         <Stack sx={{ direction: "row", spacing: 3, gap: "20px" }}>
           {loading ? (
-            <Loading />
+            <LoadingCircle />
           ) : (
             <>
               {error ? (                  

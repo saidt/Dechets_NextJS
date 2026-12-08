@@ -4,7 +4,7 @@ import { Box, Grid } from "@mui/material";
 import DashboardCard from "@/components/shared/DashboardCard";
 import { useEffect, useState } from "react";
 import { getResponseData } from "@/lib/html";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import ErrorMsg from "@/components/ErrorMsg";
 import { ReactMemTable } from "@/components/datatable/ReactMemTable";
 import { Column, TableState } from "@/lib/types";
@@ -63,7 +63,7 @@ const Sortie_Dechet_Dernier_Table = () => {
         <Grid size={12}>
           <Box>
             {loading ? (
-              <Loading />
+              <LoadingCircle />
             ) : (
               <>
                 {error ? (

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { GenericMemListPage } from "@/components/datatable/GenericMemListPage";
 import MuiDialog from "@/components/ui/dialog/MuiDialog";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import { CorrigerMenu } from "@/components/ui/menu/Menus";
 
 import { Column } from "@/lib/types";
@@ -200,7 +200,7 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
 
   // ✅ RENDER GUARDS (SAFE NOW)
 
-  if (open && (status === "loading" || authLoading)) return <Loading />;
+  if (open && (status === "loading" || authLoading)) return <LoadingCircle />;
   if (!session || !user) return null;
   if (!authorized) return null;
 

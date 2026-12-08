@@ -15,7 +15,7 @@ import { useAppContext } from "@/app/context/AppContext";
 import { IconButton, Tooltip } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import ConfirmationDialog from "@/components/ui/dialog/ConfirmationDialog";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import { ROLES_CACHE_KEY } from "@/lib/consts";
 import { describeBrowser } from "@/lib/user-agent";
 
@@ -88,7 +88,7 @@ const Admin_Sessions = () => {
     </Tooltip>
   );
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user || !authorized) return null;
 
   return (

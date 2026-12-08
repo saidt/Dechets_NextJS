@@ -7,7 +7,7 @@ import DashboardCard from "../../shared/DashboardCard";
 import { ApexOptions } from "apexcharts";
 import { useEffect, useState } from "react";
 import { getResponseData } from "@/lib/html";
-import Loading from "@/components/ui/Loading";
+import LoadingCircle from "@/components/ui/LoadingCircle";
 import ErrorMsg from "@/components/ErrorMsg";
 import { fetch_Sortie_Dechet_Count_DataSet } from "@/fetch/sortie-dechet";
 
@@ -107,7 +107,7 @@ const Sortie_Dechet_Count_Chart = () => {
       subtitle="Derniers 12 mois"
     >
       {loading ? (
-        <Loading />
+        <LoadingCircle />
       ) : (
         <>
           {error ? (                  

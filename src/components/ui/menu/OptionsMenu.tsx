@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { clientError } from "@/lib/error";
 import { useSession } from "next-auth/react";
 import React from "react";
-import Loading from "../Loading";
+import LoadingCircle from "../LoadingCircle";
 import { OptionsButton } from "../ActionButtons";
 import useAuth from "@/app/context/UseAuth";
 import { useAppContext } from "@/app/context/AppContext";
@@ -43,7 +43,7 @@ export default function OptionsMenu(props: OptionsMenuProps) {
 
   const handleCloseMenu = () => setAnchorEl(null);
 
-  if (status === "loading" || authLoading) return <Loading />;
+  if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (
