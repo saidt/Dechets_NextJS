@@ -391,8 +391,7 @@ BEGIN
 ------------------------------------------------------------
     -- Validate JSON
     IF ISJSON(@Json) = 0 BEGIN
-        RAISERROR('Invalid JSON format', 16, 1);
-        RETURN;
+        throw 50000, 'Invalid JSON format', 1
     END
 
 	declare @ColumnExists bit
@@ -426,8 +425,7 @@ BEGIN
 ------------------------------------------------------------
     -- Validate JSON
     IF ISJSON(@Json) = 0 BEGIN
-        RAISERROR('Invalid JSON format', 16, 1);
-        RETURN;
+        throw 50000, 'Invalid JSON format', 1
     END
 
 	DECLARE @SQL NVARCHAR(MAX);
@@ -442,8 +440,7 @@ BEGIN
 	EXEC sp_executesql @sql, N'@exists BIT OUTPUT', @exists OUTPUT;
 
 	IF @exists = 0 begin
-        RAISERROR('Row not found', 16, 1);
-        RETURN;
+        throw 50000, 'Row not found', 1
     END
 
 	declare @ColumnExists bit
@@ -1970,8 +1967,7 @@ begin
   where  NUMERO = @SortieDechetNumero
 ------------------------------------------------------------------------
   if @DateSortie is null begin
-     raiserror('Erreur d''acquisition de la date de sortie déchets !', 16,-1)
-	 return
+     throw 50000, 'Erreur d''acquisition de la date de sortie déchets !', 1
   end
 ------------------------------------------------------------------------
   select @DateDeb=MAX(DATE_DEB) 
@@ -2018,7 +2014,8 @@ begin
 	
 	  if @TarifNumero is null begin
 		 set @Msg = 'Erreur d''acquisition du numéro de tarif pour '+@ArticleCode+' !'
-		 raiserror(@Msg, 16,-1)
+		 --throw 50000, @Msg, 1
+		 raiserror (@Msg, -1, 16)
 		 return
 	  end
 
@@ -2046,8 +2043,7 @@ begin
   or ML is null
 ------------------------------------------------------------------------
   if @ArticleCode is not null begin
-     raiserror('Erreur de calcul pour l''article %s !', 16,-1, @ArticleCode)
-	 return
+     throw 50000, 'Erreur de calcul pour l''article %s !', 1
   end
 ------------------------------------------------------------------------
   update T

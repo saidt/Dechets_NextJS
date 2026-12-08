@@ -2760,7 +2760,7 @@ begin
       @Versement_Dechet_Numero int,
       @Montant T_MONTANT
 -------------------------------------------------------------
-   declare Curseur_VERSEMENT_DECHET_LIGNE_D CURSOR for 
+   declare Curseur_VERSEMENT_DECHET_LIGNE_D cursor local fast_forward for
    select 
       ID,
       REGLEMENT_DECHET_NUMERO,
@@ -2819,7 +2819,7 @@ begin
       @Versement_Dechet_Numero int,
       @Montant T_MONTANT
 -------------------------------------------------------------
-   declare Curseur_VERSEMENT_DECHET_LIGNE_I CURSOR for 
+   declare Curseur_VERSEMENT_DECHET_LIGNE_I cursor local fast_forward for
    select 
       ID,
       REGLEMENT_DECHET_NUMERO,
@@ -2895,7 +2895,7 @@ begin
       @Montant_D T_MONTANT,
       @Montant_I T_MONTANT
 -------------------------------------------------------------
-   declare Curseur_VERSEMENT_DECHET_LIGNE_U CURSOR for 
+   declare Curseur_VERSEMENT_DECHET_LIGNE_U cursor local fast_forward for
    select 
       D.ID as ID_D,
       I.ID as ID_I,
