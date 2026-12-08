@@ -154,8 +154,8 @@ About 40 commits, 105 files changed.
 ### Lists (SaidT)
 - **Child lists no longer show the id column** (sortie lignes / détails, retour, règlement and versement lignes, user roles).
 
-## 11. Since production 2be7d8f (2026-12-01 → 2026-12-02), not deployed yet
-7 commits after 2be7d8f (and the docs commit f27ccd2).
+## 11. Since production 2be7d8f (2026-12-01 → 2026-12-02), deployed with ec9868a
+7 commits after 2be7d8f (and the docs commits f27ccd2, ec9868a).
 
 ### Errors
 - **Every failed `await` is caught and shown.** A scan of all `await`s, unawaited promises and `catch` blocks found these gaps, now fixed:
@@ -176,6 +176,18 @@ About 40 commits, 105 files changed.
 - **Show and Edit buttons in lists** appear only with the table's `.SHOW` / `.UPDATE` role (`GenericListPage`).
 - **`hasLigneRole`** declared before its first use in `Sortie_Dechet_Show.tsx`.
 - **A pesée can be used by one sortie line only:** unique index `IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO` on `SORTIE_DECHET_LIGNE (PESEE_NUMERO) WHERE PESEE_NUMERO IS NOT NULL` (`sql/Tables.sql`). Already applied in production.
+
+## 12. Since production ec9868a (2026-12-02 → 2026-12-08), not deployed yet
+
+### Excel export
+- **Styled sheets** (`src/lib/excel.ts`, with `xlsx-js-style`: SheetJS with cell styles, as the free `xlsx` package drops styles when writing): header row bold, centred, light blue background (`DDEBF7`); a thin grey border on every cell, empty ones included; numbers right-aligned.
+- **Numbers by type:** columns with `meta.decimals` are written as numbers with a `#,##0.00`-style format (they were formatted text), so Excel can sum and sort them; other numbers (ids, quantities) keep the General format. Codes made of digits stay text. Dates stay DD/MM/YYYY text.
+- **Column widths** follow the screen widths.
+- **`xlsx` removed** from `package.json` (SaidT; nothing used it any more). `xlsx-js-style` 1.2.0 is built on SheetJS 0.18.5, whose known vulnerabilities concern reading files; the app only writes them.
+
+### Dashboard (SaidT)
+- **The current période** (`fetchPeriode`) is shown above the cards ("Période du … au …"); a loading error shows as a notification.
+- `Loading` renamed `LoadingCircle` (`src/components/ui/LoadingCircle.tsx`).
 
 ---
 
@@ -214,7 +226,7 @@ About 40 commits, 105 files changed.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
 ### Build
-- `npm install`, then `npx prisma generate`, then rebuild.
+- `npm install`, then `npx prisma generate`, then rebuild. The Excel export needs the new `xlsx-js-style` package (installed by `npm install` / `npm ci`).
 - Approve npm 12's install scripts for Prisma: `npm install-scripts approve prisma @prisma/engines`.
 
 ### What users will notice
@@ -225,6 +237,8 @@ About 40 commits, 105 files changed.
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
 - Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
 - Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
+- Excel exports have a styled header, borders, right-aligned numbers, and amounts Excel can sum.
+- The dashboard shows the current période.
 
 ### Unlocking a user right away
 ```sql
