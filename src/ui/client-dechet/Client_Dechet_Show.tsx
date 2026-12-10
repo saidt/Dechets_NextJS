@@ -18,9 +18,8 @@ import BalanceIcon from '@mui/icons-material/Balance';
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
 import { fetchPeriode, PeriodeResultType } from "@/lib/periode";
-import EuroIcon from '@mui/icons-material/Euro';
 import DateDialog from "@/components/ui/dialog/DateDialog";
-import { consoleInfo } from "@/lib/clientLog";
+import { DhIcon } from "@/components/ui/icons";
 
 const BouclageMenu = (props : MenuItemProps) => {
   return (
@@ -59,7 +58,7 @@ const TarifADateMenu = (props : MenuItemProps) => {
   return (
     <MenuItem {...props}>
       <ListItemIcon>
-        <EuroIcon color="secondary"/>
+        <DhIcon color="secondary"/>
       </ListItemIcon>
       Tarif à date
     </MenuItem>    
@@ -235,7 +234,6 @@ const Client_Dechet_Show = () => {
         {name: "ClientCode", value: client_Dechet.code},
         {name: "DateTarif", value: date}
       ])
-      consoleInfo(`DateTarif ${date} `)
     }
     setStatsOpen(true)
   }

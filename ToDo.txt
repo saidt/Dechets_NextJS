@@ -1,7 +1,5 @@
 - Internationalization
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
-* Use all hooks before any return (## Error Message: Rendered more hooks than during the previous render)
 - Ajouter un état de pointage des sorties déchets pour KarimJ
-- Refresh button on stored procs exec not working
 
 Last commit to imacab: ec9868a (ec9868aa6bf70437690b6abff812c0062386b883)
