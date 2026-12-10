@@ -73,6 +73,8 @@ export interface TableState<T extends object> {
   sort: Sort<T> | null;
   filter: Filter<T>;
   quickSearch: string;
+  // Fixed by the screen: never edited by the user, nor saved with the list's state.
+  permanentFilter?: Filter<T>;
 }
 
 export interface PaginatedResponse<T extends object> {
