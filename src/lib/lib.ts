@@ -122,7 +122,8 @@ export function addTableStateFilter<T extends object>(
     pageSize: tableState.pageSize,
     sort: tableState.sort,
     filter: mergedFilter,
-    quickSearch: tableState.quickSearch
+    quickSearch: tableState.quickSearch,
+    permanentFilter: tableState.permanentFilter
   }
   return mergedTableState
 }

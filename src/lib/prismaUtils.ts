@@ -157,7 +157,7 @@ export function tableStateToPrismaQuery<T extends object>(
   typeSource: T,
   globalSearchFields: (keyof T)[]
 ): PrismaQuery {
-  const { page, pageSize, sort, filter, quickSearch } = state;
+  const { page, pageSize, sort, filter, quickSearch, permanentFilter } = state;
 
   // 1. Derive the schema from the type source object at runtime
   const schema = inferSchema(typeSource);
@@ -199,6 +199,12 @@ export function tableStateToPrismaQuery<T extends object>(
   const columnClause = filterClause(filter, schema);
   if (columnClause !== null) {
       allWhereClauses.push(columnClause);
+  }
+
+  // 4a'. The screen's fixed filter, AND the user's column filters
+  const permanentClause = permanentFilter ? filterClause(permanentFilter, schema) : null;
+  if (permanentClause !== null) {
+      allWhereClauses.push(permanentClause);
   }
 
   // 4b. Global filter

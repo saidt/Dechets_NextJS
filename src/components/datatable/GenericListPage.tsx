@@ -13,7 +13,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { getResponseData } from "@/lib/html";
 import { USER_TABLE_FILTER_CHILD_URL } from "@/types/user-table-filter";
-import { addTableStateFilter } from "@/lib/lib";
 import useAuth from "@/app/context/UseAuth";
 import { ReportLayout, ReportList } from "../pdf/ReportComponent";
 import { downloadPdf } from "@/components/pdf/pdfService";
@@ -248,7 +247,7 @@ export function GenericListPage<T extends Record<string, any>>({
 
   const handleExportXls = async () => {
     try {
-      const mergedTableState = addTableStateFilter(tableState, permanentFilter)
+      const mergedTableState: TableState<T> = { ...tableState, permanentFilter }
       const response = await fetchAllData(mergedTableState);
       const json = await response.json();
       if (json.error) {
@@ -270,7 +269,7 @@ export function GenericListPage<T extends Record<string, any>>({
 
   const handleDefaultPrint = async () => {
     try {
-      const mergedTableState = addTableStateFilter(tableState, permanentFilter)
+      const mergedTableState: TableState<T> = { ...tableState, permanentFilter }
       const response = await fetchAllData(mergedTableState);
       const json = await response.json();
       if (json.error) {
@@ -312,7 +311,7 @@ export function GenericListPage<T extends Record<string, any>>({
       //await new Promise((resolve) => setTimeout(resolve, 100));
       //consoleInfo('GenericListPage fetchDataCallback tableState.filter: ', tableState.filter)
       //consoleInfo('GenericListPage fetchDataCallback permanentFilter: ', permanentFilter)
-      const mergedTableState = addTableStateFilter(tableState, permanentFilter)
+      const mergedTableState: TableState<T> = { ...tableState, permanentFilter }
       const response = await fetchData(mergedTableState);
       //consoleInfo('GenericListPage fetchData response: ', response)
       const result = await response.json();
