@@ -274,6 +274,7 @@ const Sortie_Dechet_Ligne_Show = () => {
       entityId={childId}
       isEditMode={edit}
       childUrl={SORTIE_DECHET_LIGNE_CHILD_URL}
+      navigation
       setRemoteMode={setMode}
       setEditedEntity={ set_Sortie_Dechet_Ligne }
       getDisplayName={(sortie_Dechet_Ligne: Sortie_Dechet_Ligne_Type) => 'Ligne sortie déchets '+sortie_Dechet_Ligne.id}

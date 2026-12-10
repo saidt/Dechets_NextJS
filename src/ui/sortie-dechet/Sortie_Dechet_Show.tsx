@@ -369,6 +369,7 @@ const Sortie_Dechet_Show = () => {
       columns={sortie_Dechet_Columns}
 			apiUrl={ SORTIE_DECHET_FETCH_URL}
       entityId={id}
+      navigation
       isEditMode={edit}
       loading={loading}
       optionsMenu={optionsMenu}

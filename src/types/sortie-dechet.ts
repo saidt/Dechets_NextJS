@@ -8,6 +8,9 @@ export const SORTIE_DECHET_MODEL_NAME : string = 'Sortie_Dechet'
 export const SORTIE_DECHET_LIST_TITLE : string = 'Sortie déchets'
 export const SORTIE_DECHET_SHOW_TITLE : string = 'Sorties déchets'
 export const SORTIE_DECHET_DEFAULT_SORT : Sort<Sortie_Dechet_Type> =  { field: 'numero', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const SORTIE_DECHET_QUICK_SEARCH_COLUMNS : (keyof Sortie_Dechet_Type)[] =
+  ['numero', 'client_code', 'client_raison_sociale', 'date_piece', 'montant', 'montant_regle', 'valide', 'controle']
 
 export type Sortie_Dechet_Type = {
   numero: number,

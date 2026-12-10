@@ -67,6 +67,9 @@ export function isExactFilter(v: FilterValue | null | undefined): boolean {
   return typeof v === 'object' && v !== null && v.exactFilter === true;
 }
 
+/** Record navigation from a show page, through the list it was opened from. */
+export type NavDirection = 'first' | 'prev' | 'next' | 'last';
+
 export interface TableState<T extends object> {
   page: number;
   pageSize: number;

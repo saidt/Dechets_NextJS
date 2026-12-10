@@ -4,13 +4,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/apiFetch";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppContext } from "@/app/context/AppContext";
-import { saveLastViewedId } from "@/services/userSettingsService";
+import { loadSessionTableState, saveLastViewedId } from "@/services/userSettingsService";
 import ToolBarEdit from "./ToolBarEdit";
 import ConfirmationDialog from "../ui/dialog/ConfirmationDialog";
-import { Column, Mode } from "@/lib/types";
+import { Column, Mode, NavDirection } from "@/lib/types";
 import TitleCard from "../shared/TitleCard";
 import { LoadingBar } from "../ui/LoadingBar";
-import { emptyStringsToNull, getObjectDifferences, trimStrings } from "@/lib/lib";
+import { emptyStringsToNull, getObjectDifferences, removeEmptyValues, trimStrings } from "@/lib/lib";
 import useAuth from "@/app/context/UseAuth";
 import { ReportDetail, ReportLayout } from "../pdf/ReportComponent";
 import { downloadPdf } from "@/components/pdf/pdfService";
@@ -44,6 +44,9 @@ interface GenericShowPageProps<T extends Record<string, any>> {
   validate: (entity: T) => boolean;
   children: React.ReactNode;
   onPrint?: (entity: T) => Promise<void>;
+  // First / previous / next / last buttons, through the list the record was opened from.
+  // The entity's GET <apiUrl>/<id> route must answer ?nav=… with { id }.
+  navigation?: boolean;
 }
 
 export function GenericShowPage<T extends Record<string, any>>({
@@ -71,6 +74,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   validate,
   children,
   onPrint,
+  navigation,
 }: GenericShowPageProps<T>) {
 
   var startMode : Mode;
@@ -254,6 +258,50 @@ export function GenericShowPage<T extends Record<string, any>>({
     await loadData()
   }
 
+  // The list this record was opened from, and its state saved for this browser tab:
+  // /sortie-dechet/123 → /sortie-dechet ; /sortie-dechet/5/ligne/77 → /sortie-dechet/5
+  const listPath = childUrl
+    ? pathname.slice(0, pathname.lastIndexOf(`/${childUrl}/`))
+    : pathname.slice(0, pathname.lastIndexOf('/'));
+  const canNavigate = !!navigation && !!user && mode === "Browse" && entityId !== 'null'
+    && loadSessionTableState<T>(user.id, tableName, listPath) !== null;
+
+  // Asks the server for the next record's id (from this record's id and the list's state:
+  // sort, filters, fixed filter, quick search), then shows it
+  const handleNavigate = async (dir: NavDirection) => {
+    if (!user) return;
+    const state = loadSessionTableState<T>(user.id, tableName, listPath);
+    if (!state) return;
+    try {
+      setLocalLoading(true);
+      const urlParams = new URLSearchParams({
+        nav: dir,
+        sort: JSON.stringify(state.sort),
+        filter: JSON.stringify(removeEmptyValues(state.filter ?? {})),
+        quickSearch: state.quickSearch ?? '',
+      });
+      const permanentFilter = removeEmptyValues(state.permanentFilter ?? {});
+      if (Object.keys(permanentFilter).length > 0) {
+        urlParams.set('permanentFilter', JSON.stringify(permanentFilter));
+      }
+      const response = await apiFetch(`${apiUrl}/${entityId}?${urlParams.toString()}`);
+      const { id } = await getResponseData<{ id: string | number | null }>(response, 'GenericShowPage navigation');
+      if (id === null || id === undefined) {
+        addNotification(dir === 'next' || dir === 'last' ? "Dernier enregistrement" : "Premier enregistrement", "info");
+        return;
+      }
+      if (String(id) === String(entityId)) return;
+      // replace: Back returns to the list, not through every record visited
+      router.replace(childUrl ? `${listPath}/${childUrl}/${id}` : `${listPath}/${id}`);
+    }
+    catch (err: unknown) {
+      handleError('Navigation failed', err, addNotification)
+    }
+    finally {
+      setLocalLoading(false);
+    }
+  }
+
   const handleNewClick = () => {
     const entity = getNewEntity()
     setEditedEntity(entity);
@@ -388,6 +436,7 @@ export function GenericShowPage<T extends Record<string, any>>({
           onSave={mode!=="Browse" ? handleSaveClick : undefined}
           onCancel={handleCancelClick}
           onPrint={mode==="Browse" && canPrint ? handleDefaultPrint : undefined}
+          onNavigate={canNavigate ? handleNavigate : undefined}
           optionsMenu={optionsMenu}
         />
 

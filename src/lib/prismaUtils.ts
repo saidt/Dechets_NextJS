@@ -1,7 +1,7 @@
 import { consoleWarn } from "./clientLog";
 import { DateStrToDate } from "./date-utils";
 import { FilterExpr, FilterOperator, ParsedFilter, parseFilterExpression } from "./filterOperator";
-import { columnFilterEntries, Filter, filterValueText, isExactFilter, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";
+import { columnFilterEntries, Filter, filterValueText, isExactFilter, NavDirection, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";
 
 export enum PrismaFieldType {
   STRING,
@@ -155,7 +155,10 @@ function filterClause<T>(filter: Filter<T>, schema: PrismaSchema<T>): object | n
 export function tableStateToPrismaQuery<T extends object>(
   state: TableState<T>,
   typeSource: T,
-  globalSearchFields: (keyof T)[]
+  globalSearchFields: (keyof T)[],
+  // When given, rows with the same sort value are ordered by this id: a stable order for
+  // paging, and the same order as the show pages' navigation (navigationQuery).
+  idField?: keyof T
 ): PrismaQuery {
   const { page, pageSize, sort, filter, quickSearch, permanentFilter } = state;
 
@@ -190,6 +193,9 @@ export function tableStateToPrismaQuery<T extends object>(
     };
 
     queryArgs.orderBy = [buildOrderBy(sort.field, sort.direction)];
+  }
+  if (idField !== undefined && (!sort || sort.field !== idField)) {
+    queryArgs.orderBy = [...(queryArgs.orderBy ?? []), { [idField as string]: sort?.direction ?? 'asc' }];
   }
 
   // 4. Filtering
@@ -236,4 +242,96 @@ export function tableStateToPrismaQuery<T extends object>(
   }
 
   return queryArgs;
+}
+
+/**
+ * Prisma where and orderBy of the record that comes before or after the current one, in the
+ * list's order (sort column, then idField) and with the list's filters (column filters,
+ * permanentFilter, quick search, and the masterFilter merged by a child route).
+ * current holds the current record's id and sort value; null for first and last.
+ * A "seek" query: it starts from the current record's values, so records added, changed or
+ * deleted since the list was loaded are taken into account.
+ */
+export function navigationQuery<T extends object>(
+  state: TableState<T>,
+  typeSource: T,
+  quickSearchColumns: (keyof T)[],
+  idField: keyof T,
+  current: Record<string, any> | null,
+  dir: NavDirection
+): { where: any; orderBy: OrderBy[] } {
+  const { where } = tableStateToPrismaQuery(state, typeSource, quickSearchColumns);
+  const idName = String(idField);
+  const sortField = state.sort ? String(state.sort.field) : undefined;
+  const asc = (state.sort?.direction ?? 'asc') === 'asc';
+  const forward = dir === 'next' || dir === 'first';
+  // The order in which to read: the list's order going forward, the reverse going back
+  const readDir: SortDirection = forward === asc ? 'asc' : 'desc';
+  const orderBy: OrderBy[] = [
+    ...(sortField && sortField !== idName ? [{ [sortField]: readDir }] : []),
+    { [idName]: readDir },
+  ];
+
+  if (dir === 'first' || dir === 'last' || !current) {
+    return { where, orderBy };
+  }
+
+  const after = readDir === 'asc' ? 'gt' : 'lt';    // "after the current one" in reading order
+  const id = current[idName];
+  let seek: object;
+
+  if (!sortField || sortField === idName) {
+    seek = { [idName]: { [after]: id } };
+  }
+  else {
+    const value = current[sortField];
+    const nullsFirst = readDir === 'asc';            // SQL Server: NULLs first in ASC, last in DESC
+    if (value === null || value === undefined) {
+      seek = nullsFirst
+        ? { OR: [{ [sortField]: null, [idName]: { [after]: id } }, { NOT: { [sortField]: null } }] }
+        : { [sortField]: null, [idName]: { [after]: id } };
+    }
+    else {
+      seek = {
+        OR: [
+          { [sortField]: { [after]: value } },
+          { [sortField]: value, [idName]: { [after]: id } },
+          ...(nullsFirst ? [] : [{ [sortField]: null }]),
+        ],
+      };
+    }
+  }
+  return { where: where ? { AND: [where, seek] } : seek, orderBy };
+}
+
+/**
+ * Id of the record to show after a navigation button, or null: no record in that direction,
+ * or the current record was deleted. delegate is the Prisma model (prisma.sortie_Dechet…).
+ */
+export async function navigateId<T extends object>(
+  delegate: any,
+  idField: keyof T,
+  currentId: number | string,
+  dir: NavDirection,
+  state: TableState<T>,
+  typeSource: T,
+  quickSearchColumns: (keyof T)[]
+): Promise<number | string | null> {
+  if (!['first', 'prev', 'next', 'last'].includes(dir)) {
+    throw new Error(`Invalid navigation direction: ${dir}`);
+  }
+  const idName = String(idField);
+  const sortField = state.sort ? String(state.sort.field) : undefined;
+
+  let current: Record<string, any> | null = null;
+  if (dir === 'prev' || dir === 'next') {
+    current = await delegate.findUnique({
+      where: { [idName]: currentId },
+      select: { [idName]: true, ...(sortField ? { [sortField]: true } : {}) },
+    });
+    if (!current) return null;
+  }
+  const { where, orderBy } = navigationQuery(state, typeSource, quickSearchColumns, idField, current, dir);
+  const row = await delegate.findFirst({ where, orderBy, select: { [idName]: true } });
+  return row ? row[idName] : null;
 }

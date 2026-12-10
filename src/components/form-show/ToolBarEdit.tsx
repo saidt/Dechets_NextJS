@@ -11,7 +11,12 @@ import {
   DuplicateButton,
   PrintButton,
   RefreshButton,
+  FirstButton,
+  PreviousButton,
+  NextButton,
+  LastButton,
 } from '@/components/ui/ActionButtons';
+import { NavDirection } from '@/lib/types';
 import useAuth from '@/app/context/UseAuth';
 import FormShowMenu from './FormShowMenu';
 
@@ -28,6 +33,8 @@ interface ToolBarEditProps {
   onSave?: () => void;
   onCancel: () => void;
   onPrint?: () => void;
+  // Record navigation through the list the record was opened from (Browse mode)
+  onNavigate?: (dir: NavDirection) => void;
 }
 
 const ToolBarEdit: React.FC<ToolBarEditProps> = ({
@@ -43,6 +50,7 @@ const ToolBarEdit: React.FC<ToolBarEditProps> = ({
   onSave,
   onCancel,
   onPrint,
+  onNavigate,
 }) => {
 
   const { hasRole } = useAuth();
@@ -70,6 +78,14 @@ const ToolBarEdit: React.FC<ToolBarEditProps> = ({
         </>
       ) : (
         <>
+          {onNavigate && (
+            <>
+              <FirstButton onClick={() => onNavigate('first')} />
+              <PreviousButton onClick={() => onNavigate('prev')} />
+              <NextButton onClick={() => onNavigate('next')} />
+              <LastButton onClick={() => onNavigate('last')} />
+            </>
+          )}
           {onRefresh && <RefreshButton onClick={onRefresh} />}
           {onNew && canAdd && <NewButton onClick={onNew} size="large" />}
           {onDuplicate && canAdd && <DuplicateButton onClick={onDuplicate} size="large" />}

@@ -127,12 +127,14 @@ export function GenericListPage<T extends Record<string, any>>({
   // opens on its last page, once the first answer gives the total (not pick-lists)
   const goToLastPage = useRef(start.fromDefaults && !isModalList);
 
-  // Every change of the list's state is kept for this browser tab (not for pick-lists)
+  // Every change of the list's state is kept for this browser tab (not for pick-lists).
+  // The fixed filter is saved with it so the show pages navigate with the same filters
+  // (the list itself always sends the screen's own permanentFilter, never a saved one).
   useEffect(() => {
     if (user && !isModalList) {
-      saveSessionTableState(user.id, tableName, pathname, tableState);
+      saveSessionTableState(user.id, tableName, pathname, { ...tableState, permanentFilter });
     }
-  }, [user, isModalList, tableName, pathname, tableState]);
+  }, [user, isModalList, tableName, pathname, tableState, permanentFilter]);
 
   useEffect(() => {
     if (status !== "loading" && !session) {

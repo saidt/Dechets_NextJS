@@ -12,6 +12,10 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import MenuIcon from "@mui/icons-material/Menu";
 import LogoutIcon from '@mui/icons-material/Logout';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import FirstPageIcon from '@mui/icons-material/FirstPage';
+import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import LastPageIcon from '@mui/icons-material/LastPage';
 
 export interface TipButtonProps extends ButtonProps {
   tip: string;
@@ -122,6 +126,42 @@ export const RefreshButton: React.FC<ButtonProps> = (props) => {
       color="success"
       startIcon={<RefreshIcon />}
       tip="Rafraîchir"
+    />
+  );
+};
+
+export const FirstButton: React.FC<ButtonProps> = (props) => {
+  return (
+    <TipButton {...props}
+      startIcon={<FirstPageIcon />}
+      tip="Premier"
+    />
+  );
+};
+
+export const PreviousButton: React.FC<ButtonProps> = (props) => {
+  return (
+    <TipButton {...props}
+      startIcon={<NavigateBeforeIcon />}
+      tip="Précédent"
+    />
+  );
+};
+
+export const NextButton: React.FC<ButtonProps> = (props) => {
+  return (
+    <TipButton {...props}
+      startIcon={<NavigateNextIcon />}
+      tip="Suivant"
+    />
+  );
+};
+
+export const LastButton: React.FC<ButtonProps> = (props) => {
+  return (
+    <TipButton {...props}
+      startIcon={<LastPageIcon />}
+      tip="Dernier"
     />
   );
 };
