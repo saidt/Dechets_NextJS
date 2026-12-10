@@ -18,9 +18,10 @@ import BalanceIcon from '@mui/icons-material/Balance';
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
 import { fetchPeriode, PeriodeResultType } from "@/lib/periode";
+import EuroIcon from '@mui/icons-material/Euro';
+import DateDialog from "@/components/ui/dialog/DateDialog";
+import { consoleInfo } from "@/lib/clientLog";
 
-// Module level: declared inside the page component it was a new component type
-// on every re-render, so React remounted it each time.
 const BouclageMenu = (props : MenuItemProps) => {
   return (
     <MenuItem {...props}>
@@ -54,6 +55,17 @@ const SoldeDetailMenu = (props : MenuItemProps) => {
   );
 };
 
+const TarifADateMenu = (props : MenuItemProps) => {
+  return (
+    <MenuItem {...props}>
+      <ListItemIcon>
+        <EuroIcon color="secondary"/>
+      </ListItemIcon>
+      Tarif à date
+    </MenuItem>    
+  );
+};
+
 const Client_Dechet_Show = () => {
 
   const [client_Dechet, setClient_Dechet] = useState<Client_Dechet_Type>(Empty_Client_Dechet);
@@ -68,6 +80,8 @@ const Client_Dechet_Show = () => {
   
   const [periodeOpen, setPeriodeOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(false);
+  const [date, setDate] = useState<Date | null>(new Date());
   const [loading, setLoading] = useState(false);
 
   const { addNotification } = useAppContext();
@@ -128,9 +142,6 @@ const Client_Dechet_Show = () => {
     setClient_DechetValue(name, value);
   };
 
-
-
-
   const handle_Stat_Un_Detail = () => {
     setSpName("dbo.STAT_SORTIE_DECHET_CLIENT_UN_DETAIL")
     setPeriodeOpen(true)
@@ -163,6 +174,10 @@ const Client_Dechet_Show = () => {
     setStatsOpen(true)
   };
 
+  const handle_Tarif_A_Date = () => {
+    setSpName("dbo.TARIF_DECHET_A_DATE")
+    setDateOpen(true)
+  };
   const { hasRole } = useAuth();
 
   const optionsMenu : React.ReactNode[] = [
@@ -177,7 +192,10 @@ const Client_Dechet_Show = () => {
       <SoldeResumeMenu onClick={handle_Solde_Resume} />),
     (hasRole("dbo.CLIENT_DECHET_SOLDE_SOR_DETAIL.EXEC") && 
       client_Dechet.code === 'GUESSOUSS' &&
-      <SoldeDetailMenu onClick={handle_Solde_Detail} />)
+      <SoldeDetailMenu onClick={handle_Solde_Detail} />),
+    (hasRole("dbo.TARIF_DECHET_A_DATE.EXEC") && 
+      client_Dechet.code === 'GUESSOUSS' &&
+      <TarifADateMenu onClick={handle_Tarif_A_Date} />)      
   ]
 
   const handle_Execute_Periode = () => {
@@ -208,12 +226,25 @@ const Client_Dechet_Show = () => {
     setStatsOpen(true)
   };
 
+  const handle_Execute_Date = async() => {
+    if (spName === "dbo.TARIF_DECHET_A_DATE") {
+      setTitle(
+        `Tarif à date ${client_Dechet.code} au ${date ? formatDateTime(date) : ''}`
+      );
+      setParams([
+        {name: "ClientCode", value: client_Dechet.code},
+        {name: "DateTarif", value: date}
+      ])
+      consoleInfo(`DateTarif ${date} `)
+    }
+    setStatsOpen(true)
+  }
+
   useEffect(() => {
     async function fetch_Periode() {
       setLoading(true);
       try {
         const result : PeriodeResultType = await fetchPeriode();
-        // On error the dates are the current month (the error is shown below)
         setDateDeb(result.dateDeb);
         setDateFin(result.dateFin);
         if (result.error) {
@@ -230,7 +261,9 @@ const Client_Dechet_Show = () => {
     fetch_Periode();
   }, []);
 
-
+  const handleCloseDate = () => {
+    setDateOpen(false);
+  };
 
   return (
     <>
@@ -286,6 +319,13 @@ const Client_Dechet_Show = () => {
         setDateDeb={setDateDeb}
         setDateFin={setDateFin}
         onExecuteClick={handle_Execute_Periode}
+      />
+      <DateDialog
+        open={dateOpen}
+        onClose={handleCloseDate}
+        date={date}
+        setDate={setDate}
+        onExecuteClick={handle_Execute_Date}
       />
       <Stored_Proc_List
         spName={spName}
