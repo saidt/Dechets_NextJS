@@ -256,6 +256,7 @@ export function GenericShowPage<T extends Record<string, any>>({
 
   const handleRefreshClick = async() => {
     await loadData()
+    await loadNeighbours()
   }
 
   // The list this record was opened from, and its state saved for this browser tab:
@@ -266,24 +267,55 @@ export function GenericShowPage<T extends Record<string, any>>({
   const canNavigate = !!navigation && !!user && mode === "Browse" && entityId !== 'null'
     && loadSessionTableState<T>(user.id, tableName, listPath) !== null;
 
+  // Records just before and after this one in the list (null: none); undefined while unknown.
+  // First / Previous are disabled without a previous record, Next / Last without a next one.
+  const [neighbours, setNeighbours] = useState<{ prev: unknown, next: unknown } | undefined>(undefined);
+
+  // The request parameters: nav plus the list's saved state (sort, filters, fixed filter,
+  // quick search), read at call time; null when the list has no saved state
+  const navUrlParams = (nav: NavDirection | 'neighbours'): URLSearchParams | null => {
+    if (!user) return null;
+    const state = loadSessionTableState<T>(user.id, tableName, listPath);
+    if (!state) return null;
+    const urlParams = new URLSearchParams({
+      nav,
+      sort: JSON.stringify(state.sort),
+      filter: JSON.stringify(removeEmptyValues(state.filter ?? {})),
+      quickSearch: state.quickSearch ?? '',
+    });
+    const permanentFilter = removeEmptyValues(state.permanentFilter ?? {});
+    if (Object.keys(permanentFilter).length > 0) {
+      urlParams.set('permanentFilter', JSON.stringify(permanentFilter));
+    }
+    return urlParams;
+  }
+
+  const loadNeighbours = async () => {
+    const urlParams = canNavigate ? navUrlParams('neighbours') : null;
+    if (!urlParams) return;
+    try {
+      const response = await apiFetch(`${apiUrl}/${entityId}?${urlParams.toString()}`);
+      setNeighbours(await getResponseData<{ prev: unknown, next: unknown }>(response, 'GenericShowPage neighbours'));
+    }
+    catch (err: unknown) {
+      // Buttons left enabled: a click asks the server again and says when there is no record
+      setNeighbours({ prev: true, next: true });
+      handleError('Navigation failed', err, addNotification)
+    }
+  }
+
+  // Once the record is shown in Browse mode (again after a save), and for each record
+  useEffect(() => {
+    loadNeighbours();
+  }, [canNavigate, entityId]);
+
   // Asks the server for the next record's id (from this record's id and the list's state:
   // sort, filters, fixed filter, quick search), then shows it
   const handleNavigate = async (dir: NavDirection) => {
-    if (!user) return;
-    const state = loadSessionTableState<T>(user.id, tableName, listPath);
-    if (!state) return;
+    const urlParams = navUrlParams(dir);
+    if (!urlParams) return;
     try {
       setLocalLoading(true);
-      const urlParams = new URLSearchParams({
-        nav: dir,
-        sort: JSON.stringify(state.sort),
-        filter: JSON.stringify(removeEmptyValues(state.filter ?? {})),
-        quickSearch: state.quickSearch ?? '',
-      });
-      const permanentFilter = removeEmptyValues(state.permanentFilter ?? {});
-      if (Object.keys(permanentFilter).length > 0) {
-        urlParams.set('permanentFilter', JSON.stringify(permanentFilter));
-      }
       const response = await apiFetch(`${apiUrl}/${entityId}?${urlParams.toString()}`);
       const { id } = await getResponseData<{ id: string | number | null }>(response, 'GenericShowPage navigation');
       if (id === null || id === undefined) {
@@ -437,6 +469,8 @@ export function GenericShowPage<T extends Record<string, any>>({
           onCancel={handleCancelClick}
           onPrint={mode==="Browse" && canPrint ? handleDefaultPrint : undefined}
           onNavigate={canNavigate ? handleNavigate : undefined}
+          hasPrevious={neighbours !== undefined && neighbours.prev !== null}
+          hasNext={neighbours !== undefined && neighbours.next !== null}
           optionsMenu={optionsMenu}
         />
 

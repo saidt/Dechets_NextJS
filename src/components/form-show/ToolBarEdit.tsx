@@ -35,6 +35,8 @@ interface ToolBarEditProps {
   onPrint?: () => void;
   // Record navigation through the list the record was opened from (Browse mode)
   onNavigate?: (dir: NavDirection) => void;
+  hasPrevious?: boolean;   // false: First and Previous disabled
+  hasNext?: boolean;       // false: Next and Last disabled
 }
 
 const ToolBarEdit: React.FC<ToolBarEditProps> = ({
@@ -51,6 +53,8 @@ const ToolBarEdit: React.FC<ToolBarEditProps> = ({
   onCancel,
   onPrint,
   onNavigate,
+  hasPrevious,
+  hasNext,
 }) => {
 
   const { hasRole } = useAuth();
@@ -80,10 +84,10 @@ const ToolBarEdit: React.FC<ToolBarEditProps> = ({
         <>
           {onNavigate && (
             <>
-              <FirstButton onClick={() => onNavigate('first')} />
-              <PreviousButton onClick={() => onNavigate('prev')} />
-              <NextButton onClick={() => onNavigate('next')} />
-              <LastButton onClick={() => onNavigate('last')} />
+              <FirstButton onClick={() => onNavigate('first')} disabled={!hasPrevious} />
+              <PreviousButton onClick={() => onNavigate('prev')} disabled={!hasPrevious} />
+              <NextButton onClick={() => onNavigate('next')} disabled={!hasNext} />
+              <LastButton onClick={() => onNavigate('last')} disabled={!hasNext} />
             </>
           )}
           {onRefresh && <RefreshButton onClick={onRefresh} />}

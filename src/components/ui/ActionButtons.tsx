@@ -21,7 +21,7 @@ export interface TipButtonProps extends ButtonProps {
   tip: string;
 }
 
-export const TipButton: React.FC<TipButtonProps> = ({ tip, children, ...props })  => {
+export const TipButton: React.FC<TipButtonProps> = ({ tip, children, sx, ...props })  => {
   return (
     <Tooltip title={tip}>
       {/* A disabled button fires no events, so the Tooltip listens on this wrapper */}
@@ -29,7 +29,7 @@ export const TipButton: React.FC<TipButtonProps> = ({ tip, children, ...props })
         <Button {...props}
           variant="outlined"
           size="large"
-          sx={{ pr: 1 }}
+          sx={[{ pr: 1 }, ...(Array.isArray(sx) ? sx : [sx])]}
         >
           {children}
         </Button>
@@ -130,9 +130,18 @@ export const RefreshButton: React.FC<ButtonProps> = (props) => {
   );
 };
 
+// "Bleu ciel" of the record navigation buttons (text and border; light background on hover)
+export const NAV_BUTTON_COLOR = '#0EA5E9';
+const navButtonSx = {
+  color: NAV_BUTTON_COLOR,
+  borderColor: NAV_BUTTON_COLOR,
+  '&:hover': { borderColor: NAV_BUTTON_COLOR, backgroundColor: 'rgba(14, 165, 233, 0.08)' },
+};
+
 export const FirstButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
+      sx={navButtonSx}
       startIcon={<FirstPageIcon />}
       tip="Premier"
     />
@@ -142,6 +151,7 @@ export const FirstButton: React.FC<ButtonProps> = (props) => {
 export const PreviousButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
+      sx={navButtonSx}
       startIcon={<NavigateBeforeIcon />}
       tip="Précédent"
     />
@@ -151,6 +161,7 @@ export const PreviousButton: React.FC<ButtonProps> = (props) => {
 export const NextButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
+      sx={navButtonSx}
       startIcon={<NavigateNextIcon />}
       tip="Suivant"
     />
@@ -160,6 +171,7 @@ export const NextButton: React.FC<ButtonProps> = (props) => {
 export const LastButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
+      sx={navButtonSx}
       startIcon={<LastPageIcon />}
       tip="Dernier"
     />

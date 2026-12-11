@@ -335,3 +335,22 @@ export async function navigateId<T extends object>(
   const row = await delegate.findFirst({ where, orderBy, select: { [idName]: true } });
   return row ? row[idName] : null;
 }
+
+/**
+ * Ids of the records just before and just after the current one in the list (null: none),
+ * so the show page can disable First / Previous or Next / Last.
+ */
+export async function navigateNeighbours<T extends object>(
+  delegate: any,
+  idField: keyof T,
+  currentId: number | string,
+  state: TableState<T>,
+  typeSource: T,
+  quickSearchColumns: (keyof T)[]
+): Promise<{ prev: number | string | null, next: number | string | null }> {
+  const [prev, next] = await Promise.all([
+    navigateId(delegate, idField, currentId, 'prev', state, typeSource, quickSearchColumns),
+    navigateId(delegate, idField, currentId, 'next', state, typeSource, quickSearchColumns),
+  ]);
+  return { prev, next };
+}

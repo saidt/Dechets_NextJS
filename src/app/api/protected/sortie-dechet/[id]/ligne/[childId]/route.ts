@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpListParams } from "@/types/http";
-import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dechet_Ligne, read_Sortie_Dechet_Ligne, update_Sortie_Dechet_Ligne } from "@/app/db-data/sortie-dechet-ligne";
+import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dechet_Ligne, neighbours_Sortie_Dechet_Ligne, read_Sortie_Dechet_Ligne, update_Sortie_Dechet_Ligne } from "@/app/db-data/sortie-dechet-ligne";
 import { NavDirection } from "@/lib/types";
 import { addTableStateFilter } from "@/lib/lib";
 import { localLog } from "@/components/logger/localLog";
@@ -38,11 +38,15 @@ export async function GET(
       );
     }
     // ?nav=first|prev|next|last with the list's state: returns { id } of the line to show
-    // next (null: none), always among the lines of the sortie in the address
-    const nav = request.nextUrl.searchParams.get('nav') as NavDirection | null;
+    // next (null: none), always among the lines of the sortie in the address.
+    // ?nav=neighbours: returns { prev, next }, the lines around this one (null: none).
+    const nav = request.nextUrl.searchParams.get('nav') as NavDirection | 'neighbours' | null;
     if (nav) {
       const state = httpListParams<Sortie_Dechet_Ligne_Type>(request.nextUrl.searchParams, SORTIE_DECHET_LIGNE_DEFAULT_SORT);
       const mergedState = addTableStateFilter(state, sortieDechetLigneMasterFilter(prms.id));
+      if (nav === 'neighbours') {
+        return NextResponse.json(await neighbours_Sortie_Dechet_Ligne(Number(id), mergedState));
+      }
       const navId = await nav_Sortie_Dechet_Ligne(Number(id), nav, mergedState);
       return NextResponse.json({ id: navId });
     }
