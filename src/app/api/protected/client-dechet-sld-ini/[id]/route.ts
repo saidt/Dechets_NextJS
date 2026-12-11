@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Client_Dechet_Sld_Ini, delete_Client_Dechet_Sld_Ini, read_Client_Dechet_Sld_Ini, update_Client_Dechet_Sld_Ini } from "@/app/db-data/client-dechet-sld-ini";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Client_Dechet_Sld_Ini, delete_Client_Dechet_Sld_Ini, read_Client_Dechet_Sld_Ini, update_Client_Dechet_Sld_Ini, nav_Client_Dechet_Sld_Ini } from "@/app/db-data/client-dechet-sld-ini";
 import { localLog } from "@/components/logger/localLog";
-import { Client_Dechet_Sld_Ini_Type, CLIENT_DECHET_SLD_INI_TABLE_NAME } from "@/types/client-dechet-sld-ini";
+import { Client_Dechet_Sld_Ini_Type, CLIENT_DECHET_SLD_INI_TABLE_NAME, CLIENT_DECHET_SLD_INI_DEFAULT_SORT } from "@/types/client-dechet-sld-ini";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -36,6 +36,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Client_Dechet_Sld_Ini_Type>(request, CLIENT_DECHET_SLD_INI_DEFAULT_SORT,
+      (nav, state) => nav_Client_Dechet_Sld_Ini(Number(id), nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Client_Dechet_Sld_Ini(Number(id))  
     //consoleInfo('client_Dechet_Sld_Ini/[id] GET data: ', JSON.stringify(data));

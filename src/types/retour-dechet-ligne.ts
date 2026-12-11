@@ -1,4 +1,4 @@
-import { Column, Sort } from '@/lib/types';
+import { Column, Sort, Filter } from '@/lib/types';
 import { z } from 'zod';
 
 export const RETOUR_DECHET_LIGNE_TABLE_NAME : string = 'dbo.RETOUR_DECHET_LIGNE'
@@ -8,6 +8,11 @@ export const RETOUR_DECHET_LIGNE_MODEL_NAME : string = 'Retour_Dechet_Ligne'
 export const RETOUR_DECHET_LIGNE_LIST_TITLE : string = 'Lignes retour déchets'
 export const RETOUR_DECHET_LIGNE_SHOW_TITLE : string = 'Retour_Dechet_Ligne'
 export const RETOUR_DECHET_LIGNE_DEFAULT_SORT : Sort<Retour_Dechet_Ligne_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const RETOUR_DECHET_LIGNE_QUICK_SEARCH_COLUMNS : (keyof Retour_Dechet_Ligne_Type)[] = ['id', 'retour_dechet_numero','unite', 'ligne_numero','article_code','article_designation','quantite','prix_vente','montant']
+// The lignes of one retour dechet. Built by the routes from the address, never sent by the browser.
+export const retourDechetLigneMasterFilter = (masterId: string | number) : Filter<Retour_Dechet_Ligne_Type> =>
+  ({ retour_dechet_numero: { value: String(masterId), exactFilter: true } })
 
 export type Retour_Dechet_Ligne_Type = {
   id: number,

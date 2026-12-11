@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Unite_Conversion, delete_Unite_Conversion, read_Unite_Conversion, update_Unite_Conversion } from "@/app/db-data/unite-conversion";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Unite_Conversion, delete_Unite_Conversion, read_Unite_Conversion, update_Unite_Conversion, nav_Unite_Conversion } from "@/app/db-data/unite-conversion";
 import { localLog } from "@/components/logger/localLog";
-import { Unite_Conversion_Type, UNITE_CONVERSION_TABLE_NAME } from "@/types/unite-conversion";
+import { Unite_Conversion_Type, UNITE_CONVERSION_TABLE_NAME, UNITE_CONVERSION_DEFAULT_SORT } from "@/types/unite-conversion";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -36,6 +36,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Unite_Conversion_Type>(request, UNITE_CONVERSION_DEFAULT_SORT,
+      (nav, state) => nav_Unite_Conversion(Number(id), nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Unite_Conversion(Number(id))  
     //consoleInfo('unite_Conversion/[id] GET data: ', JSON.stringify(data));

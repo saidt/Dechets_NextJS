@@ -1,4 +1,4 @@
-import { Column, Sort } from '@/lib/types';
+import { Column, Sort, Filter } from '@/lib/types';
 import { z } from 'zod';
 
 export const PARAMETRE_LIGNE_TABLE_NAME : string = 'dbo.PARAMETRE_LIGNE'
@@ -8,6 +8,11 @@ export const PARAMETRE_LIGNE_MODEL_NAME : string = 'Parametre_Ligne'
 export const PARAMETRE_LIGNE_LIST_TITLE : string = 'Paramètres tables lignes'
 export const PARAMETRE_LIGNE_SHOW_TITLE : string = 'Paramètres tables ligne'
 export const PARAMETRE_LIGNE_DEFAULT_SORT : Sort<Parametre_Ligne_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const PARAMETRE_LIGNE_QUICK_SEARCH_COLUMNS : (keyof Parametre_Ligne_Type)[] = ['id', 'parametre_rubrique', 'code','designation']
+// The lignes of one parametre. Built by the routes from the address, never sent by the browser.
+export const parametreLigneMasterFilter = (masterId: string | number) : Filter<Parametre_Ligne_Type> =>
+  ({ parametre_rubrique: { value: String(masterId), exactFilter: true } })
 
 export type Parametre_Ligne_Type = {
   id: number,

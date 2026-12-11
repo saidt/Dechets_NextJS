@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Periode_Type } from "@/types/periode";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Periode_Type, Empty_Periode, PERIODE_QUICK_SEARCH_COLUMNS } from "@/types/periode";
 
 export async function periode_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -67,4 +68,10 @@ export async function delete_Periode(code: string, ) : Promise<Periode_Type> {
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Periode(code: string, nav: NavRequest, state: TableState<Periode_Type>) : Promise<NavResult> {
+  return navigate<Periode_Type>(prisma.periode, 'code', code, nav, state,
+    Empty_Periode, PERIODE_QUICK_SEARCH_COLUMNS);
 }

@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Article_Dechet_Coeff_Type } from "@/types/article-dechet-coeff";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Article_Dechet_Coeff_Type, Empty_Article_Dechet_Coeff, ARTICLE_DECHET_COEFF_QUICK_SEARCH_COLUMNS } from "@/types/article-dechet-coeff";
 
 export async function article_Dechet_Coeff_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -75,4 +76,10 @@ export async function delete_Article_Dechet_Coeff(article_code: string, ) : Prom
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Article_Dechet_Coeff(article_code: string, nav: NavRequest, state: TableState<Article_Dechet_Coeff_Type>) : Promise<NavResult> {
+  return navigate<Article_Dechet_Coeff_Type>(prisma.article_Dechet_Coeff, 'article_code', article_code, nav, state,
+    Empty_Article_Dechet_Coeff, ARTICLE_DECHET_COEFF_QUICK_SEARCH_COLUMNS);
 }

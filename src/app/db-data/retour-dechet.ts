@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Retour_Dechet_Type } from "@/types/retour-dechet";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Retour_Dechet_Type, Empty_Retour_Dechet, RETOUR_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/retour-dechet";
 
 export async function retour_Dechet_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -69,4 +70,10 @@ export async function delete_Retour_Dechet(numero: number) : Promise<Retour_Dech
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Retour_Dechet(numero: number, nav: NavRequest, state: TableState<Retour_Dechet_Type>) : Promise<NavResult> {
+  return navigate<Retour_Dechet_Type>(prisma.retour_Dechet, 'numero', numero, nav, state,
+    Empty_Retour_Dechet, RETOUR_DECHET_QUICK_SEARCH_COLUMNS);
 }

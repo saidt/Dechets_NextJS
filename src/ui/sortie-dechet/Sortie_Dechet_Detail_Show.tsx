@@ -160,6 +160,7 @@ const Sortie_Dechet_Detail_Show = () => {
       columns={sortie_Dechet_Detail_Columns}
       apiUrl={`${SORTIE_DECHET_FETCH_URL}/${id}/${SORTIE_DECHET_DETAIL_CHILD_URL}`}
       entityId={childId}
+      navigation
       isEditMode={edit}
       childUrl="detail"
       setRemoteMode={setMode}

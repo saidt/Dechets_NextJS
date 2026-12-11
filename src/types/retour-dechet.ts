@@ -8,6 +8,8 @@ export const RETOUR_DECHET_MODEL_NAME : string = 'Retour_Dechet'
 export const RETOUR_DECHET_LIST_TITLE : string = 'Retour déchets'
 export const RETOUR_DECHET_SHOW_TITLE : string = 'Retours déchets'
 export const RETOUR_DECHET_DEFAULT_SORT : Sort<Retour_Dechet_Type> =  { field: 'numero', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const RETOUR_DECHET_QUICK_SEARCH_COLUMNS : (keyof Retour_Dechet_Type)[] = ['numero', 'client_code', 'client_raison_sociale','date_piece','montant','montant_regle','date_sortie','valide','controle']
 
 export type Retour_Dechet_Type = {
   numero: number,

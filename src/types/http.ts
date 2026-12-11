@@ -1,6 +1,7 @@
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
-import { ListResponse, Sort, TableState } from "@/lib/types";
-import { NextResponse } from "next/server";
+import { Filter, ListResponse, NAV_REQUESTS, NavRequest, NavResult, Sort, TableState } from "@/lib/types";
+import { addTableStateFilter } from "@/lib/lib";
+import { NextRequest, NextResponse } from "next/server";
 
 export enum HttpStatus {
   OK = 200,
@@ -54,4 +55,26 @@ export async function httpAction<T extends Record<string, any>>(
   const response = await operation()
   //consoleInfo('httpAction response:', response);
   return NextResponse.json(response);
+}
+
+/**
+ * Navigation branch of a record route's GET: with ?nav=first|prev|next|last|neighbours and
+ * the list's state (sort, filter, permanentFilter, quickSearch), answers run()'s result;
+ * without nav, returns null and the route reads the record as usual. A child route passes
+ * the master filter built from the address (never taken from the request).
+ */
+export async function httpNav<T extends Record<string, any>>(
+  request: NextRequest,
+  defaultSort: Sort<T>,
+  run: (nav: NavRequest, state: TableState<T>) => Promise<NavResult>,
+  masterFilter?: Filter<T>
+): Promise<NextResponse | null> {
+  const nav = request.nextUrl.searchParams.get('nav');
+  if (!nav) return null;
+  if (!NAV_REQUESTS.includes(nav as NavRequest)) {
+    return NextResponse.json({ error: `Invalid nav: ${nav}` }, { status: HttpStatus.BAD_REQUEST });
+  }
+  const state = httpListParams<T>(request.nextUrl.searchParams, defaultSort);
+  const mergedState = masterFilter ? addTableStateFilter(state, masterFilter) : state;
+  return NextResponse.json(await run(nav as NavRequest, mergedState));
 }

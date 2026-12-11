@@ -1,8 +1,8 @@
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 //import { consoleInfo } from "@/lib/clientLog";
 import { prisma } from "@/lib/prisma";
-import { NavDirection, PrismaQuery, TableState } from "@/lib/types";
-import { navigateId, navigateNeighbours } from "@/lib/prismaUtils";
+import { NavRequest, NavResult, PrismaQuery, TableState } from "@/lib/types";
+import { navigate } from "@/lib/prismaUtils";
 import { Sortie_Dechet_Dernier_Type } from "@/types/retour-dechet";
 import { Empty_Sortie_Dechet, SORTIE_DECHET_QUICK_SEARCH_COLUMNS, Sortie_Dechet_Type } from "@/types/sortie-dechet";
 
@@ -158,19 +158,8 @@ export async function sortie_Dechet_Maj_Prix_Detail(numero: number) {
   return result;
 }
 
-// Numero of the sortie shown by a navigation button of the show page (null: none)
-export async function nav_Sortie_Dechet(
-  numero: number,
-  dir: NavDirection,
-  state: TableState<Sortie_Dechet_Type>
-) : Promise<number | null> {
-  const id = await navigateId<Sortie_Dechet_Type>(prisma.sortie_Dechet, 'numero', numero, dir, state,
-    Empty_Sortie_Dechet, SORTIE_DECHET_QUICK_SEARCH_COLUMNS);
-  return id === null ? null : Number(id);
-}
-
-// Numeros of the sorties before and after this one in the list (null: none)
-export async function neighbours_Sortie_Dechet(numero: number, state: TableState<Sortie_Dechet_Type>) {
-  return navigateNeighbours<Sortie_Dechet_Type>(prisma.sortie_Dechet, 'numero', numero, state,
+// Navigation of the show page: { id } of the sortie to show, or { prev, next }
+export async function nav_Sortie_Dechet(numero: number, nav: NavRequest, state: TableState<Sortie_Dechet_Type>) : Promise<NavResult> {
+  return navigate<Sortie_Dechet_Type>(prisma.sortie_Dechet, 'numero', numero, nav, state,
     Empty_Sortie_Dechet, SORTIE_DECHET_QUICK_SEARCH_COLUMNS);
 }

@@ -156,6 +156,7 @@ const Article_Show = () => {
         columns={article_Columns}
         apiUrl={ ARTICLE_FETCH_URL}
         entityId={id}
+        navigation
         isEditMode={edit}
         optionsMenu={optionsMenu}
         loading={loading}

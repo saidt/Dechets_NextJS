@@ -4,7 +4,7 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { client_Dechet_Count, client_Dechet_List } from "@/app/db-data/client-dechet";
-import { Empty_Client_Dechet, CLIENT_DECHET_DEFAULT_SORT, Client_Dechet_Type, CLIENT_DECHET_TABLE_NAME } from "@/types/client-dechet";
+import { Empty_Client_Dechet, CLIENT_DECHET_DEFAULT_SORT, Client_Dechet_Type, CLIENT_DECHET_TABLE_NAME, CLIENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/client-dechet";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 
@@ -22,8 +22,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Client_Dechet_Type> = httpListParams<Client_Dechet_Type>(searchParams, CLIENT_DECHET_DEFAULT_SORT)
-    const quickSearchColumns :  (keyof Client_Dechet_Type)[] =  ['code',  'raison_sociale',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Client_Dechet_Type>(params, Empty_Client_Dechet, quickSearchColumns);
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Client_Dechet_Type>(params, Empty_Client_Dechet, CLIENT_DECHET_QUICK_SEARCH_COLUMNS, 'code');
     //consoleInfo("Client_Dechet GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => client_Dechet_List(prismaParams), () => client_Dechet_Count(prismaParams.where) )

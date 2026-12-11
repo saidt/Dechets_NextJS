@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Article_Type } from "@/types/article";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Article_Type, Empty_Article, ARTICLE_QUICK_SEARCH_COLUMNS } from "@/types/article";
 
 export async function article_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -67,4 +68,10 @@ export async function delete_Article(code: string, ) : Promise<Article_Type> {
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Article(code: string, nav: NavRequest, state: TableState<Article_Type>) : Promise<NavResult> {
+  return navigate<Article_Type>(prisma.article, 'code', code, nav, state,
+    Empty_Article, ARTICLE_QUICK_SEARCH_COLUMNS);
 }

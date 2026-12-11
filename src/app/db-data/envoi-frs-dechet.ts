@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Envoi_Frs_Dechet_Type } from "@/types/envoi-frs-dechet";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Envoi_Frs_Dechet_Type, Empty_Envoi_Frs_Dechet, ENVOI_FRS_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/envoi-frs-dechet";
 
 export async function envoi_Frs_Dechet_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -87,4 +88,10 @@ export async function envoi_Frs_Dechet_Reste() {
   }
 
   return result;
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Envoi_Frs_Dechet(id: number, nav: NavRequest, state: TableState<Envoi_Frs_Dechet_Type>) : Promise<NavResult> {
+  return navigate<Envoi_Frs_Dechet_Type>(prisma.envoi_Frs_Dechet, 'id', id, nav, state,
+    Empty_Envoi_Frs_Dechet, ENVOI_FRS_DECHET_QUICK_SEARCH_COLUMNS);
 }

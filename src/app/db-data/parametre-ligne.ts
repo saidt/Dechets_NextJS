@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Parametre_Ligne_Type } from "@/types/parametre-ligne";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Parametre_Ligne_Type, Empty_Parametre_Ligne, PARAMETRE_LIGNE_QUICK_SEARCH_COLUMNS } from "@/types/parametre-ligne";
 
 export async function parametre_Ligne_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -69,4 +70,11 @@ export async function delete_Parametre_Ligne(id: number, ) : Promise<Parametre_L
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }; state already
+// holds the master filter (added by the route from the address)
+export async function nav_Parametre_Ligne(id: number, nav: NavRequest, state: TableState<Parametre_Ligne_Type>) : Promise<NavResult> {
+  return navigate<Parametre_Ligne_Type>(prisma.parametre_Ligne, 'id', id, nav, state,
+    Empty_Parametre_Ligne, PARAMETRE_LIGNE_QUICK_SEARCH_COLUMNS);
 }

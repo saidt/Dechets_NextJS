@@ -218,6 +218,7 @@ const Retour_Dechet_Ligne_Show = () => {
       columns={retour_Dechet_Ligne_Columns}
       apiUrl={`${RETOUR_DECHET_FETCH_URL}/${id}/${RETOUR_DECHET_LIGNE_CHILD_URL}`}
       entityId={childId}
+      navigation
       isEditMode={edit}
       childUrl="ligne"
       setRemoteMode={setMode}

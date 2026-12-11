@@ -270,6 +270,7 @@ const Client_Dechet_Show = () => {
         columns={client_Dechet_Columns}
         apiUrl={ CLIENT_DECHET_FETCH_URL}
         entityId={id}
+        navigation
         isEditMode={edit}
         optionsMenu={optionsMenu}
         setRemoteMode={setMode}

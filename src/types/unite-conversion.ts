@@ -10,6 +10,8 @@ export const UNITE_CONVERSION_MODEL_NAME : string = 'Unite_Conversion'
 export const UNITE_CONVERSION_LIST_TITLE : string = "Conversions d'unités"
 export const UNITE_CONVERSION_SHOW_TITLE : string = "Conversion d'unités"
 export const UNITE_CONVERSION_DEFAULT_SORT : Sort<Unite_Conversion_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const UNITE_CONVERSION_QUICK_SEARCH_COLUMNS : (keyof Unite_Conversion_Type)[] = ['id', 'unite_source','unite_destination', 'coeff']
 
 export type Unite_Conversion_Type = {
   id: number,

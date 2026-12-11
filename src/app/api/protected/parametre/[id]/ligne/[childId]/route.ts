@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Parametre_Ligne, delete_Parametre_Ligne, read_Parametre_Ligne, update_Parametre_Ligne } from "@/app/db-data/parametre-ligne";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Parametre_Ligne, delete_Parametre_Ligne, read_Parametre_Ligne, update_Parametre_Ligne, nav_Parametre_Ligne } from "@/app/db-data/parametre-ligne";
 import { localLog } from "@/components/logger/localLog";
-import { Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME } from "@/types/parametre-ligne";
+import { Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME, PARAMETRE_LIGNE_DEFAULT_SORT, parametreLigneMasterFilter } from "@/types/parametre-ligne";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -11,7 +11,7 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ childId: string }> }
+  { params }: { params: Promise<{ id: string, childId: string }> }
 ) {
   const pathname = '/parametre/[id]/ligne/[childId]';
 
@@ -34,6 +34,12 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    // (always among the lignes of the parent in the address)
+    const navResponse = await httpNav<Parametre_Ligne_Type>(request, PARAMETRE_LIGNE_DEFAULT_SORT,
+      (nav, state) => nav_Parametre_Ligne(Number(id), nav, state), parametreLigneMasterFilter(prms.id));
+    if (navResponse) return navResponse;
+
     const data = await read_Parametre_Ligne(Number(id))
     //consoleInfo('parametre_Ligne/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);

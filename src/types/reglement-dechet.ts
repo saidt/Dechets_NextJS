@@ -8,6 +8,8 @@ export const REGLEMENT_DECHET_MODEL_NAME : string = 'Reglement_Dechet'
 export const REGLEMENT_DECHET_LIST_TITLE : string = 'Réglements déchets'
 export const REGLEMENT_DECHET_SHOW_TITLE : string = 'Réglement déchets'
 export const REGLEMENT_DECHET_DEFAULT_SORT : Sort<Reglement_Dechet_Type> =  { field: 'numero', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const REGLEMENT_DECHET_QUICK_SEARCH_COLUMNS : (keyof Reglement_Dechet_Type)[] = ['numero', 'client_code', 'date_piece','client_raison_sociale','montant','montant_regle','montant_verse','valide']
 
 export type Reglement_Dechet_Type = {
   numero: number,

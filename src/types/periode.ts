@@ -12,6 +12,8 @@ export const PERIODE_DEFAULT_SORT: Sort<Periode_Type> = {
   field: "code",
   direction: "asc",
 };
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const PERIODE_QUICK_SEARCH_COLUMNS : (keyof Periode_Type)[] = ['code',  'date_deb','date_fin']
 
 export type Periode_Type = {
   code: string;

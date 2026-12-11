@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Parametre_Type } from "@/types/parametre";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Parametre_Type, Empty_Parametre, PARAMETRE_QUICK_SEARCH_COLUMNS } from "@/types/parametre";
 
 export async function parametre_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -67,4 +68,10 @@ export async function delete_Parametre(rubrique: string, ) : Promise<Parametre_T
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Parametre(rubrique: string, nav: NavRequest, state: TableState<Parametre_Type>) : Promise<NavResult> {
+  return navigate<Parametre_Type>(prisma.parametre, 'rubrique', rubrique, nav, state,
+    Empty_Parametre, PARAMETRE_QUICK_SEARCH_COLUMNS);
 }

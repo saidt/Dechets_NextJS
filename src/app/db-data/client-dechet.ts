@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Client_Dechet_Type } from "@/types/client-dechet";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Client_Dechet_Type, Empty_Client_Dechet, CLIENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/client-dechet";
 
 export async function client_Dechet_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -88,4 +89,10 @@ export async function client_Dechet_Reste_A_Payer(code: string) {
   }
 
   return result;
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Client_Dechet(code: string, nav: NavRequest, state: TableState<Client_Dechet_Type>) : Promise<NavResult> {
+  return navigate<Client_Dechet_Type>(prisma.client_Dechet, 'code', code, nav, state,
+    Empty_Client_Dechet, CLIENT_DECHET_QUICK_SEARCH_COLUMNS);
 }

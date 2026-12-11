@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction, httpListParams } from "@/types/http";
-import { create_Sortie_Dechet, delete_Sortie_Dechet, read_Sortie_Dechet, update_Sortie_Dechet } from "@/app/db-data/sortie-dechet";
-import { nav_Sortie_Dechet, neighbours_Sortie_Dechet } from "@/app/db-data/sortie-dechet";
-import { NavDirection } from "@/lib/types";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Sortie_Dechet, delete_Sortie_Dechet, nav_Sortie_Dechet, read_Sortie_Dechet, update_Sortie_Dechet } from "@/app/db-data/sortie-dechet";
 import { localLog } from "@/components/logger/localLog";
 import { SORTIE_DECHET_DEFAULT_SORT, Sortie_Dechet_Type, SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";
 import { cookies } from "next/headers";
@@ -37,18 +35,10 @@ export async function GET(
       );
     }
 
-    // ?nav=first|prev|next|last with the list's state (sort, filter, permanentFilter,
-    // quickSearch): returns { id } of the sortie to show next (null: none).
-    // ?nav=neighbours: returns { prev, next }, the sorties around this one (null: none).
-    const nav = request.nextUrl.searchParams.get('nav') as NavDirection | 'neighbours' | null;
-    if (nav) {
-      const state = httpListParams<Sortie_Dechet_Type>(request.nextUrl.searchParams, SORTIE_DECHET_DEFAULT_SORT);
-      if (nav === 'neighbours') {
-        return NextResponse.json(await neighbours_Sortie_Dechet(Number(id), state));
-      }
-      const navId = await nav_Sortie_Dechet(Number(id), nav, state);
-      return NextResponse.json({ id: navId });
-    }
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Sortie_Dechet_Type>(request, SORTIE_DECHET_DEFAULT_SORT,
+      (nav, state) => nav_Sortie_Dechet(Number(id), nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Sortie_Dechet(Number(id))
     //consoleInfo('sortie_Dechet/[id] GET data: ', JSON.stringify(data));

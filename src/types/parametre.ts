@@ -11,6 +11,8 @@ export const PARAMETRE_DEFAULT_SORT: Sort<Parametre_Type> = {
   field: "rubrique",
   direction: "asc",
 };
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const PARAMETRE_QUICK_SEARCH_COLUMNS : (keyof Parametre_Type)[] = ['rubrique',  'designation']
 
 export type Parametre_Type = {
   rubrique: string;

@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Sortie_Dechet_Detail_Type } from "@/types/sortie-dechet-detail";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Sortie_Dechet_Detail_Type, Empty_Sortie_Dechet_Detail, SORTIE_DECHET_DETAIL_QUICK_SEARCH_COLUMNS } from "@/types/sortie-dechet-detail";
 
 export async function sortie_Dechet_Detail_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -69,4 +70,11 @@ export async function delete_Sortie_Dechet_Detail(id: number, ) : Promise<Sortie
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }; state already
+// holds the master filter (added by the route from the address)
+export async function nav_Sortie_Dechet_Detail(id: number, nav: NavRequest, state: TableState<Sortie_Dechet_Detail_Type>) : Promise<NavResult> {
+  return navigate<Sortie_Dechet_Detail_Type>(prisma.sortie_Dechet_Detail, 'id', id, nav, state,
+    Empty_Sortie_Dechet_Detail, SORTIE_DECHET_DETAIL_QUICK_SEARCH_COLUMNS);
 }

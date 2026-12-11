@@ -1,10 +1,10 @@
 import { tableStateToPrismaQuery } from "@/lib/prismaUtils";
-import { Filter, PrismaQuery, TableState } from "@/lib/types";
+import { PrismaQuery, TableState } from "@/lib/types";
 import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { parametre_Ligne_Count, parametre_Ligne_List } from "@/app/db-data/parametre-ligne";
-import { Empty_Parametre_Ligne, PARAMETRE_LIGNE_DEFAULT_SORT, Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME } from "@/types/parametre-ligne";
+import { Empty_Parametre_Ligne, PARAMETRE_LIGNE_DEFAULT_SORT, Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME, PARAMETRE_LIGNE_QUICK_SEARCH_COLUMNS, parametreLigneMasterFilter } from "@/types/parametre-ligne";
 import { addTableStateFilter } from "@/lib/lib";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
@@ -28,10 +28,8 @@ export async function  GET(
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Parametre_Ligne_Type> = httpListParams<Parametre_Ligne_Type>(searchParams, PARAMETRE_LIGNE_DEFAULT_SORT)
-    const masterFilter : Filter<Parametre_Ligne_Type> = {'parametre_rubrique': { value: id, exactFilter: true } } // adjust to master column name !
-    const mergedParams = addTableStateFilter(params, masterFilter)
-    const quickSearchColumns :  (keyof Parametre_Ligne_Type)[] =  ['id', 'parametre_rubrique', 'code','designation',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Parametre_Ligne_Type>(mergedParams, Empty_Parametre_Ligne, quickSearchColumns);
+    const mergedParams = addTableStateFilter(params, parametreLigneMasterFilter(id))
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Parametre_Ligne_Type>(mergedParams, Empty_Parametre_Ligne, PARAMETRE_LIGNE_QUICK_SEARCH_COLUMNS, 'id');
     //consoleInfo("Parametre_Ligne GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => parametre_Ligne_List(prismaParams), () => parametre_Ligne_Count(prismaParams.where) )

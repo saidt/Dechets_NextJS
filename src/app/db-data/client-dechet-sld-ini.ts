@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Client_Dechet_Sld_Ini_Type } from "@/types/client-dechet-sld-ini";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Client_Dechet_Sld_Ini_Type, Empty_Client_Dechet_Sld_Ini, CLIENT_DECHET_SLD_INI_QUICK_SEARCH_COLUMNS } from "@/types/client-dechet-sld-ini";
 
 export async function client_Dechet_Sld_Ini_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -69,4 +70,10 @@ export async function delete_Client_Dechet_Sld_Ini(id: number, ) : Promise<Clien
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Client_Dechet_Sld_Ini(id: number, nav: NavRequest, state: TableState<Client_Dechet_Sld_Ini_Type>) : Promise<NavResult> {
+  return navigate<Client_Dechet_Sld_Ini_Type>(prisma.client_Dechet_Sld_Ini, 'id', id, nav, state,
+    Empty_Client_Dechet_Sld_Ini, CLIENT_DECHET_SLD_INI_QUICK_SEARCH_COLUMNS);
 }

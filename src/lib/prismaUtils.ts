@@ -1,7 +1,7 @@
 import { consoleWarn } from "./clientLog";
 import { DateStrToDate } from "./date-utils";
 import { FilterExpr, FilterOperator, ParsedFilter, parseFilterExpression } from "./filterOperator";
-import { columnFilterEntries, Filter, filterValueText, isExactFilter, NavDirection, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";
+import { columnFilterEntries, Filter, filterValueText, isExactFilter, NavDirection, NavRequest, NavResult, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";
 
 export enum PrismaFieldType {
   STRING,
@@ -353,4 +353,23 @@ export async function navigateNeighbours<T extends object>(
     navigateId(delegate, idField, currentId, 'next', state, typeSource, quickSearchColumns),
   ]);
   return { prev, next };
+}
+
+/**
+ * Answer to a navigation request of a show page: { id } of the record to show for a
+ * direction, { prev, next } for 'neighbours'. Used by every entity's nav_<Entity> (db-data).
+ */
+export async function navigate<T extends object>(
+  delegate: any,
+  idField: keyof T,
+  currentId: number | string,
+  nav: NavRequest,
+  state: TableState<T>,
+  typeSource: T,
+  quickSearchColumns: (keyof T)[]
+): Promise<NavResult> {
+  if (nav === 'neighbours') {
+    return navigateNeighbours(delegate, idField, currentId, state, typeSource, quickSearchColumns);
+  }
+  return { id: await navigateId(delegate, idField, currentId, nav, state, typeSource, quickSearchColumns) };
 }

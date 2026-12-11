@@ -14,6 +14,8 @@ export const VERSEMENT_DECHET_DEFAULT_SORT: Sort<Versement_Dechet_Type> = {
   field: "numero",
   direction: "asc",
 };
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const VERSEMENT_DECHET_QUICK_SEARCH_COLUMNS : (keyof Versement_Dechet_Type)[] = ['numero',  'date_piece','valide']
 
 export type Versement_Dechet_Type = {
   numero: number;

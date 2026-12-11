@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Article_Dechet_Coeff, delete_Article_Dechet_Coeff, read_Article_Dechet_Coeff, update_Article_Dechet_Coeff } from "@/app/db-data/article-dechet-coeff";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Article_Dechet_Coeff, delete_Article_Dechet_Coeff, read_Article_Dechet_Coeff, update_Article_Dechet_Coeff, nav_Article_Dechet_Coeff } from "@/app/db-data/article-dechet-coeff";
 import { localLog } from "@/components/logger/localLog";
-import { Article_Dechet_Coeff_Type, ARTICLE_DECHET_COEFF_TABLE_NAME } from "@/types/article-dechet-coeff";
+import { Article_Dechet_Coeff_Type, ARTICLE_DECHET_COEFF_TABLE_NAME, ARTICLE_DECHET_COEFF_DEFAULT_SORT } from "@/types/article-dechet-coeff";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -33,6 +33,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Article_Dechet_Coeff_Type>(request, ARTICLE_DECHET_COEFF_DEFAULT_SORT,
+      (nav, state) => nav_Article_Dechet_Coeff(id, nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Article_Dechet_Coeff(id)
     //consoleInfo('article_Dechet_Coeff/[id] GET data: ', JSON.stringify(data));

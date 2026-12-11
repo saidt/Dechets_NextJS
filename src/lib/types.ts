@@ -69,6 +69,13 @@ export function isExactFilter(v: FilterValue | null | undefined): boolean {
 
 /** Record navigation from a show page, through the list it was opened from. */
 export type NavDirection = 'first' | 'prev' | 'next' | 'last';
+/** A navigation request: a direction, or 'neighbours' (the records around the current one). */
+export type NavRequest = NavDirection | 'neighbours';
+export const NAV_REQUESTS: NavRequest[] = ['first', 'prev', 'next', 'last', 'neighbours'];
+/** { id } for a direction, { prev, next } for 'neighbours' (null: no record). */
+export type NavResult =
+  | { id: number | string | null }
+  | { prev: number | string | null; next: number | string | null };
 
 export interface TableState<T extends object> {
   page: number;

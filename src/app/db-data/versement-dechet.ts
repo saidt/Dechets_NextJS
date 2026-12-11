@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Versement_Dechet_Type } from "@/types/versement-dechet";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Versement_Dechet_Type, Empty_Versement_Dechet, VERSEMENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/versement-dechet";
 
 export async function versement_Dechet_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -69,4 +70,10 @@ export async function delete_Versement_Dechet(numero: number, ) : Promise<Versem
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Versement_Dechet(numero: number, nav: NavRequest, state: TableState<Versement_Dechet_Type>) : Promise<NavResult> {
+  return navigate<Versement_Dechet_Type>(prisma.versement_Dechet, 'numero', numero, nav, state,
+    Empty_Versement_Dechet, VERSEMENT_DECHET_QUICK_SEARCH_COLUMNS);
 }

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Sortie_Dechet_Detail, delete_Sortie_Dechet_Detail, read_Sortie_Dechet_Detail, update_Sortie_Dechet_Detail } from "@/app/db-data/sortie-dechet-detail";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Sortie_Dechet_Detail, delete_Sortie_Dechet_Detail, read_Sortie_Dechet_Detail, update_Sortie_Dechet_Detail, nav_Sortie_Dechet_Detail } from "@/app/db-data/sortie-dechet-detail";
 import { localLog } from "@/components/logger/localLog";
-import { Sortie_Dechet_Detail_Type, SORTIE_DECHET_DETAIL_TABLE_NAME } from "@/types/sortie-dechet-detail";
+import { Sortie_Dechet_Detail_Type, SORTIE_DECHET_DETAIL_TABLE_NAME, SORTIE_DECHET_DETAIL_DEFAULT_SORT, sortieDechetDetailMasterFilter } from "@/types/sortie-dechet-detail";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -12,7 +12,7 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ childId: string }> }
+  { params }: { params: Promise<{ id: string, childId: string }> }
 ) {
   const pathname = '/sortie-dechet/[id]/detail/[childId]';
 
@@ -35,6 +35,12 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    // (always among the details of the parent in the address)
+    const navResponse = await httpNav<Sortie_Dechet_Detail_Type>(request, SORTIE_DECHET_DETAIL_DEFAULT_SORT,
+      (nav, state) => nav_Sortie_Dechet_Detail(Number(id), nav, state), sortieDechetDetailMasterFilter(prms.id));
+    if (navResponse) return navResponse;
+
     const data = await read_Sortie_Dechet_Detail(Number(id))
     //consoleInfo('sortie_Dechet_Detail/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);

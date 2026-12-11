@@ -4,7 +4,7 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { periode_Count, periode_List } from "@/app/db-data/periode";
-import { Empty_Periode, PERIODE_DEFAULT_SORT, Periode_Type, PERIODE_TABLE_NAME } from "@/types/periode";
+import { Empty_Periode, PERIODE_DEFAULT_SORT, Periode_Type, PERIODE_TABLE_NAME, PERIODE_QUICK_SEARCH_COLUMNS } from "@/types/periode";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";
@@ -23,8 +23,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Periode_Type> = httpListParams<Periode_Type>(searchParams, PERIODE_DEFAULT_SORT)
-    const quickSearchColumns :  (keyof Periode_Type)[] =  ['code',  'date_deb','date_fin',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Periode_Type>(params, Empty_Periode, quickSearchColumns);
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Periode_Type>(params, Empty_Periode, PERIODE_QUICK_SEARCH_COLUMNS, 'code');
     //consoleInfo("Periode GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => periode_List(prismaParams), () => periode_Count(prismaParams.where) )
