@@ -22,7 +22,7 @@ async function forwardJson(response: Response): Promise<NextResponse> {
 
 export async function fetchData<T extends Record<string, any>>(url: string, tableState: TableState<T>): Promise<NextResponse> {
   //consoleInfo('fetchData fetchData tableState: ', tableState)
-  const { page, pageSize, sort, filter, quickSearch } = tableState;
+  const { page, pageSize, sort, filter, quickSearch, permanentFilter } = tableState;
 
   const cleanFilter = removeEmptyValues(filter)
 
@@ -33,6 +33,11 @@ export async function fetchData<T extends Record<string, any>>(url: string, tabl
     filter: JSON.stringify(cleanFilter),
     quickSearch
   });
+  // The screen's fixed filter, sent apart from the user's filters (applied with AND)
+  const cleanPermanentFilter = removeEmptyValues(permanentFilter ?? {})
+  if (Object.keys(cleanPermanentFilter).length > 0) {
+    urlParams.set('permanentFilter', JSON.stringify(cleanPermanentFilter));
+  }
 
   //consoleInfo('fetchData fetchData urlParams: ', urlParams)
 
@@ -46,7 +51,8 @@ export async function fetchAllData<T extends Record<string, any>>(url: string, t
     pageSize: MAX_ALL_DATA_SIZE,
     sort: tableState.sort,
     filter: tableState.filter,
-    quickSearch: tableState.quickSearch
+    quickSearch: tableState.quickSearch,
+    permanentFilter: tableState.permanentFilter
   }
   return await fetchData<T>(url, allDataTableSate)
 }

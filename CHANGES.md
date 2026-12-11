@@ -177,7 +177,7 @@ About 40 commits, 105 files changed.
 - **`hasLigneRole`** declared before its first use in `Sortie_Dechet_Show.tsx`.
 - **A pesée can be used by one sortie line only:** unique index `IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO` on `SORTIE_DECHET_LIGNE (PESEE_NUMERO) WHERE PESEE_NUMERO IS NOT NULL` (`sql/Tables.sql`). Already applied in production.
 
-## 12. Since production ec9868a (2026-12-02 → 2026-12-08), not deployed yet
+## 12. Since production ec9868a (2026-12-02 → 2026-12-10), not deployed yet
 
 ### Excel export
 - **Styled sheets** (`src/lib/excel.ts`, with `xlsx-js-style`: SheetJS with cell styles, as the free `xlsx` package drops styles when writing): header row bold, centred, light blue background (`DDEBF7`); a thin grey border on every cell, empty ones included; numbers right-aligned.
@@ -188,6 +188,31 @@ About 40 commits, 105 files changed.
 ### Dashboard (SaidT)
 - **The current période** (`fetchPeriode`) is shown above the cards ("Période du … au …"); a loading error shows as a notification.
 - `Loading` renamed `LoadingCircle` (`src/components/ui/LoadingCircle.tsx`).
+
+### Record navigation
+- **First / Previous / Next / Last** on the sortie and sortie line pages (Browse mode), through the list the record was opened from, with its sort, column filters, quick search and fixed filter.
+- **From the current record, on the server:** the page sends the list's state to the record's own route, `GET <api>/<id>?nav=first|prev|next|last`, which answers `{ id }`; the page then shows it (`router.replace`, so Back returns to the list). The server reads the current record's id and sort value and finds the next one with one Prisma query (`navigationQuery` / `navigateId`, `src/lib/prismaUtils.ts`), so records added, changed or deleted meanwhile are taken into account. At either end: "Premier" / "Dernier enregistrement".
+- **Lines stay in their sortie:** the line route adds the sortie's master filter from the address (`sortieDechetLigneMasterFilter`), never from the browser.
+- **Stable order:** the sortie and line lists sort on numero / id after the chosen column (`idField` of `tableStateToPrismaQuery`), so equal values (same date) keep the same order in the list and in the navigation.
+- Quick-search columns of sorties and lines moved to constants (`SORTIE_DECHET_QUICK_SEARCH_COLUMNS`, `SORTIE_DECHET_LIGNE_QUICK_SEARCH_COLUMNS`), shared by the list and record routes.
+- Other tables: a `nav_<Entity>` function in `db-data`, the `nav` branch in the record route, and `navigation` on its show page.
+
+### Fixed filters
+- **`permanentFilter` is part of `TableState`**, sent apart from the column filters (`fetchData`, `httpListParams`) and applied by the server with AND (`tableStateToPrismaQuery`). It was merged into the user's filters before, so on the same column it replaced what the user typed; now the user narrows inside it. `fetchAllData` (print, export) and `addTableStateFilter` keep it.
+- The list saves it with its tab state, for the record navigation; the list itself always sends the screen's own value.
+
+### Stored-procedure lists
+- **Refresh works** in the stored-procedure dialogs: `GenericMemListPage` takes only `fetchAllData` (`allData` removed) and calls the caller's latest one; Refresh and the first display both load through it.
+- **Vérifier** no longer runs a procedure with the previous one's parameters ("Procedure … has no parameters and arguments were supplied"): parameters and columns are kept with their procedure's name.
+- **Corriger** runs the procedure once with `MAJ = 'O'`, then reloads the list (three overlapping calls before).
+- In-memory lists no longer reset their sort and search when the screen redraws.
+
+### Clients (SaidT)
+- **Tarif à date** in the client page's options menu (client GUESSOUSS, role `dbo.TARIF_DECHET_A_DATE.EXEC`): asks for a date and runs `TARIF_DECHET_A_DATE` (`ClientCode`, `DateTarif`). DH icon (`src/components/ui/icons.tsx`).
+
+### SQL (SaidT)
+- `sql/Triggers.sql` and `sql/Stored Procs.sql` track the triggers and procedures. Triggers only call procedures (local fast-forward cursors); procedures start with `set nocount on` and raise errors with `throw` (which stops the statement and rolls back the trigger's transaction, unlike `raiserror`).
+- **`d_DateDeb` / `d_DateFin`** no longer build dates as `dd/mm/yyyy` text: the app's connection runs in `us_english` / `mdy` (driver defaults), where they gave "out-of-range value" (day > 12) or a wrong date (day ≤ 12). They are now `cast(cast(@Date as date) as datetime)` and the same day at 23:59:59.
 
 ---
 
@@ -214,8 +239,9 @@ About 40 commits, 105 files changed.
    UPDATE dbo.USER_ SET SUPER_USER = 'O' WHERE ID = 'XXX';   -- the super users
    ```
 4. Add the new roles and assign them in `User_Role`: `DBO.USER_.UPDATE_PSWD`, `DBO.SESSION.ADMIN`.
-5. **Check that every user has the `.LIST`, `.SHOW`, `.ADD`, `.UPDATE`, `.DELETE` (and `.EXEC`) roles they need.** Without them they get 401s and their menus disappear.
-6. **Regenerate every user's `PSW_HASH` with bcrypt**, using the production `NEXTAUTH_SECRET`.
+5. **Procedures and functions changed since ec9868a:** `TARIF_DECHET_A_DATE` (new), `d_DateDeb` / `d_DateFin` (fixed), and the triggers / procedures of `sql/Triggers.sql` and `sql/Stored Procs.sql` (`set nocount on`, `throw`). Add the role `dbo.TARIF_DECHET_A_DATE.EXEC` and give it to the users who need it.
+6. **Check that every user has the `.LIST`, `.SHOW`, `.ADD`, `.UPDATE`, `.DELETE` (and `.EXEC`) roles they need.** Without them they get 401s and their menus disappear.
+7. **Regenerate every user's `PSW_HASH` with bcrypt**, using the production `NEXTAUTH_SECRET`.
 
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
@@ -239,6 +265,10 @@ About 40 commits, 105 files changed.
 - Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
 - Excel exports have a styled header, borders, right-aligned numbers, and amounts Excel can sum.
 - The dashboard shows the current période.
+- Sortie and sortie line pages have First / Previous / Next / Last buttons, following the list they were opened from.
+- Refresh works in the statistics and Vérifier dialogs.
+- A fixed filter and a user filter on the same column now both apply.
+- Client GUESSOUSS has "Tarif à date".
 
 ### Unlocking a user right away
 ```sql

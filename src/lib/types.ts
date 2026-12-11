@@ -67,12 +67,17 @@ export function isExactFilter(v: FilterValue | null | undefined): boolean {
   return typeof v === 'object' && v !== null && v.exactFilter === true;
 }
 
+/** Record navigation from a show page, through the list it was opened from. */
+export type NavDirection = 'first' | 'prev' | 'next' | 'last';
+
 export interface TableState<T extends object> {
   page: number;
   pageSize: number;
   sort: Sort<T> | null;
   filter: Filter<T>;
   quickSearch: string;
+  // Fixed by the screen: never edited by the user, nor saved with the list's state.
+  permanentFilter?: Filter<T>;
 }
 
 export interface PaginatedResponse<T extends object> {

@@ -25,8 +25,9 @@ export function httpListParams<T extends Record<string, any>>(
   const sort = JSON.parse(searchParams.get("sort") || JSON.stringify(defaultSort));
   const filter = JSON.parse(searchParams.get("filter") || "{}");
   const quickSearch = searchParams.get("quickSearch") || '';
+  const permanentFilter = JSON.parse(searchParams.get("permanentFilter") || "{}");
 
-  return { page, pageSize, sort, filter, quickSearch }
+  return { page, pageSize, sort, filter, quickSearch, permanentFilter }
 }  
 
 export async function httpList<T extends Record<string, any>>(

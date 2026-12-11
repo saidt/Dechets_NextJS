@@ -1,7 +1,8 @@
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Sortie_Dechet_Ligne_Type } from "@/types/sortie-dechet-ligne";
+import { NavDirection, PrismaQuery, TableState } from "@/lib/types";
+import { navigateId } from "@/lib/prismaUtils";
+import { Empty_Sortie_Dechet_Ligne, SORTIE_DECHET_LIGNE_QUICK_SEARCH_COLUMNS, Sortie_Dechet_Ligne_Type } from "@/types/sortie-dechet-ligne";
 
 export async function sortie_Dechet_Ligne_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -69,4 +70,16 @@ export async function delete_Sortie_Dechet_Ligne(id: number, ) : Promise<Sortie_
       },
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Id of the line shown by a navigation button of the show page (null: none). state must
+// already hold the sortie's master filter (added by the route from the address).
+export async function nav_Sortie_Dechet_Ligne(
+  id: number,
+  dir: NavDirection,
+  state: TableState<Sortie_Dechet_Ligne_Type>
+) : Promise<number | null> {
+  const navId = await navigateId<Sortie_Dechet_Ligne_Type>(prisma.sortie_Dechet_Ligne, 'id', id, dir, state,
+    Empty_Sortie_Dechet_Ligne, SORTIE_DECHET_LIGNE_QUICK_SEARCH_COLUMNS);
+  return navId === null ? null : Number(navId);
 }

@@ -1,9 +1,10 @@
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 //import { consoleInfo } from "@/lib/clientLog";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
+import { NavDirection, PrismaQuery, TableState } from "@/lib/types";
+import { navigateId } from "@/lib/prismaUtils";
 import { Sortie_Dechet_Dernier_Type } from "@/types/retour-dechet";
-import { Sortie_Dechet_Type } from "@/types/sortie-dechet";
+import { Empty_Sortie_Dechet, SORTIE_DECHET_QUICK_SEARCH_COLUMNS, Sortie_Dechet_Type } from "@/types/sortie-dechet";
 
 /*export async function sortie_Dechet_Count() {
   const data = await prisma.sortie_Dechet.count();
@@ -160,4 +161,15 @@ export async function sortie_Dechet_Maj_Prix_Detail(numero: number) {
   }
 
   return result;
+}
+
+// Numero of the sortie shown by a navigation button of the show page (null: none)
+export async function nav_Sortie_Dechet(
+  numero: number,
+  dir: NavDirection,
+  state: TableState<Sortie_Dechet_Type>
+) : Promise<number | null> {
+  const id = await navigateId<Sortie_Dechet_Type>(prisma.sortie_Dechet, 'numero', numero, dir, state,
+    Empty_Sortie_Dechet, SORTIE_DECHET_QUICK_SEARCH_COLUMNS);
+  return id === null ? null : Number(id);
 }

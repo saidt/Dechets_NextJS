@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Sortie_Dechet, delete_Sortie_Dechet, read_Sortie_Dechet, update_Sortie_Dechet } from "@/app/db-data/sortie-dechet";
+import { HttpStatus, httpAction, httpListParams } from "@/types/http";
+import { create_Sortie_Dechet, delete_Sortie_Dechet, nav_Sortie_Dechet, read_Sortie_Dechet, update_Sortie_Dechet } from "@/app/db-data/sortie-dechet";
+import { NavDirection } from "@/lib/types";
 import { localLog } from "@/components/logger/localLog";
-import { Sortie_Dechet_Type, SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";
+import { SORTIE_DECHET_DEFAULT_SORT, Sortie_Dechet_Type, SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -33,6 +34,15 @@ export async function GET(
         { error: `${pathname} GET route id not found` },
         { status: HttpStatus.BAD_REQUEST }
       );
+    }
+
+    // ?nav=first|prev|next|last with the list's state (sort, filter, permanentFilter,
+    // quickSearch): returns { id } of the sortie to show next (null: none)
+    const nav = request.nextUrl.searchParams.get('nav') as NavDirection | null;
+    if (nav) {
+      const state = httpListParams<Sortie_Dechet_Type>(request.nextUrl.searchParams, SORTIE_DECHET_DEFAULT_SORT);
+      const navId = await nav_Sortie_Dechet(Number(id), nav, state);
+      return NextResponse.json({ id: navId });
     }
 
     const data = await read_Sortie_Dechet(Number(id))
