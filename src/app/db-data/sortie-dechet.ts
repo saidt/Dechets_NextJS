@@ -6,11 +6,6 @@ import { navigate } from "@/lib/prismaUtils";
 import { Sortie_Dechet_Dernier_Type } from "@/types/retour-dechet";
 import { Empty_Sortie_Dechet, SORTIE_DECHET_QUICK_SEARCH_COLUMNS, Sortie_Dechet_Type } from "@/types/sortie-dechet";
 
-/*export async function sortie_Dechet_Count() {
-  const data = await prisma.sortie_Dechet.count();
-  return { count: data };
-}*/
-
 export async function sortie_Dechet_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
   const rowCount = await prisma.sortie_Dechet.count({
