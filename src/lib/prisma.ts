@@ -1,5 +1,20 @@
 import { PrismaMssql } from "@prisma/adapter-mssql"
 import { Prisma, PrismaClient } from "@prisma/client";
+import sql from "mssql";
+
+/**
+ * Dates in dmy on every connection. The tedious driver sends "set dateformat mdy" at login
+ * unless told otherwise, so SQL code that reads '31/12/2026' (procedures, functions) failed
+ * or read the wrong date. Prisma's connection-string parser has no option for it: the
+ * ConnectionPool the adapter creates is replaced with one that adds dateFormat: 'dmy'
+ * (DATABASE_URL is still parsed by the adapter as before).
+ */
+const BaseConnectionPool = sql.ConnectionPool;
+sql.ConnectionPool = class DmyConnectionPool extends BaseConnectionPool {
+  constructor(config: sql.config, callback?: (err?: Error) => void) {
+    super({ ...config, options: { ...config.options, dateFormat: "dmy" } }, callback);
+  }
+};
 
 const adapter = new PrismaMssql(process.env.DATABASE_URL!);
 
