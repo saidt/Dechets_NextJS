@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Versement_Dechet, delete_Versement_Dechet, read_Versement_Dechet, update_Versement_Dechet } from "@/app/db-data/versement-dechet";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Versement_Dechet, delete_Versement_Dechet, read_Versement_Dechet, update_Versement_Dechet, nav_Versement_Dechet } from "@/app/db-data/versement-dechet";
 import { localLog } from "@/components/logger/localLog";
-import { Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME } from "@/types/versement-dechet";
+import { Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME, VERSEMENT_DECHET_DEFAULT_SORT } from "@/types/versement-dechet";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -36,6 +36,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Versement_Dechet_Type>(request, VERSEMENT_DECHET_DEFAULT_SORT,
+      (nav, state) => nav_Versement_Dechet(Number(id), nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Versement_Dechet(Number(id))  
     //consoleInfo('versement_Dechet/[id] GET data: ', JSON.stringify(data));

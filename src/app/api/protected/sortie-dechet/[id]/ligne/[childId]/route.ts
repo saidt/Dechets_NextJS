@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction, httpListParams } from "@/types/http";
-import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dechet_Ligne, neighbours_Sortie_Dechet_Ligne, read_Sortie_Dechet_Ligne, update_Sortie_Dechet_Ligne } from "@/app/db-data/sortie-dechet-ligne";
-import { NavDirection } from "@/lib/types";
-import { addTableStateFilter } from "@/lib/lib";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dechet_Ligne, read_Sortie_Dechet_Ligne, update_Sortie_Dechet_Ligne } from "@/app/db-data/sortie-dechet-ligne";
 import { localLog } from "@/components/logger/localLog";
 import { SORTIE_DECHET_LIGNE_DEFAULT_SORT, Sortie_Dechet_Ligne_Type, SORTIE_DECHET_LIGNE_TABLE_NAME, sortieDechetLigneMasterFilter } from "@/types/sortie-dechet-ligne";
 import { cookies } from "next/headers";
@@ -37,19 +35,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
-    // ?nav=first|prev|next|last with the list's state: returns { id } of the line to show
-    // next (null: none), always among the lines of the sortie in the address.
-    // ?nav=neighbours: returns { prev, next }, the lines around this one (null: none).
-    const nav = request.nextUrl.searchParams.get('nav') as NavDirection | 'neighbours' | null;
-    if (nav) {
-      const state = httpListParams<Sortie_Dechet_Ligne_Type>(request.nextUrl.searchParams, SORTIE_DECHET_LIGNE_DEFAULT_SORT);
-      const mergedState = addTableStateFilter(state, sortieDechetLigneMasterFilter(prms.id));
-      if (nav === 'neighbours') {
-        return NextResponse.json(await neighbours_Sortie_Dechet_Ligne(Number(id), mergedState));
-      }
-      const navId = await nav_Sortie_Dechet_Ligne(Number(id), nav, mergedState);
-      return NextResponse.json({ id: navId });
-    }
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page,
+    // always among the lines of the sortie in the address
+    const navResponse = await httpNav<Sortie_Dechet_Ligne_Type>(request, SORTIE_DECHET_LIGNE_DEFAULT_SORT,
+      (nav, state) => nav_Sortie_Dechet_Ligne(Number(id), nav, state), sortieDechetLigneMasterFilter(prms.id));
+    if (navResponse) return navResponse;
 
     const data = await read_Sortie_Dechet_Ligne(Number(id))
     //consoleInfo('sortie_Dechet_Ligne/[id] GET data: ', JSON.stringify(data));

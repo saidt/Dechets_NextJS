@@ -10,6 +10,8 @@ export const CLIENT_DECHET_SLD_INI_MODEL_NAME : string = 'Client_Dechet_Sld_Ini'
 export const CLIENT_DECHET_SLD_INI_LIST_TITLE : string = 'Soldes initiaux des clients déchets'
 export const CLIENT_DECHET_SLD_INI_SHOW_TITLE : string = "Solde initial d'un client déchets"
 export const CLIENT_DECHET_SLD_INI_DEFAULT_SORT : Sort<Client_Dechet_Sld_Ini_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const CLIENT_DECHET_SLD_INI_QUICK_SEARCH_COLUMNS : (keyof Client_Dechet_Sld_Ini_Type)[] = ['id', 'article_code','client_code', 'date_debut','quantite']
 
 export type Client_Dechet_Sld_Ini_Type = {
   id: number,

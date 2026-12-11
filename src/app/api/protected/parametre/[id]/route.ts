@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Parametre, delete_Parametre, read_Parametre, update_Parametre } from "@/app/db-data/parametre";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Parametre, delete_Parametre, read_Parametre, update_Parametre, nav_Parametre } from "@/app/db-data/parametre";
 import { localLog } from "@/components/logger/localLog";
-import { Parametre_Type, PARAMETRE_TABLE_NAME } from "@/types/parametre";
+import { Parametre_Type, PARAMETRE_TABLE_NAME, PARAMETRE_DEFAULT_SORT } from "@/types/parametre";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -33,6 +33,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Parametre_Type>(request, PARAMETRE_DEFAULT_SORT,
+      (nav, state) => nav_Parametre(id, nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Parametre(id)
     //consoleInfo('parametre/[id] GET data: ', JSON.stringify(data));

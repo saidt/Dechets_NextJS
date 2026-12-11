@@ -4,7 +4,7 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { client_Dechet_Sld_Ini_Count, client_Dechet_Sld_Ini_List } from "@/app/db-data/client-dechet-sld-ini";
-import { Empty_Client_Dechet_Sld_Ini, CLIENT_DECHET_SLD_INI_DEFAULT_SORT, Client_Dechet_Sld_Ini_Type, CLIENT_DECHET_SLD_INI_TABLE_NAME } from "@/types/client-dechet-sld-ini";
+import { Empty_Client_Dechet_Sld_Ini, CLIENT_DECHET_SLD_INI_DEFAULT_SORT, Client_Dechet_Sld_Ini_Type, CLIENT_DECHET_SLD_INI_TABLE_NAME, CLIENT_DECHET_SLD_INI_QUICK_SEARCH_COLUMNS } from "@/types/client-dechet-sld-ini";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";
@@ -23,8 +23,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Client_Dechet_Sld_Ini_Type> = httpListParams<Client_Dechet_Sld_Ini_Type>(searchParams, CLIENT_DECHET_SLD_INI_DEFAULT_SORT)
-    const quickSearchColumns :  (keyof Client_Dechet_Sld_Ini_Type)[] =  ['id', 'article_code','client_code', 'date_debut','quantite',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Client_Dechet_Sld_Ini_Type>(params, Empty_Client_Dechet_Sld_Ini, quickSearchColumns);
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Client_Dechet_Sld_Ini_Type>(params, Empty_Client_Dechet_Sld_Ini, CLIENT_DECHET_SLD_INI_QUICK_SEARCH_COLUMNS, 'id');
     //consoleInfo("Client_Dechet_Sld_Ini GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => client_Dechet_Sld_Ini_List(prismaParams), () => client_Dechet_Sld_Ini_Count(prismaParams.where) )

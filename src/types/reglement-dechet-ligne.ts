@@ -1,4 +1,4 @@
-import { Column, Sort } from "@/lib/types";
+import { Column, Sort, Filter } from "@/lib/types";
 import { z } from "zod";
 import { Sortie_Dechet_Type } from "./sortie-dechet";
 
@@ -14,6 +14,11 @@ export const REGLEMENT_DECHET_LIGNE_SHOW_TITLE: string =
   "Réglement déchets ligne";
 export const REGLEMENT_DECHET_LIGNE_DEFAULT_SORT: Sort<Reglement_Dechet_Ligne_Type> =
   { field: "id", direction: "asc" };
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const REGLEMENT_DECHET_LIGNE_QUICK_SEARCH_COLUMNS : (keyof Reglement_Dechet_Ligne_Type)[] = ['id', 'reglement_dechet_numero','sortie_dechet_numero', 'montant']
+// The lignes of one reglement dechet. Built by the routes from the address, never sent by the browser.
+export const reglementDechetLigneMasterFilter = (masterId: string | number) : Filter<Reglement_Dechet_Ligne_Type> =>
+  ({ reglement_dechet_numero: { value: String(masterId), exactFilter: true } })
 
 export type Reglement_Dechet_Ligne_Type = {
   id: number;

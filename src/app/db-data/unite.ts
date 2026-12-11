@@ -1,8 +1,9 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
 
-import { Unite_Type } from "@/types/unite";
+import { Unite_Type, Empty_Unite, UNITE_QUICK_SEARCH_COLUMNS } from "@/types/unite";
 
 export async function unite_Count(whereClause: any) : Promise<number> {
   //consoleInfo('unite_Count whereClause: ', JSON.stringify(whereClause));
@@ -66,4 +67,10 @@ export async function delete_Unite(code: string) : Promise<Unite_Type> {
     }
   })
   return JSON.parse(JSON.stringify(deleted));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Unite(code: string, nav: NavRequest, state: TableState<Unite_Type>) : Promise<NavResult> {
+  return navigate<Unite_Type>(prisma.unite, 'code', code, nav, state,
+    Empty_Unite, UNITE_QUICK_SEARCH_COLUMNS);
 }

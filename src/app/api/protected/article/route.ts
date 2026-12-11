@@ -4,7 +4,7 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { article_Count, article_List } from "@/app/db-data/article";
-import { Empty_Article, ARTICLE_DEFAULT_SORT, Article_Type, ARTICLE_TABLE_NAME } from "@/types/article";
+import { Empty_Article, ARTICLE_DEFAULT_SORT, Article_Type, ARTICLE_TABLE_NAME, ARTICLE_QUICK_SEARCH_COLUMNS } from "@/types/article";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 
@@ -22,8 +22,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Article_Type> = httpListParams<Article_Type>(searchParams, ARTICLE_DEFAULT_SORT)
-    const quickSearchColumns :  (keyof Article_Type)[] =  ['code',  'designation','unite_stk','nature',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Article_Type>(params, Empty_Article, quickSearchColumns);
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Article_Type>(params, Empty_Article, ARTICLE_QUICK_SEARCH_COLUMNS, 'code');
     //consoleInfo("Article GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => article_List(prismaParams), () => article_Count(prismaParams.where) )

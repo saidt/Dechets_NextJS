@@ -10,6 +10,8 @@ export const PESEE_MODEL_NAME : string = 'Pesee'
 export const PESEE_LIST_TITLE : string = 'Pesées'
 export const PESEE_SHOW_TITLE : string = 'Pesée'
 export const PESEE_DEFAULT_SORT : Sort<Pesee_Type> =  { field: 'date_1', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const PESEE_QUICK_SEARCH_COLUMNS : (keyof Pesee_Type)[] = ['numero_1',  'date_1','heure_1','numero_2','date_2','heure_2','client_raison_sociale','frs_raison_sociale','article_designation','immatriculation','poids_brut','tare','poids_net','sens']
 
 export type Pesee_Type = {
   numero_1: string,

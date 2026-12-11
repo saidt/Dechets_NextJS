@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Pesee_Type } from "@/types/pesee";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Pesee_Type, Empty_Pesee, PESEE_QUICK_SEARCH_COLUMNS } from "@/types/pesee";
 
 export async function pesee_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -39,4 +40,10 @@ export async function read_Pesee(numero_1: string, ) : Promise<Pesee_Type> {
   })
 
   return JSON.parse(JSON.stringify(fetched));
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Pesee(numero_1: string, nav: NavRequest, state: TableState<Pesee_Type>) : Promise<NavResult> {
+  return navigate<Pesee_Type>(prisma.pesee, 'numero_1', numero_1, nav, state,
+    Empty_Pesee, PESEE_QUICK_SEARCH_COLUMNS);
 }

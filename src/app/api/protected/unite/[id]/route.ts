@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Unite, delete_Unite, read_Unite, update_Unite } from "@/app/db-data/unite";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Unite, delete_Unite, read_Unite, update_Unite, nav_Unite } from "@/app/db-data/unite";
 import { localLog } from "@/components/logger/localLog";
-import { Unite_Type, UNITE_TABLE_NAME } from "@/types/unite";
+import { Unite_Type, UNITE_TABLE_NAME, UNITE_DEFAULT_SORT } from "@/types/unite";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -33,6 +33,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Unite_Type>(request, UNITE_DEFAULT_SORT,
+      (nav, state) => nav_Unite(id, nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Unite(id)
     //consoleInfo('unite/[id] GET data: ', JSON.stringify(data));

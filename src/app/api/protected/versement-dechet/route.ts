@@ -4,7 +4,7 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { versement_Dechet_Count, versement_Dechet_List } from "@/app/db-data/versement-dechet";
-import { Empty_Versement_Dechet, VERSEMENT_DECHET_DEFAULT_SORT, Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME } from "@/types/versement-dechet";
+import { Empty_Versement_Dechet, VERSEMENT_DECHET_DEFAULT_SORT, Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME, VERSEMENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/versement-dechet";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";
@@ -23,8 +23,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Versement_Dechet_Type> = httpListParams<Versement_Dechet_Type>(searchParams, VERSEMENT_DECHET_DEFAULT_SORT)
-    const quickSearchColumns :  (keyof Versement_Dechet_Type)[] =  ['numero',  'date_piece','valide',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Versement_Dechet_Type>(params, Empty_Versement_Dechet, quickSearchColumns);
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Versement_Dechet_Type>(params, Empty_Versement_Dechet, VERSEMENT_DECHET_QUICK_SEARCH_COLUMNS, 'numero');
     //consoleInfo("Versement_Dechet GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => versement_Dechet_List(prismaParams), () => versement_Dechet_Count(prismaParams.where) )

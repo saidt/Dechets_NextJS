@@ -1,4 +1,4 @@
-import { Column, Sort } from '@/lib/types';
+import { Column, Sort, Filter } from '@/lib/types';
 import { z } from 'zod';
 
 export const SORTIE_DECHET_DETAIL_TABLE_NAME : string = 'dbo.SORTIE_DECHET_DETAIL'
@@ -8,6 +8,11 @@ export const SORTIE_DECHET_DETAIL_MODEL_NAME : string = 'Sortie_Dechet_Detail'
 export const SORTIE_DECHET_DETAIL_LIST_TITLE : string = 'Détails sortie déchets'
 export const SORTIE_DECHET_DETAIL_SHOW_TITLE : string = 'Détail sortie déchets'
 export const SORTIE_DECHET_DETAIL_DEFAULT_SORT : Sort<Sortie_Dechet_Detail_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const SORTIE_DECHET_DETAIL_QUICK_SEARCH_COLUMNS : (keyof Sortie_Dechet_Detail_Type)[] = ['id', 'article_code','sortie_dechet_numero', 'ligne_numero','article_designation','poids','ml','prix_vente','montant']
+// The details of one sortie dechet. Built by the routes from the address, never sent by the browser.
+export const sortieDechetDetailMasterFilter = (masterId: string | number) : Filter<Sortie_Dechet_Detail_Type> =>
+  ({ sortie_dechet_numero: { value: String(masterId), exactFilter: true } })
 
 export type Sortie_Dechet_Detail_Type = {
   id: number,

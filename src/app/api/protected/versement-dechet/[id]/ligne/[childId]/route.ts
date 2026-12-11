@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Versement_Dechet_Ligne, delete_Versement_Dechet_Ligne, read_Versement_Dechet_Ligne, update_Versement_Dechet_Ligne } from "@/app/db-data/versement-dechet-ligne";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Versement_Dechet_Ligne, delete_Versement_Dechet_Ligne, read_Versement_Dechet_Ligne, update_Versement_Dechet_Ligne, nav_Versement_Dechet_Ligne } from "@/app/db-data/versement-dechet-ligne";
 import { localLog } from "@/components/logger/localLog";
-import { Versement_Dechet_Ligne_Type, VERSEMENT_DECHET_LIGNE_TABLE_NAME } from "@/types/versement-dechet-ligne";
+import { Versement_Dechet_Ligne_Type, VERSEMENT_DECHET_LIGNE_TABLE_NAME, VERSEMENT_DECHET_LIGNE_DEFAULT_SORT, versementDechetLigneMasterFilter } from "@/types/versement-dechet-ligne";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -12,7 +12,7 @@ import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ childId: string }> }
+  { params }: { params: Promise<{ id: string, childId: string }> }
 ) {
   const pathname = '/versement-dechet/[id]/ligne/[childId]';
 
@@ -35,6 +35,12 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    // (always among the lignes of the parent in the address)
+    const navResponse = await httpNav<Versement_Dechet_Ligne_Type>(request, VERSEMENT_DECHET_LIGNE_DEFAULT_SORT,
+      (nav, state) => nav_Versement_Dechet_Ligne(Number(id), nav, state), versementDechetLigneMasterFilter(prms.id));
+    if (navResponse) return navResponse;
+
     const data = await read_Versement_Dechet_Ligne(Number(id))  
     //consoleInfo('versement_Dechet_Ligne/[id] GET data: ', JSON.stringify(data));
     return NextResponse.json(data);

@@ -11,6 +11,8 @@ export const UNITE_DEFAULT_SORT: Sort<Unite_Type> = {
   field: "code",
   direction: "asc",
 };
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const UNITE_QUICK_SEARCH_COLUMNS : (keyof Unite_Type)[] = ['code','designation']
 
 export type Unite_Type = {
   code: string;

@@ -10,6 +10,8 @@ export const ENVOI_FRS_DECHET_MODEL_NAME : string = 'Envoi_Frs_Dechet'
 export const ENVOI_FRS_DECHET_LIST_TITLE : string = 'Envois fournisseur déchets'
 export const ENVOI_FRS_DECHET_SHOW_TITLE : string = 'Envoi fournisseur déchets'
 export const ENVOI_FRS_DECHET_DEFAULT_SORT : Sort<Envoi_Frs_Dechet_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const ENVOI_FRS_DECHET_QUICK_SEARCH_COLUMNS : (keyof Envoi_Frs_Dechet_Type)[] = ['id', 'article_code', 'annee','no_dos_exp','no_cmd_exp','date_cmd','quantite']
 
 export type Envoi_Frs_Dechet_Type = {
   id: number,

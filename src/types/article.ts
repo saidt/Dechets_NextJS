@@ -8,6 +8,8 @@ export const ARTICLE_MODEL_NAME : string = 'Article'
 export const ARTICLE_LIST_TITLE : string = 'Articles'
 export const ARTICLE_SHOW_TITLE : string = 'Article'
 export const ARTICLE_DEFAULT_SORT : Sort<Article_Type> =  { field: 'code', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const ARTICLE_QUICK_SEARCH_COLUMNS : (keyof Article_Type)[] = ['code',  'designation','unite_stk','nature']
 
 export type Article_Type = {
   code: string,

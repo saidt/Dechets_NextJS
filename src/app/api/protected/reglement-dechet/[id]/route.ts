@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Reglement_Dechet, delete_Reglement_Dechet, read_Reglement_Dechet, update_Reglement_Dechet } from "@/app/db-data/reglement-dechet";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Reglement_Dechet, delete_Reglement_Dechet, read_Reglement_Dechet, update_Reglement_Dechet, nav_Reglement_Dechet } from "@/app/db-data/reglement-dechet";
 import { localLog } from "@/components/logger/localLog";
-import { Reglement_Dechet_Type, REGLEMENT_DECHET_TABLE_NAME } from "@/types/reglement-dechet";
+import { Reglement_Dechet_Type, REGLEMENT_DECHET_TABLE_NAME, REGLEMENT_DECHET_DEFAULT_SORT } from "@/types/reglement-dechet";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -34,6 +34,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Reglement_Dechet_Type>(request, REGLEMENT_DECHET_DEFAULT_SORT,
+      (nav, state) => nav_Reglement_Dechet(Number(id), nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Reglement_Dechet(Number(id))
     //consoleInfo('reglement_Dechet/[id] GET data: ', JSON.stringify(data));

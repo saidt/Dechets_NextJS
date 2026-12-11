@@ -131,6 +131,7 @@ const Article_Dechet_Coeff_Show = () => {
       columns={article_Dechet_Coeff_Columns}
 			apiUrl={ ARTICLE_DECHET_COEFF_FETCH_URL}
       entityId={id}
+      navigation
       isEditMode={edit}
       setRemoteMode={setMode}
       loading={loading}

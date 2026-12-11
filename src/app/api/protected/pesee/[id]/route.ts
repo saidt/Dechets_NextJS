@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus } from "@/types/http";
-import { read_Pesee } from "@/app/db-data/pesee";
+import { HttpStatus, httpNav } from "@/types/http";
+import { read_Pesee, nav_Pesee } from "@/app/db-data/pesee";
 import { logError } from "@/lib/serverLog";
-import { PESEE_TABLE_NAME } from "@/types/pesee";
+import { PESEE_TABLE_NAME, PESEE_DEFAULT_SORT, Pesee_Type } from "@/types/pesee";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleDebug } from "@/lib/clientLog";
@@ -34,6 +34,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Pesee_Type>(request, PESEE_DEFAULT_SORT,
+      (nav, state) => nav_Pesee(id, nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Pesee(id)  
     //consoleDebug('pesee/[id] GET data: ', JSON.stringify(data));

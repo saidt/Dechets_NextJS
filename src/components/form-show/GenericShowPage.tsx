@@ -324,7 +324,8 @@ export function GenericShowPage<T extends Record<string, any>>({
       }
       if (String(id) === String(entityId)) return;
       // replace: Back returns to the list, not through every record visited
-      router.replace(childUrl ? `${listPath}/${childUrl}/${id}` : `${listPath}/${id}`);
+      const urlId = encodeURIComponent(String(id)); // string ids (codes) may hold '/', ' ', '#'...
+      router.replace(childUrl ? `${listPath}/${childUrl}/${urlId}` : `${listPath}/${urlId}`);
     }
     catch (err: unknown) {
       handleError('Navigation failed', err, addNotification)

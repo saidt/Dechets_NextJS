@@ -104,6 +104,7 @@ const Parametre_Show = () => {
       columns={parametre_Columns}
 			apiUrl={ PARAMETRE_FETCH_URL}
       entityId={id}
+      navigation
       isEditMode={edit}
       setRemoteMode={setMode}
       setEditedEntity={ setParametre }

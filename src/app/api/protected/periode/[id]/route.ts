@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Periode, delete_Periode, read_Periode, update_Periode } from "@/app/db-data/periode";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Periode, delete_Periode, read_Periode, update_Periode, nav_Periode } from "@/app/db-data/periode";
 import { localLog } from "@/components/logger/localLog";
-import { Periode_Type, PERIODE_TABLE_NAME } from "@/types/periode";
+import { Periode_Type, PERIODE_TABLE_NAME, PERIODE_DEFAULT_SORT } from "@/types/periode";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -34,6 +34,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Periode_Type>(request, PERIODE_DEFAULT_SORT,
+      (nav, state) => nav_Periode(id, nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Periode(id)
     //consoleInfo('periode/[id] GET data: ', JSON.stringify(data));

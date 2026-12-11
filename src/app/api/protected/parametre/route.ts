@@ -4,7 +4,7 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverLog";
 import { NextRequest, NextResponse } from "next/server";
 import { parametre_Count, parametre_List } from "@/app/db-data/parametre";
-import { Empty_Parametre, PARAMETRE_DEFAULT_SORT, Parametre_Type, PARAMETRE_TABLE_NAME } from "@/types/parametre";
+import { Empty_Parametre, PARAMETRE_DEFAULT_SORT, Parametre_Type, PARAMETRE_TABLE_NAME, PARAMETRE_QUICK_SEARCH_COLUMNS } from "@/types/parametre";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 
@@ -22,8 +22,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams
     //consoleInfo("Item GET searchParams....................:", searchParams);
     const params : TableState<Parametre_Type> = httpListParams<Parametre_Type>(searchParams, PARAMETRE_DEFAULT_SORT)
-    const quickSearchColumns :  (keyof Parametre_Type)[] =  ['rubrique',  'designation',] 
-    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Parametre_Type>(params, Empty_Parametre, quickSearchColumns);
+    const prismaParams : PrismaQuery = tableStateToPrismaQuery<Parametre_Type>(params, Empty_Parametre, PARAMETRE_QUICK_SEARCH_COLUMNS, 'rubrique');
     //consoleInfo("Parametre GET prismaParams================:", JSON.stringify(prismaParams));
 
     return httpList<any>(() => parametre_List(prismaParams), () => parametre_Count(prismaParams.where) )

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HttpStatus, httpAction } from "@/types/http";
-import { create_Article, delete_Article, read_Article, update_Article } from "@/app/db-data/article";
+import { HttpStatus, httpAction, httpNav } from "@/types/http";
+import { create_Article, delete_Article, read_Article, update_Article, nav_Article } from "@/app/db-data/article";
 import { localLog } from "@/components/logger/localLog";
-import { Article_Type, ARTICLE_TABLE_NAME } from "@/types/article";
+import { Article_Type, ARTICLE_TABLE_NAME, ARTICLE_DEFAULT_SORT } from "@/types/article";
 import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
@@ -33,6 +33,11 @@ export async function GET(
         { status: HttpStatus.BAD_REQUEST }
       );
     }
+
+    // ?nav=first|prev|next|last|neighbours with the list's state: navigation of the show page
+    const navResponse = await httpNav<Article_Type>(request, ARTICLE_DEFAULT_SORT,
+      (nav, state) => nav_Article(id, nav, state));
+    if (navResponse) return navResponse;
 
     const data = await read_Article(id)
     //consoleInfo('article/[id] GET data: ', JSON.stringify(data));

@@ -1,4 +1,4 @@
-import { Column, Sort } from '@/lib/types';
+import { Column, Sort, Filter } from '@/lib/types';
 import { z } from 'zod';
 import { Reglement_Dechet_Type } from './reglement-dechet';
 
@@ -9,6 +9,11 @@ export const VERSEMENT_DECHET_LIGNE_MODEL_NAME : string = 'Versement_Dechet_Lign
 export const VERSEMENT_DECHET_LIGNE_LIST_TITLE : string = 'Versement déchets lignes'
 export const VERSEMENT_DECHET_LIGNE_SHOW_TITLE : string = 'Versement déchets ligne'
 export const VERSEMENT_DECHET_LIGNE_DEFAULT_SORT : Sort<Versement_Dechet_Ligne_Type> =  { field: 'id', direction: 'asc' }
+// Columns of the quick search: the list route and the show page's navigation search the same ones
+export const VERSEMENT_DECHET_LIGNE_QUICK_SEARCH_COLUMNS : (keyof Versement_Dechet_Ligne_Type)[] = ['id', 'reglement_dechet_numero','versement_dechet_numero', 'montant']
+// The lignes of one versement dechet. Built by the routes from the address, never sent by the browser.
+export const versementDechetLigneMasterFilter = (masterId: string | number) : Filter<Versement_Dechet_Ligne_Type> =>
+  ({ versement_dechet_numero: { value: String(masterId), exactFilter: true } })
 
 export type Versement_Dechet_Ligne_Type = {
   id: number,

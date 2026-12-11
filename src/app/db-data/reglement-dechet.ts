@@ -1,7 +1,8 @@
+import { navigate } from "@/lib/prismaUtils";
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
-import { PrismaQuery } from "@/lib/types";
-import { Reglement_Dechet_Type } from "@/types/reglement-dechet";
+import { PrismaQuery, NavRequest, NavResult, TableState } from "@/lib/types";
+import { Reglement_Dechet_Type, Empty_Reglement_Dechet, REGLEMENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/reglement-dechet";
 
 export async function reglement_Dechet_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};
@@ -90,4 +91,10 @@ export async function reglement_Dechet_Reste_A_Verser() {
   }
 
   return result;
+}
+
+// Navigation of the show page: { id } of the record to show, or { prev, next }
+export async function nav_Reglement_Dechet(numero: number, nav: NavRequest, state: TableState<Reglement_Dechet_Type>) : Promise<NavResult> {
+  return navigate<Reglement_Dechet_Type>(prisma.reglement_Dechet, 'numero', numero, nav, state,
+    Empty_Reglement_Dechet, REGLEMENT_DECHET_QUICK_SEARCH_COLUMNS);
 }
