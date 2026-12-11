@@ -180,10 +180,10 @@ About 40 commits, 105 files changed.
 ## 12. Since production ec9868a (2026-12-02 → 2026-12-10), not deployed yet
 
 ### Excel export
-- **Styled sheets** (`src/lib/excel.ts`, with `xlsx-js-style`: SheetJS with cell styles, as the free `xlsx` package drops styles when writing): header row bold, centred, light blue background (`DDEBF7`); a thin grey border on every cell, empty ones included; numbers right-aligned.
+- **Styled sheets** (`src/lib/excel.ts`, with `exceljs`, loaded on the first export only): header row bold, centred, light blue background (`DDEBF7`); a thin grey border on every cell, empty ones included; numbers right-aligned.
 - **Numbers by type:** columns with `meta.decimals` are written as numbers with a `#,##0.00`-style format (they were formatted text), so Excel can sum and sort them; other numbers (ids, quantities) keep the General format. Codes made of digits stay text. Dates stay DD/MM/YYYY text.
 - **Column widths** follow the screen widths.
-- **`xlsx` removed** from `package.json` (SaidT; nothing used it any more). `xlsx-js-style` 1.2.0 is built on SheetJS 0.18.5, whose known vulnerabilities concern reading files; the app only writes them.
+- **`xlsx` removed** from `package.json` (SaidT; nothing used it any more). **`exceljs` 4.4.0 replaces `xlsx-js-style`** (unmaintained since 2022, built on SheetJS 0.18.5 and its known vulnerabilities). Same sheet: styles, number formats, widths. `exportToExcel` is now async (the two list pages await it). npm audit reports 8 findings in exceljs's own dependencies (`unzipper`, `archiver` / `glob`, an old `uuid`): they serve its Node.js file reading and writing, not the browser build the app uses.
 
 ### Dashboard (SaidT)
 - **The current période** (`fetchPeriode`) is shown above the cards ("Période du … au …"); a loading error shows as a notification.
@@ -254,7 +254,7 @@ About 40 commits, 105 files changed.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
 ### Build
-- `npm install`, then `npx prisma generate`, then rebuild. The Excel export needs the new `xlsx-js-style` package (installed by `npm install` / `npm ci`).
+- `npm install`, then `npx prisma generate`, then rebuild. The Excel export needs the new `exceljs` package, and the connection the new direct `mssql` dependency (installed by `npm install` / `npm ci`).
 - Approve npm 12's install scripts for Prisma: `npm install-scripts approve prisma @prisma/engines`.
 
 ### What users will notice

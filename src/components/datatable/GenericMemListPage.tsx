@@ -119,7 +119,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
         return;
       }
 
-      exportToExcel(title, columns, localAllData)
+      await exportToExcel(title, columns, localAllData)
     } 
     catch (err: unknown) {
       handleError('Export Xlsx', err, addNotification)

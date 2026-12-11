@@ -262,7 +262,7 @@ export function GenericListPage<T extends Record<string, any>>({
         return;
       }
 
-      exportToExcel(tableName, columns, allData)
+      await exportToExcel(tableName, columns, allData)
     } 
     catch (err: unknown) {
       handleError('Export Xlsx', err, addNotification)
