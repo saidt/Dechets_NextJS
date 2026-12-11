@@ -1,5 +1,9 @@
 - Internationalization
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Ajouter un état de pointage des sorties déchets pour KarimJ
+- Refresh SORTIE_DECHET_DETAIL after Màj prid détail
+- Exported excel (from sp): bordures toutes les cellules plus prononcé (couleur noire)
+- Article.Unité from pick list
+- Article.nature from pick list
 
-Last commit to imacab: ec9868a (ec9868aa6bf70437690b6abff812c0062386b883)
+Last commit to imacab: 5efbf77 (5efbf77fe8453563048bc5b024c5265b29ae1d61)

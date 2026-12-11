@@ -188,13 +188,9 @@ const Sortie_Dechet_Show = () => {
     code: sortie_Dechet.client_code
   };
 	
-
   const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
     setValue(newValue);
   };
-
-  
-  
 
   const handle_Valide = async() => {
     if (sortie_Dechet.valide === 'O') {

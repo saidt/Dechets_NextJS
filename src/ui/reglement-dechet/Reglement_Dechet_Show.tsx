@@ -168,13 +168,9 @@ const Reglement_Dechet_Show = () => {
     code: reglement_Dechet.client_code
   };
 	
-
   const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
     setValue(newValue);
   };
-
-
-
 
   const handle_Valide = async() => {
     if (reglement_Dechet.valide === 'O') {
