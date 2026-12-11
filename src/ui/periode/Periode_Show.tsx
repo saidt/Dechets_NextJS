@@ -86,7 +86,6 @@ const Periode_Show = () => {
       columns={periode_Columns}
 			apiUrl={ PERIODE_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       setRemoteMode={setMode}
       setEditedEntity={ setPeriode }

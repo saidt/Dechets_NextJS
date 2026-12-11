@@ -179,7 +179,6 @@ const Versement_Dechet_Ligne_Show = () => {
       columns={versement_Dechet_Ligne_Columns}
       apiUrl={`${ VERSEMENT_DECHET_FETCH_URL }/${id}/${ VERSEMENT_DECHET_LIGNE_CHILD_URL }`}
       entityId={childId}
-      navigation
       isEditMode={edit}
       loading={loading}
       childUrl={ VERSEMENT_DECHET_LIGNE_CHILD_URL }

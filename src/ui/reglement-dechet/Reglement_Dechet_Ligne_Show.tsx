@@ -200,7 +200,6 @@ return (
       columns={reglement_Dechet_Ligne_Columns}
       apiUrl={`${REGLEMENT_DECHET_FETCH_URL}/${id}/${REGLEMENT_DECHET_LIGNE_CHILD_URL}`}
       entityId={childId}
-      navigation
       isEditMode={edit}
       loading={loading}
       childUrl= { REGLEMENT_DECHET_LIGNE_CHILD_URL }

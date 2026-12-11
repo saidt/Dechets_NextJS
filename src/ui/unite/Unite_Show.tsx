@@ -76,7 +76,6 @@ const UniteShowPage = () => {
       columns={unite_Columns}
 			apiUrl={ UNITE_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       setRemoteMode={setMode}
       setEditedEntity={ setUnite }

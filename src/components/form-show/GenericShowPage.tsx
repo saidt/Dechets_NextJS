@@ -44,9 +44,6 @@ interface GenericShowPageProps<T extends Record<string, any>> {
   validate: (entity: T) => boolean;
   children: React.ReactNode;
   onPrint?: (entity: T) => Promise<void>;
-  // First / previous / next / last buttons, through the list the record was opened from.
-  // The entity's GET <apiUrl>/<id> route must answer ?nav=… with { id }.
-  navigation?: boolean;
 }
 
 export function GenericShowPage<T extends Record<string, any>>({
@@ -74,7 +71,6 @@ export function GenericShowPage<T extends Record<string, any>>({
   validate,
   children,
   onPrint,
-  navigation,
 }: GenericShowPageProps<T>) {
 
   var startMode : Mode;
@@ -264,7 +260,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   const listPath = childUrl
     ? pathname.slice(0, pathname.lastIndexOf(`/${childUrl}/`))
     : pathname.slice(0, pathname.lastIndexOf('/'));
-  const canNavigate = !!navigation && !!user && mode === "Browse" && entityId !== 'null'
+  const canNavigate = !!user && mode === "Browse" && entityId !== 'null'
     && loadSessionTableState<T>(user.id, tableName, listPath) !== null;
 
   // Records just before and after this one in the list (null: none); undefined while unknown.

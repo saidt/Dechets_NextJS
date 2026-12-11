@@ -256,7 +256,6 @@ const Reglement_Dechet_Show = () => {
       columns={reglement_Dechet_Columns}
       apiUrl={ REGLEMENT_DECHET_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       loading={loading}
       optionsMenu={optionsMenu}

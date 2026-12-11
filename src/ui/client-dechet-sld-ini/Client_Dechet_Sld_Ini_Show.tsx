@@ -277,7 +277,6 @@ const handle_Valide = async() => {
 	    columns={ client_Dechet_Sld_Ini_Columns }
       apiUrl={ CLIENT_DECHET_SLD_INI_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       loading={loading}
       optionsMenu={optionsMenu}

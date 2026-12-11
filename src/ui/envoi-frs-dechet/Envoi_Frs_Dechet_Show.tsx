@@ -222,7 +222,6 @@ const Envoi_Frs_Dechet_Show = () => {
 	    columns={ envoi_Frs_Dechet_Columns }
       apiUrl={ ENVOI_FRS_DECHET_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       optionsMenu={optionsMenu}
       loading={loading}

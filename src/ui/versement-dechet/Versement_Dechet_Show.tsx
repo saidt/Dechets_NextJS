@@ -202,7 +202,6 @@ const Versement_Dechet_Show = () => {
       columns={versement_Dechet_Columns}
       apiUrl={ VERSEMENT_DECHET_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       loading={loading}
       optionsMenu={optionsMenu}

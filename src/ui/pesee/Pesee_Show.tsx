@@ -88,7 +88,6 @@ const Pesee_Show = () => {
 	    columns={ pesee_Columns }
       apiUrl={ PESEE_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       setRemoteMode={setMode}
       setEditedEntity={ set_Pesee }

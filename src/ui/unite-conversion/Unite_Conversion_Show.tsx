@@ -200,7 +200,6 @@ const Unite_Conversion_Show = () => {
       columns={unite_Conversion_Columns}
       apiUrl={ UNITE_CONVERSION_FETCH_URL}
       entityId={id}
-      navigation
       isEditMode={edit}
       setRemoteMode={setMode}
       setEditedEntity={ set_Unite_Conversion }

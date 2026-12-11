@@ -82,7 +82,6 @@ const Parametre_Ligne_Show = () => {
       columns={parametre_Ligne_Columns}
       apiUrl={`${ PARAMETRE_FETCH_URL }/${id}/${ PARAMETRE_LIGNE_CHILD_URL }`}
       entityId={childId}
-      navigation
       isEditMode={edit}
       childUrl="ligne"
       setRemoteMode={setMode}
