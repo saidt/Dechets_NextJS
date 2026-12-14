@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField, MuiSwitch, MuiTextField, MuiDatePicker } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 //import { consoleInfo } from "@/lib/log";
 import { getResponseData } from "@/lib/html";
@@ -37,6 +37,8 @@ import { Reglement_Dechet_Show_Print } from "./Reglement_Dechet_Show_Print";
 import { useSession } from "next-auth/react";
 import { REGLEMENT_DECHET_LIGNE_TABLE_NAME } from "@/types/reglement-dechet-ligne";
 import { todayUtc } from "@/lib/date-utils";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 const TAB_STORAGE_KEY = "REGLEMENT_DECHET_TAB";
 
@@ -56,7 +58,7 @@ const Reglement_Dechet_Ligne_Child = () => (
 const Reglement_Dechet_Show = () => {
   const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Sortie_Dechet_Show idParam: ', id)
 
   const searchParams = useSearchParams();
@@ -316,7 +318,7 @@ const Reglement_Dechet_Show = () => {
                 maxRows="md"
                 DataTableComponent={ Client_Dechet_List_Modal }
                 dataTableProps={{ initialFilter: client_dechet_fk_initialFilter }}
-                followUrl={`${ CLIENT_DECHET_URL}/${ reglement_Dechet.client_code }`}
+                followUrl={`${ CLIENT_DECHET_URL}/${idToUrl(reglement_Dechet.client_code)}`}
                 forceOpen={ client_code_forceOpen }
               />
               <MuiDatePicker

@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/apiFetch";
 import { TableState } from "@/lib/types";
 import { fetchAllData, fetchData } from "@/lib/fetchData";
 import { NextResponse } from "next/server";
+import { idToUrl } from "@/lib/urlId";
 
 export async function fetch_Envoi_Frs_Dechet_List(
   tableState: TableState<Envoi_Frs_Dechet_Type>,
@@ -17,7 +18,7 @@ export async function fetch_All_Envoi_Frs_Dechet_List(
 }
 
 export async function fetch_Envoi_Frs_Dechet(id: number, ): Promise<Response> {
-  return await apiFetch(`${ ENVOI_FRS_DECHET_FETCH_URL }/${ id }`);
+  return await apiFetch(`${ ENVOI_FRS_DECHET_FETCH_URL }/${idToUrl(id)}`);
 }
 
 export async function fetch_Envoi_Frs_Dechet_Reste(): Promise<Response> {
@@ -25,7 +26,7 @@ export async function fetch_Envoi_Frs_Dechet_Reste(): Promise<Response> {
 }
 
 export async function put_Envoi_Frs_Dechet(id: number, data: Partial<Envoi_Frs_Dechet_Type> ): Promise<Response> {
-  return await apiFetch(`${ENVOI_FRS_DECHET_FETCH_URL}/${id}`, {
+  return await apiFetch(`${ENVOI_FRS_DECHET_FETCH_URL}/${idToUrl(id)}`, {
     method: "PUT",
     //headers: {'Content-Type': 'application/json' },
     //credentials: 'include',

@@ -5,6 +5,7 @@ import { USER_ROLE_CHILD_URL, User_Role_Type } from "@/types/user-role";
 import { TableState } from "./types";
 import { fetchAllData } from "./fetchData";
 import { fetch_User } from "@/fetch/user";
+import { idToUrl } from "@/lib/urlId";
 //import { consoleInfo } from "./clientLog";
 
 export const getUser = async(id: string) : Promise<User_Type> => {
@@ -36,7 +37,7 @@ export const getUserRoles = async(id: string) : Promise< string[]> => {
       quickSearch: ""
     }
     
-    const response = await fetchAllData<User_Role_Type>(`${USER_FETCH_URL}/${id}/${USER_ROLE_CHILD_URL}`, tableState);
+    const response = await fetchAllData<User_Role_Type>(`${USER_FETCH_URL}/${idToUrl(id)}/${USER_ROLE_CHILD_URL}`, tableState);
     const result = await response.json();
     //consoleInfo("user getUserRoles result: ", result);
 

@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
 import { Article_Type, ARTICLE_URL } from "@/types/article";
 import Article_List from "../article/Article_List";
@@ -24,6 +24,8 @@ import { fetch_Article } from "@/fetch/article";
 import { fetch_Unite } from "@/fetch/unite";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 //import { consoleInfo } from "@/lib/log";
 
 // Declared at module level (not inside Retour_Dechet_Ligne_Show) so each keeps the same
@@ -41,7 +43,7 @@ const Unite_List_Modal = (props: CmListProps<Unite_Type>) => (
 
 const Retour_Dechet_Ligne_Show = () => {
   const { addNotification } = useAppContext();
-  const { id, childId } = useParams<{ id: string; childId: string }>();
+  const { id, childId } = useUrlParams<{ id: string; childId: string }>();
 
   //consoleInfo('Retour_Dechet_Ligne_Show id Param: ', id)
   //consoleInfo('Retour_Dechet_Ligne_Show childId Param: ', childId)
@@ -216,7 +218,7 @@ const Retour_Dechet_Ligne_Show = () => {
     <GenericShowPage<Retour_Dechet_Ligne_Type>
       tableName={ RETOUR_DECHET_LIGNE_TABLE_NAME }
       columns={retour_Dechet_Ligne_Columns}
-      apiUrl={`${RETOUR_DECHET_FETCH_URL}/${id}/${RETOUR_DECHET_LIGNE_CHILD_URL}`}
+      apiUrl={`${RETOUR_DECHET_FETCH_URL}/${idToUrl(id)}/${RETOUR_DECHET_LIGNE_CHILD_URL}`}
       entityId={childId}
       isEditMode={edit}
       childUrl="ligne"
@@ -282,7 +284,7 @@ const Retour_Dechet_Ligne_Show = () => {
             maxRows="md"
             DataTableComponent={ Article_List_Modal }
             dataTableProps={{ permanentFilter: articlePermanentFilter, initialFilter: article_initialFilter }}
-            followUrl={`${ ARTICLE_URL}/${ retour_Dechet_Ligne.article_code }`}
+            followUrl={`${ ARTICLE_URL}/${idToUrl(retour_Dechet_Ligne.article_code)}`}
             forceOpen={ article_code_forceOpen }
           />
           <MuiTextField
@@ -314,7 +316,7 @@ const Retour_Dechet_Ligne_Show = () => {
             maxRows="md"
             DataTableComponent={ Unite_List_Modal }
             dataTableProps={{ initialFilter: unite_initialFilter }}
-            followUrl={`${ UNITE_URL}/${ retour_Dechet_Ligne.unite }`}
+            followUrl={`${ UNITE_URL}/${idToUrl(retour_Dechet_Ligne.unite)}`}
             forceOpen={ unite_forceOpen }
           />
           <MuiTextField

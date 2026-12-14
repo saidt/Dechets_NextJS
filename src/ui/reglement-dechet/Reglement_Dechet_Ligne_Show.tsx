@@ -13,7 +13,7 @@ import { Mode } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { MuiDateField, MuiNumberField, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
 import { Empty_Sortie_Dechet, Sortie_Dechet_Type, SORTIE_DECHET_URL } from "@/types/sortie-dechet";
 import { Empty_Reglement_Dechet, REGLEMENT_DECHET_FETCH_URL, Reglement_Dechet_Type } from "@/types/reglement-dechet";
@@ -23,6 +23,8 @@ import { fetch_Sortie_Dechet } from "@/fetch/sortie-dechet";
 import { fetch_Reglement_Dechet } from "@/fetch/reglement-dechet";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 // Declared at module level (not inside Reglement_Dechet_Ligne_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -35,7 +37,7 @@ const Client_Dechet_Reste_A_Payer_Modal = (props: CdrapMemListPageProps) => (
 
 const Reglement_Dechet_Ligne_Show = () => {
   const { addNotification } = useAppContext();
-  const { id, childId } = useParams<{ id: string; childId: string }>();
+  const { id, childId } = useUrlParams<{ id: string; childId: string }>();
 
   //consoleInfo('Reglement_Dechet_Ligne_Show id Param: ', id)
   //consoleInfo('Reglement_Dechet_Ligne_Show childId Param: ', childId)
@@ -198,7 +200,7 @@ return (
     <GenericShowPage<Reglement_Dechet_Ligne_Type>
       tableName={ REGLEMENT_DECHET_LIGNE_TABLE_NAME }
       columns={reglement_Dechet_Ligne_Columns}
-      apiUrl={`${REGLEMENT_DECHET_FETCH_URL}/${id}/${REGLEMENT_DECHET_LIGNE_CHILD_URL}`}
+      apiUrl={`${REGLEMENT_DECHET_FETCH_URL}/${idToUrl(id)}/${REGLEMENT_DECHET_LIGNE_CHILD_URL}`}
       entityId={childId}
       isEditMode={edit}
       loading={loading}
@@ -250,7 +252,7 @@ return (
             maxRows="md"
             DataTableComponent={ Client_Dechet_Reste_A_Payer_Modal }
             dataTableProps={{ code: reglement_Dechet ? reglement_Dechet.client_code : null}}
-            followUrl={`${ SORTIE_DECHET_URL}/${ reglement_Dechet_Ligne.sortie_dechet_numero }`}
+            followUrl={`${ SORTIE_DECHET_URL}/${idToUrl(reglement_Dechet_Ligne.sortie_dechet_numero)}`}
             forceOpen={ sortie_dechet_numero_forceOpen }
           />
           <MuiTextField

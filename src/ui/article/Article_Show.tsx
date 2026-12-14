@@ -5,7 +5,7 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Stored_Proc_Param_Type } from "@/types/sp";
 import { formatDateTime } from "@/lib/date-utils";
 import useAuth from "@/app/context/UseAuth";
@@ -15,6 +15,7 @@ import Stored_Proc_List from "../sp/Stored_Proc_List";
 import { fetchPeriode, PeriodeResultType } from "@/lib/periode";
 import { handleError } from "@/lib/error";
 import { useAppContext } from "@/app/context/AppContext";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 const Article_Show = () => {
   const [article, setArticle] = useState<Article_Type>(Empty_Article);
@@ -33,7 +34,7 @@ const Article_Show = () => {
 
   const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('ArticleShowPage idParam: ', id)
 
   const searchParams = useSearchParams();

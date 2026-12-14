@@ -5,13 +5,14 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Divider } from "@mui/material";
 import Parametre_Ligne_List from "./Parametre_Ligne_List";
 import useAuth from "@/app/context/UseAuth";
 import { PARAMETRE_LIGNE_TABLE_NAME } from "@/types/parametre-ligne";
 import { Parametre_Show_Print } from "./Parametre_Show_Print";
 import { useSession } from "next-auth/react";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 // Declared at module level (not inside Parametre_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -25,7 +26,7 @@ const Parametre_Ligne_Child = () => (
 const Parametre_Show = () => {
   //const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Parametre_Show id param: ', id)
 
   const searchParams = useSearchParams();

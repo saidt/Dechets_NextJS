@@ -10,12 +10,12 @@ import {
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
 import { NextResponse } from "next/server";
-import { useParams } from "next/navigation";
 import { fetch_All_Sortie_Dechet_Detail_List, fetch_Sortie_Dechet_Detail_List } from "@/fetch/sortie-dechet-detail";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 const Sortie_Dechet_Detail_List = (props: CmListProps<Sortie_Dechet_Detail_Type>) => {
   
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   
   async function fetchRows(
     tableState: TableState<Sortie_Dechet_Detail_Type>

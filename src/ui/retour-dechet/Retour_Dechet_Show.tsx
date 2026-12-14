@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField, MuiSwitch, MuiTextField, MuiDatePicker } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 //import { consoleInfo } from "@/lib/clientLog";
 import { getResponseData } from "@/lib/html";
@@ -37,6 +37,8 @@ import { RETOUR_DECHET_LIGNE_TABLE_NAME } from "@/types/retour-dechet-ligne";
 import { todayUtc } from "@/lib/date-utils";
 import { Retour_Dechet_Show_Print } from "./Retour_Dechet_Show_Print";
 import { useSession } from "next-auth/react";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 const TAB_STORAGE_KEY = "RETOUR_DECHET_TAB";
 
@@ -50,7 +52,7 @@ const Retour_Dechet_Ligne_Child = () => (
 
 const Retour_Dechet_Show = () => {
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Retour_Dechet_Show idParam: ', id)
 
   const searchParams = useSearchParams();
@@ -370,7 +372,7 @@ const Retour_Dechet_Show = () => {
                 maxRows="md"
                 DataTableComponent={ Client_Dechet_List_Modal }
                 dataTableProps={{ initialFilter: client_dechet_initialFilter }}
-                followUrl={`${ CLIENT_DECHET_URL}/${ retour_Dechet.client_code }`}
+                followUrl={`${ CLIENT_DECHET_URL}/${idToUrl(retour_Dechet.client_code)}`}
                 forceOpen={client_code_forceOpen}
               />
               <MuiTextField

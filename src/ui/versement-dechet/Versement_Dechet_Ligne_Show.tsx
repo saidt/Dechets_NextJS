@@ -13,7 +13,7 @@ import { Mode } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { MuiDateField, MuiNumberField, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
 import { Empty_Reglement_Dechet, Reglement_Dechet_Type, REGLEMENT_DECHET_URL } from "@/types/reglement-dechet";
 import { VERSEMENT_DECHET_FETCH_URL } from "@/types/versement-dechet"; 
@@ -21,6 +21,8 @@ import Reglement_Dechet_Reste_A_Verser, { RdravMemListPageProps } from "../regle
 import { fetch_Reglement_Dechet } from "@/fetch/reglement-dechet";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 // Declared at module level (not inside Versement_Dechet_Ligne_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -34,7 +36,7 @@ const Reglement_Dechet_Reste_A_Verser_Modal = (props: RdravMemListPageProps) => 
 const Versement_Dechet_Ligne_Show = () => {
   const { addNotification } = useAppContext();
 
-  const { id, childId } = useParams<{ id: string; childId: string }>();
+  const { id, childId } = useUrlParams<{ id: string; childId: string }>();
 
   //consoleInfo('Versement_Dechet_Ligne_Show id Param: ', id)
   //consoleInfo('Versement_Dechet_Ligne_Show childId Param: ', childId)
@@ -177,7 +179,7 @@ const Versement_Dechet_Ligne_Show = () => {
     <GenericShowPage<Versement_Dechet_Ligne_Type>
       tableName={ VERSEMENT_DECHET_LIGNE_TABLE_NAME }
       columns={versement_Dechet_Ligne_Columns}
-      apiUrl={`${ VERSEMENT_DECHET_FETCH_URL }/${id}/${ VERSEMENT_DECHET_LIGNE_CHILD_URL }`}
+      apiUrl={`${ VERSEMENT_DECHET_FETCH_URL }/${idToUrl(id)}/${ VERSEMENT_DECHET_LIGNE_CHILD_URL }`}
       entityId={childId}
       isEditMode={edit}
       loading={loading}
@@ -228,7 +230,7 @@ const Versement_Dechet_Ligne_Show = () => {
             }}
             maxRows="md"
             DataTableComponent={ Reglement_Dechet_Reste_A_Verser_Modal }
-            followUrl={`${ REGLEMENT_DECHET_URL}/${ versement_Dechet_Ligne.reglement_dechet_numero }`}
+            followUrl={`${ REGLEMENT_DECHET_URL}/${idToUrl(versement_Dechet_Ligne.reglement_dechet_numero)}`}
             forceOpen={ reglement_dechet_numero_forceOpen }
           />
           <MuiTextField

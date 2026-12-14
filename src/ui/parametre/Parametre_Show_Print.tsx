@@ -6,6 +6,7 @@ import { fetchAllData } from '@/lib/fetchData';
 import { TableState } from '@/lib/types';
 import { parametre_Columns, PARAMETRE_FETCH_URL, Parametre_Type } from '@/types/parametre';
 import { PARAMETRE_LIGNE_CHILD_URL, parametre_Ligne_Columns, Parametre_Ligne_Type } from '@/types/parametre-ligne';
+import { idToUrl } from "@/lib/urlId";
 
 export async function Parametre_Show_Print(
   data: Parametre_Type, 
@@ -24,7 +25,7 @@ export async function Parametre_Show_Print(
   // Child lines are only loaded with the child role (the API would refuse them anyway)
   let parametre_Ligne_Data: Parametre_Ligne_Type[] = [];
   if (hasLigneRole) {
-    const parametre_Ligne_Response = await fetchAllData<Parametre_Ligne_Type>(`${ PARAMETRE_FETCH_URL}/${data.rubrique}/${ PARAMETRE_LIGNE_CHILD_URL}`, parametre_Ligne_TableState);
+    const parametre_Ligne_Response = await fetchAllData<Parametre_Ligne_Type>(`${ PARAMETRE_FETCH_URL}/${idToUrl(data.rubrique)}/${ PARAMETRE_LIGNE_CHILD_URL}`, parametre_Ligne_TableState);
     const parametre_Ligne_Json = await getResponseData<{ data: Parametre_Ligne_Type[] }>(parametre_Ligne_Response, 'Impression : parametre_Ligne');
     parametre_Ligne_Data = parametre_Ligne_Json.data;
   }

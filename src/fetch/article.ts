@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/apiFetch";
 import { TableState } from "@/lib/types";
 import { fetchAllData, fetchData } from "@/lib/fetchData";
 import { NextResponse } from "next/server";
+import { idToUrl } from "@/lib/urlId";
 
 export async function fetch_Article_List(
   tableState: TableState<Article_Type>,
@@ -17,5 +18,5 @@ export async function fetch_All_Article_List(
 }
 
 export async function fetch_Article(id: string): Promise<Response> {
-  return await apiFetch(`${ARTICLE_FETCH_URL}/${id}`);
+  return await apiFetch(`${ARTICLE_FETCH_URL}/${idToUrl(id)}`);
 }

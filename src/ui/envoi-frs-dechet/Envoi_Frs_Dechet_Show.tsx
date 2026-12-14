@@ -15,7 +15,7 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField, MuiSwitch, MuiTextField, MuiDatePicker } from "@/components/form-show/Inputs";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 import Envoi_Frs_Dechet_Reste, { Envoi_Frs_Dechet_Reste_Type } from "./Envoi_Frs_Dechet_Reste";
 import useAuth from "@/app/context/UseAuth";
@@ -27,12 +27,14 @@ import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
 import { put_Envoi_Frs_Dechet } from "@/fetch/envoi-frs-dechet";
 import { todayUtc } from "@/lib/date-utils";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 //import { consoleDebug, consoleInfo } from "@/lib/clientLog";
 
 const Envoi_Frs_Dechet_Show = () => {
   const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleDebug('Envoi_Frs_Dechet_Show idParam: ', id)
   
   const searchParams = useSearchParams();
@@ -205,7 +207,7 @@ const Envoi_Frs_Dechet_Show = () => {
       //consoleInfo('Envoi_Frs_Dechet_Show handleRowClick newEntity ', newEntity)
       addNotification("Entity created", "success");
       const newId = newEntity.id
-      router.replace(`${ENVOI_FRS_DECHET_URL}/${newId}`);
+      router.replace(`${ENVOI_FRS_DECHET_URL}/${idToUrl(newId)}`);
     }
     catch (err: unknown) {
       handleError('Save failed', err, addNotification)

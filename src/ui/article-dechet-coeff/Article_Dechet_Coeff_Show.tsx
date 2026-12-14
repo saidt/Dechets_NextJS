@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { MuiNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import { Article_Type, ARTICLE_URL, Empty_Article } from "@/types/article";
 import Article_List from "../article/Article_List";
@@ -21,6 +21,8 @@ import { getResponseData } from "@/lib/html";
 import { fetch_Article } from "@/fetch/article";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 // Declared at module level (not inside Article_Dechet_Coeff_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -34,7 +36,7 @@ const Article_List_Modal = (props: CmListProps<Article_Type>) => (
 const Article_Dechet_Coeff_Show = () => {
   const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Article_Dechet_Coeff_Show idParam: ', id)
 
   const searchParams = useSearchParams();
@@ -161,7 +163,7 @@ const Article_Dechet_Coeff_Show = () => {
             maxRows="md"
             DataTableComponent={ Article_List_Modal }
             dataTableProps={{ permanentFilter: articlePermanentFilter }}
-            followUrl={`${ARTICLE_URL}/${article_Dechet_Coeff.article_code}`} 
+            followUrl={`${ARTICLE_URL}/${idToUrl(article_Dechet_Coeff.article_code)}`} 
             isPK={true}
           />
           <MuiTextField

@@ -10,12 +10,12 @@ import {
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
 import { NextResponse } from "next/server";
-import { useParams } from "next/navigation";
 import { fetch_All_Parametre_Ligne_List, fetch_Parametre_Ligne_List } from "@/fetch/parametre-ligne";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 const Parametre_Ligne_List = (props: CmListProps<Parametre_Ligne_Type>) => {
   
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   
   async function fetchRows(
     tableState: TableState<Parametre_Ligne_Type>,

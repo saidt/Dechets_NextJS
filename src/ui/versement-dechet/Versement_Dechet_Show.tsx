@@ -12,7 +12,7 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiCheckbox, MuiPKNumberField, MuiDatePicker } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 
 import { Divider, Tab } from "@mui/material";
@@ -33,6 +33,7 @@ import { Versement_Dechet_Show_Print } from "./Versement_Dechet_Show_Print";
 import { useSession } from "next-auth/react";
 import { VERSEMENT_DECHET_LIGNE_TABLE_NAME } from "@/types/versement-dechet-ligne";
 import { todayUtc } from "@/lib/date-utils";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 const TAB_STORAGE_KEY = "VERSEMENT_DECHET_TAB";
 
@@ -48,7 +49,7 @@ const Versement_Dechet_Ligne_Child = () => (
 const Versement_Dechet_Show = () => {
   //const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Versement_Dechet_Show idParam: ', id)
 
   const searchParams = useSearchParams();

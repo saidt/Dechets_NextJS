@@ -13,13 +13,15 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
 import { Unite_Type, UNITE_URL } from "@/types/unite";
 import Unite_List from "../unite/Unite_List";
 import { fetch_Unite } from "@/fetch/unite";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 // Declared at module level (not inside Unite_Conversion_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -38,7 +40,7 @@ const Unite_Conversion_Show = () => {
   const { addNotification } = useAppContext();
 
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Unite_Conversion_Show idParam: ', id)
   
   const searchParams = useSearchParams();
@@ -241,7 +243,7 @@ const Unite_Conversion_Show = () => {
             maxRows="md"
             DataTableComponent={ Unite_Source_List_Modal }
             dataTableProps={{ initialFilter: unite_source_initialFilter }}
-            followUrl={`${ UNITE_URL}/${ unite_Conversion.unite_source }`}
+            followUrl={`${ UNITE_URL}/${idToUrl(unite_Conversion.unite_source)}`}
             forceOpen={ unite_source_forceOpen }
           />
           <ReferenceField 
@@ -262,7 +264,7 @@ const Unite_Conversion_Show = () => {
             maxRows="md"
             DataTableComponent={ Unite_Destination_List_Modal }
             dataTableProps={{ initialFilter: unite_destination_initialFilter }}
-            followUrl={`${ UNITE_URL}/${ unite_Conversion.unite_destination }`}
+            followUrl={`${ UNITE_URL}/${idToUrl(unite_Conversion.unite_destination)}`}
             forceOpen={ unite_destination_forceOpen }
           />
           <MuiNumberField

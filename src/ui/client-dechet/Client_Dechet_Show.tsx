@@ -5,7 +5,7 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Stored_Proc_Param_Type } from "@/types/sp";
 import { formatDateTime } from "@/lib/date-utils";
 import useAuth from "@/app/context/UseAuth";
@@ -20,6 +20,7 @@ import { handleError } from "@/lib/error";
 import { fetchPeriode, PeriodeResultType } from "@/lib/periode";
 import DateDialog from "@/components/ui/dialog/DateDialog";
 import { DhIcon } from "@/components/ui/icons";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 const BouclageMenu = (props : MenuItemProps) => {
   return (
@@ -85,7 +86,7 @@ const Client_Dechet_Show = () => {
 
   const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Client_DechetShowPage idParam: ', id)
 
   const searchParams = useSearchParams();

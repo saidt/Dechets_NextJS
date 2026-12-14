@@ -6,6 +6,7 @@ import { fetchAllData } from '@/lib/fetchData';
 import { TableState } from '@/lib/types';
 import { retour_Dechet_Columns, RETOUR_DECHET_FETCH_URL, Retour_Dechet_Type } from '@/types/retour-dechet';
 import { RETOUR_DECHET_LIGNE_CHILD_URL, retour_Dechet_Ligne_Columns, Retour_Dechet_Ligne_Type } from '@/types/retour-dechet-ligne';
+import { idToUrl } from "@/lib/urlId";
 
 export async function Retour_Dechet_Show_Print(
   data: Retour_Dechet_Type,
@@ -24,7 +25,7 @@ export async function Retour_Dechet_Show_Print(
   // Child lines are only loaded with the child role (the API would refuse them anyway)
   let retour_Dechet_Ligne_Data: Retour_Dechet_Ligne_Type[] = [];
   if (hasLigneRole) {
-    const retour_Dechet_Ligne_Response = await fetchAllData<Retour_Dechet_Ligne_Type>(`${ RETOUR_DECHET_FETCH_URL}/${data.numero}/${ RETOUR_DECHET_LIGNE_CHILD_URL}`, retour_Dechet_Ligne_TableState);
+    const retour_Dechet_Ligne_Response = await fetchAllData<Retour_Dechet_Ligne_Type>(`${ RETOUR_DECHET_FETCH_URL}/${idToUrl(data.numero)}/${ RETOUR_DECHET_LIGNE_CHILD_URL}`, retour_Dechet_Ligne_TableState);
     const retour_Dechet_Ligne_Json = await getResponseData<{ data: Retour_Dechet_Ligne_Type[] }>(retour_Dechet_Ligne_Response, 'Impression : retour_Dechet_Ligne');
     retour_Dechet_Ligne_Data = retour_Dechet_Ligne_Json.data;
   }

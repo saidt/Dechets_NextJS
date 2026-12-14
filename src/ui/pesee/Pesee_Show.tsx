@@ -13,16 +13,17 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKTextField, MuiTextField, MuiDatePicker } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 import { todayUtc } from "@/lib/date-utils";
+import { useUrlParams } from "@/lib/useUrlParams";
 //import { consoleDebug } from "@/lib/clientLog";
 
 const Pesee_Show = () => {
   //const { addNotification } = useAppContext();
 
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleDebug('Pesee_Show idParam: ', id)
   
   const searchParams = useSearchParams();

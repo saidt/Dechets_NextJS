@@ -8,6 +8,7 @@ import { Column, Filter, Sort, TableState, filledFilter, normalizeFilter } from 
 import ToolbarList from "./ToolBarList";
 import { useAppContext } from "@/app/context/AppContext";
 import { deleteSessionTableState, deleteTableState, loadLastViewedId, loadSessionTableState, loadTableState, saveSessionTableState, saveTableState } from "@/services/userSettingsService";
+import { idToUrl } from "@/lib/urlId";
 import { ReactTable } from "./ReactTable";
 import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -355,7 +356,7 @@ export function GenericListPage<T extends Record<string, any>>({
   };
 
   const handleShow = (item: T) => {
-    const value = getId(item)
+    const value = idToUrl(getId(item))
     const showUrl = childUrl ?  `${childUrl}/${value}` : `${value}`
     router.push(`${pathname}/${showUrl}`)
   };
@@ -367,7 +368,7 @@ export function GenericListPage<T extends Record<string, any>>({
   };
 
   const handleEdit = (item: T) => {
-    const value = `${getId(item)}?edit=true`
+    const value = `${idToUrl(getId(item))}?edit=true`
     const editUrl = childUrl ?  `${childUrl}/${value}` : `${value}`
     router.push(`${pathname}/${editUrl}`)
   };
@@ -433,7 +434,7 @@ export function GenericListPage<T extends Record<string, any>>({
         onPrint={handleDefaultPrint}
         onNew={handleAdd}
         lastViewedId={lastViewedId}
-        lastViewedPath={`${lastViewedId}`}
+        lastViewedPath={idToUrl(lastViewedId)}
         isModalList={isModalList}
         tableName={tableName}
         filter={tableState.filter}

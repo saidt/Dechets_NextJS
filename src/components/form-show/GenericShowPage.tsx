@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/apiFetch";
 import { usePathname, useRouter } from "next/navigation";
+import { idToUrl } from "@/lib/urlId";
 import { useAppContext } from "@/app/context/AppContext";
 import { loadSessionTableState, saveLastViewedId } from "@/services/userSettingsService";
 import ToolBarEdit from "./ToolBarEdit";
@@ -138,7 +139,7 @@ export function GenericShowPage<T extends Record<string, any>>({
 
   const internalFetchData = async(id: string | number) : Promise<T> => {
     //consoleInfo('GenericShowPage internalFetchData `${apiUrl}/${id}` : ', `${apiUrl}/${id}`);
-    const response  = await apiFetch(`${apiUrl}/${id}`)
+    const response  = await apiFetch(`${apiUrl}/${idToUrl(id)}`)
     /*, {
       method: "GET",
       headers: {'Content-Type': 'application/json' },
@@ -155,7 +156,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   const internalCreateData = async(entity: T) : Promise<T> => {
     const id = getId(entity)
     //consoleInfo('GenericShowPage internalCreateData entity : ', entity);
-    const response  = await apiFetch(`${apiUrl}/${id}`, {
+    const response  = await apiFetch(`${apiUrl}/${idToUrl(id)}`, {
       method: "POST",
       //headers: {'Content-Type': 'application/json' },
       //credentials: 'include',
@@ -178,7 +179,7 @@ export function GenericShowPage<T extends Record<string, any>>({
 
     const id = getId(originalEntity)
 
-    const response  = await apiFetch(`${apiUrl}/${id}`, {
+    const response  = await apiFetch(`${apiUrl}/${idToUrl(id)}`, {
       method: "PUT",
       //headers: {'Content-Type': 'application/json' },
       //credentials: 'include',
@@ -193,7 +194,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   }
 
   const internalDeleteData = async(id: string | number) : Promise<T> => {
-    const response  = await apiFetch(`${apiUrl}/${id}`, {
+    const response  = await apiFetch(`${apiUrl}/${idToUrl(id)}`, {
       method: "DELETE",
       //headers: {'Content-Type': 'application/json' },
       //credentials: 'include',
@@ -290,7 +291,7 @@ export function GenericShowPage<T extends Record<string, any>>({
     const urlParams = canNavigate ? navUrlParams('neighbours') : null;
     if (!urlParams) return;
     try {
-      const response = await apiFetch(`${apiUrl}/${entityId}?${urlParams.toString()}`);
+      const response = await apiFetch(`${apiUrl}/${idToUrl(entityId)}?${urlParams.toString()}`);
       setNeighbours(await getResponseData<{ prev: unknown, next: unknown }>(response, 'GenericShowPage neighbours'));
     }
     catch (err: unknown) {
@@ -312,15 +313,15 @@ export function GenericShowPage<T extends Record<string, any>>({
     if (!urlParams) return;
     try {
       setLocalLoading(true);
-      const response = await apiFetch(`${apiUrl}/${entityId}?${urlParams.toString()}`);
+      const response = await apiFetch(`${apiUrl}/${idToUrl(entityId)}?${urlParams.toString()}`);
       const { id } = await getResponseData<{ id: string | number | null }>(response, 'GenericShowPage navigation');
       if (id === null || id === undefined) {
         addNotification(dir === 'next' || dir === 'last' ? "Dernier enregistrement" : "Premier enregistrement", "info");
         return;
       }
-      if (String(id) === String(entityId)) return;
+      if (String(id).trimEnd() === String(entityId).trimEnd()) return;
       // replace: Back returns to the list, not through every record visited
-      const urlId = encodeURIComponent(String(id)); // string ids (codes) may hold '/', ' ', '#'...
+      const urlId = idToUrl(id); // codes may hold '/', ' ', '#'... and trailing spaces
       router.replace(childUrl ? `${listPath}/${childUrl}/${urlId}` : `${listPath}/${urlId}`);
     }
     catch (err: unknown) {
@@ -363,7 +364,7 @@ export function GenericShowPage<T extends Record<string, any>>({
         addNotification("Entity created", "success");
 
         const newId = getId(newEntity)        
-        const newPath = pathname.replace('/null', `/${newId}`);
+        const newPath = pathname.replace('/null', `/${idToUrl(newId)}`);
         router.replace(newPath);
       } 
       else if (entityId) {

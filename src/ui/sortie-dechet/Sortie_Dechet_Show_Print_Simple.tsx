@@ -14,6 +14,7 @@ import {
   sortie_Dechet_Ligne_Columns,
   Sortie_Dechet_Ligne_Type,
 } from "@/types/sortie-dechet-ligne";
+import { idToUrl } from "@/lib/urlId";
 
 export async function Sortie_Dechet_Show_Print_Simple(
   data: Sortie_Dechet_Type,
@@ -32,7 +33,7 @@ export async function Sortie_Dechet_Show_Print_Simple(
   // Child lines are only loaded with the child role (the API would refuse them anyway)
   let lignesData: Sortie_Dechet_Ligne_Type[] = [];
   if (hasLigneRole) {
-    const lignesResponse = await fetchAllData<Sortie_Dechet_Ligne_Type>(`${SORTIE_DECHET_FETCH_URL}/${data.numero}/${SORTIE_DECHET_LIGNE_CHILD_URL}`, lignesTableState);
+    const lignesResponse = await fetchAllData<Sortie_Dechet_Ligne_Type>(`${SORTIE_DECHET_FETCH_URL}/${idToUrl(data.numero)}/${SORTIE_DECHET_LIGNE_CHILD_URL}`, lignesTableState);
     const lignesJson = await getResponseData<{ data: Sortie_Dechet_Ligne_Type[] }>(lignesResponse, 'Impression : lignes');
     lignesData = lignesJson.data;
   }

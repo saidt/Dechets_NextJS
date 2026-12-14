@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField, MuiSwitch, MuiTextField, MuiDatePicker } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 //import { consoleInfo } from "@/lib/clientLog";
 import { getResponseData } from "@/lib/html";
@@ -43,6 +43,8 @@ import { useSessionStorageState } from "@/components/hooks/useSessionStorageStat
 import { SORTIE_DECHET_DETAIL_TABLE_NAME } from "@/types/sortie-dechet-detail";
 import { SORTIE_DECHET_LIGNE_TABLE_NAME } from "@/types/sortie-dechet-ligne";
 import { todayUtc } from "@/lib/date-utils";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 const TAB_STORAGE_KEY = "SORTIE_DECHET_TAB";
 
@@ -66,7 +68,7 @@ const Sortie_Dechet_Ligne_Child = () => (
 const Sortie_Dechet_Show = () => {
   //const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Sortie_Dechet_Show idParam: ', id)
 
   const { data: session } = useSession()
@@ -417,7 +419,7 @@ const Sortie_Dechet_Show = () => {
                 maxRows="md"
                 DataTableComponent={ Client_Dechet_List_Modal }
                 dataTableProps={{ initialFilter: client_dechet_initialFilter }}
-                followUrl={`${ CLIENT_DECHET_URL}/${ sortie_Dechet.client_code }`}
+                followUrl={`${ CLIENT_DECHET_URL}/${idToUrl(sortie_Dechet.client_code)}`}
                 forceOpen={client_code_forceOpen}
               />
               <MuiTextField

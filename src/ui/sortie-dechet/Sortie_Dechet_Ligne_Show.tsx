@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
 import { Article_Type, ARTICLE_URL } from "@/types/article";
 import Article_List from "../article/Article_List";
@@ -27,6 +27,8 @@ import Pesee_List from "../pesee/Pesee_List";
 import { fetch_Pesee } from "@/fetch/pesee";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 //import { consoleInfo } from "@/lib/log";
 //import { consoleDebug } from "@/lib/clientLog";
 
@@ -49,7 +51,7 @@ const Pesee_List_Modal = (props: CmListProps<Pesee_Type>) => (
 
 const Sortie_Dechet_Ligne_Show = () => {
   const { addNotification } = useAppContext();
-  const { id, childId } = useParams<{ id: string; childId: string }>();
+  const { id, childId } = useUrlParams<{ id: string; childId: string }>();
 
   //consoleInfo('Sortie_Dechet_Ligne_Show id Param: ', id)
   //consoleInfo('Sortie_Dechet_Ligne_Show childId Param: ', childId)
@@ -270,7 +272,7 @@ const Sortie_Dechet_Ligne_Show = () => {
     <GenericShowPage<Sortie_Dechet_Ligne_Type>
       tableName={ SORTIE_DECHET_LIGNE_TABLE_NAME }
       columns={sortie_Dechet_Ligne_Columns}
-      apiUrl={`${SORTIE_DECHET_FETCH_URL}/${id}/${SORTIE_DECHET_LIGNE_CHILD_URL}`}
+      apiUrl={`${SORTIE_DECHET_FETCH_URL}/${idToUrl(id)}/${SORTIE_DECHET_LIGNE_CHILD_URL}`}
       entityId={childId}
       isEditMode={edit}
       childUrl={SORTIE_DECHET_LIGNE_CHILD_URL}
@@ -334,7 +336,7 @@ const Sortie_Dechet_Ligne_Show = () => {
             maxRows="md"
             DataTableComponent={ Article_List_Modal }
             dataTableProps={{ permanentFilter: articlePermanentFilter, initialFilter: article_initialFilter }}
-            followUrl={`${ ARTICLE_URL}/${ sortie_Dechet_Ligne.article_code }`}
+            followUrl={`${ ARTICLE_URL}/${idToUrl(sortie_Dechet_Ligne.article_code)}`}
             forceOpen={ article_code_forceOpen }
           />
           <MuiTextField
@@ -366,7 +368,7 @@ const Sortie_Dechet_Ligne_Show = () => {
             maxRows="md"
             DataTableComponent={ Unite_List_Modal }
             dataTableProps={{ initialFilter: unite_initialFilter }}
-            followUrl={`${ UNITE_URL}/${ sortie_Dechet_Ligne.unite }`}
+            followUrl={`${ UNITE_URL}/${idToUrl(sortie_Dechet_Ligne.unite)}`}
             forceOpen={ unite_forceOpen }
           />
           <MuiNumberField
@@ -420,7 +422,7 @@ const Sortie_Dechet_Ligne_Show = () => {
             maxRows="md"
             DataTableComponent={ Pesee_List_Modal }
             dataTableProps={{ initialFilter: pesee_fk_initialFilter }}
-            followUrl={`${ PESEE_URL}/${ sortie_Dechet_Ligne.pesee_numero }`}
+            followUrl={`${ PESEE_URL}/${idToUrl(sortie_Dechet_Ligne.pesee_numero)}`}
             forceOpen={ pesee_numero_forceOpen }
           />
         </>

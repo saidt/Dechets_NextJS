@@ -6,6 +6,7 @@ import { fetchAllData } from '@/lib/fetchData';
 import { TableState } from '@/lib/types';
 import { versement_Dechet_Columns, VERSEMENT_DECHET_FETCH_URL, Versement_Dechet_Type } from '@/types/versement-dechet';
 import { VERSEMENT_DECHET_LIGNE_CHILD_URL, versement_Dechet_Ligne_Columns, Versement_Dechet_Ligne_Type } from '@/types/versement-dechet-ligne';
+import { idToUrl } from "@/lib/urlId";
 
 export async function Versement_Dechet_Show_Print(
   data: Versement_Dechet_Type,
@@ -25,7 +26,7 @@ export async function Versement_Dechet_Show_Print(
   // Child lines are only loaded with the child role (the API would refuse them anyway)
   let versement_Dechet_Ligne_Data: Versement_Dechet_Ligne_Type[] = [];
   if (hasLigneRole) {
-    const versement_Dechet_Ligne_Response = await fetchAllData<Versement_Dechet_Ligne_Type>(`${VERSEMENT_DECHET_FETCH_URL}/${data.numero}/${VERSEMENT_DECHET_LIGNE_CHILD_URL}`, versement_Dechet_Ligne_TableState);
+    const versement_Dechet_Ligne_Response = await fetchAllData<Versement_Dechet_Ligne_Type>(`${VERSEMENT_DECHET_FETCH_URL}/${idToUrl(data.numero)}/${VERSEMENT_DECHET_LIGNE_CHILD_URL}`, versement_Dechet_Ligne_TableState);
     const versement_Dechet_Ligne_Json = await getResponseData<{ data: Versement_Dechet_Ligne_Type[] }>(versement_Dechet_Ligne_Response, 'Impression : versement_Dechet_Ligne');
     versement_Dechet_Ligne_Data = versement_Dechet_Ligne_Json.data;
   }

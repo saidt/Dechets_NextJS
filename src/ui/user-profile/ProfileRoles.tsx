@@ -14,6 +14,7 @@ import useAuth from "@/app/context/UseAuth";
 import { useEffect } from "react";
 import { clientError } from "@/lib/error";
 import { useAppContext } from "@/app/context/AppContext";
+import { idToUrl } from "@/lib/urlId";
 //import { consoleInfo } from "@/lib/log";
 
 const ProfileRoles = () => {
@@ -52,7 +53,7 @@ const ProfileRoles = () => {
         quickSearch: ""
       }
       
-      const response = await fetchAllData<User_Role_Type>(`${USER_FETCH_URL}/${user.id}/${USER_ROLE_CHILD_URL}`, tableState);
+      const response = await fetchAllData<User_Role_Type>(`${USER_FETCH_URL}/${idToUrl(user.id)}/${USER_ROLE_CHILD_URL}`, tableState);
       const result = await response.json();
       //consoleInfo("user getUserRoles result: ", result);
 

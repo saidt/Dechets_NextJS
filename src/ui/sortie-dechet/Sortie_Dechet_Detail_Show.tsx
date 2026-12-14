@@ -13,7 +13,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
 import { Article_Type, ARTICLE_URL } from "@/types/article";
 import Article_List from "../article/Article_List";
@@ -21,6 +21,8 @@ import { SORTIE_DECHET_FETCH_URL } from "@/types/sortie-dechet";
 import { fetch_Article } from "@/fetch/article";
 import { useAppContext } from "@/app/context/AppContext";
 import { handleError } from "@/lib/error";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 // Declared at module level (not inside Sortie_Dechet_Detail_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -33,7 +35,7 @@ const Article_List_Modal = (props: CmListProps<Article_Type>) => (
 
 const Sortie_Dechet_Detail_Show = () => {
   const { addNotification } = useAppContext();
-  const { id, childId } = useParams<{ id: string; childId: string }>();
+  const { id, childId } = useUrlParams<{ id: string; childId: string }>();
 
   //consoleInfo('Sortie_Dechet_Detail_Show id Param: ', id)
   //consoleInfo('Sortie_Dechet_Detail_Show childId Param: ', childId)
@@ -158,7 +160,7 @@ const Sortie_Dechet_Detail_Show = () => {
     <GenericShowPage<Sortie_Dechet_Detail_Type>
       tableName={ SORTIE_DECHET_DETAIL_TABLE_NAME }
       columns={sortie_Dechet_Detail_Columns}
-      apiUrl={`${SORTIE_DECHET_FETCH_URL}/${id}/${SORTIE_DECHET_DETAIL_CHILD_URL}`}
+      apiUrl={`${SORTIE_DECHET_FETCH_URL}/${idToUrl(id)}/${SORTIE_DECHET_DETAIL_CHILD_URL}`}
       entityId={childId}
       isEditMode={edit}
       childUrl="detail"
@@ -222,7 +224,7 @@ const Sortie_Dechet_Detail_Show = () => {
             maxRows="md"
             DataTableComponent={ Article_List_Modal }
             dataTableProps={{ permanentFilter: articlePermanentFilter, initialFilter: article_fk_initialFilter }}
-            followUrl={`${ ARTICLE_URL}/${ sortie_Dechet_Detail.article_code }`}
+            followUrl={`${ ARTICLE_URL}/${idToUrl(sortie_Dechet_Detail.article_code)}`}
             forceOpen={ article_code_forceOpen }
           />
           <MuiTextField

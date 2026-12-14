@@ -14,7 +14,7 @@ import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiNumberField, MuiPKNumberField, MuiSwitch, MuiDatePicker } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 import { getResponseData } from "@/lib/html";
 import { Article_Type, ARTICLE_URL } from "@/types/article";
@@ -30,6 +30,8 @@ import { handleError } from "@/lib/error";
 //import { consoleInfo } from "@/lib/clientLog";
 import useAuth from "@/app/context/UseAuth";
 import { todayUtc } from "@/lib/date-utils";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 // Declared at module level (not inside Client_Dechet_Sld_Ini_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another
@@ -47,7 +49,7 @@ const Client_Dechet_List_Modal = (props: CmListProps<Client_Dechet_Type>) => (
 const Client_Dechet_Sld_Ini_Show = () => {
   const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('Client_Dechet_Sld_Ini_Show idParam: ', id)
   
   const searchParams = useSearchParams();
@@ -320,7 +322,7 @@ const handle_Valide = async() => {
             maxRows="md"
             DataTableComponent={ Article_List_Modal }
             dataTableProps={{ initialFilter: article_initialFilter }}
-            followUrl={`${ ARTICLE_URL}/${ client_Dechet_Sld_Ini.article_code }`}
+            followUrl={`${ ARTICLE_URL}/${idToUrl(client_Dechet_Sld_Ini.article_code)}`}
             forceOpen={ article_code_forceOpen }
           />
           <ReferenceField 
@@ -341,7 +343,7 @@ const handle_Valide = async() => {
             maxRows="md"
             DataTableComponent={ Client_Dechet_List_Modal }
             dataTableProps={{ initialFilter: client_dechet_initialFilter }}
-            followUrl={`${ CLIENT_DECHET_URL}/${ client_Dechet_Sld_Ini.client_code }`}
+            followUrl={`${ CLIENT_DECHET_URL}/${idToUrl(client_Dechet_Sld_Ini.client_code)}`}
             forceOpen={ client_code_forceOpen }
           />
           <MuiDatePicker

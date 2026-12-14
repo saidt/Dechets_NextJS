@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/apiFetch";
 import { TableState } from "@/lib/types";
 import { fetchAllData, fetchData } from "@/lib/fetchData";
 import { NextResponse } from "next/server";
+import { idToUrl } from "@/lib/urlId";
 
 export async function fetch_Client_Dechet_Sld_Ini_List(
   tableState: TableState<Client_Dechet_Sld_Ini_Type>,
@@ -17,7 +18,7 @@ export async function fetch_All_Client_Dechet_Sld_Ini_List(
 }
 
 export async function put_Client_Dechet_Sld_Ini(id: number, data: Partial<Client_Dechet_Sld_Ini_Type> ): Promise<Response> {
-  return await apiFetch(`${CLIENT_DECHET_SLD_INI_FETCH_URL}/${id}`, {
+  return await apiFetch(`${CLIENT_DECHET_SLD_INI_FETCH_URL}/${idToUrl(id)}`, {
     method: "PUT",
     //headers: {'Content-Type': 'application/json' },
     //credentials: 'include',

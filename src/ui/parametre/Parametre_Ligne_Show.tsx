@@ -5,13 +5,15 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { PARAMETRE_FETCH_URL } from "@/types/parametre";
+import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 
 const Parametre_Ligne_Show = () => {
   //const { addNotification } = useAppContext();
 
-  const { id, childId } = useParams<{ id: string; childId: string }>();
+  const { id, childId } = useUrlParams<{ id: string; childId: string }>();
 
   //consoleInfo('Parametre_Ligne_Show masterId Param: ', masterId)
   //consoleInfo('Parametre_Ligne_Show childId Param: ', childId)
@@ -80,7 +82,7 @@ const Parametre_Ligne_Show = () => {
     <GenericShowPage<Parametre_Ligne_Type>
       tableName={ PARAMETRE_LIGNE_TABLE_NAME }
       columns={parametre_Ligne_Columns}
-      apiUrl={`${ PARAMETRE_FETCH_URL }/${id}/${ PARAMETRE_LIGNE_CHILD_URL }`}
+      apiUrl={`${ PARAMETRE_FETCH_URL }/${idToUrl(id)}/${ PARAMETRE_LIGNE_CHILD_URL }`}
       entityId={childId}
       isEditMode={edit}
       childUrl="ligne"

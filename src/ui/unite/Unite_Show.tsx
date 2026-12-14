@@ -5,12 +5,13 @@ import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
 import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useUrlParams } from "@/lib/useUrlParams";
 
 const UniteShowPage = () => {
   //const { addNotification } = useAppContext();
 
-  const { id } = useParams<{ id: string }>();
+  const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('UniteShowPage idParam: ', id)
 
   const searchParams = useSearchParams();
