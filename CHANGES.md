@@ -214,7 +214,6 @@ About 40 commits, 105 files changed.
 ### SQL (SaidT)
 - `sql/Triggers.sql` and `sql/Stored Procs.sql` track the triggers and procedures. Triggers only call procedures (local fast-forward cursors); procedures start with `set nocount on` and raise errors with `throw` (which stops the statement and rolls back the trigger's transaction, unlike `raiserror`).
 - **`d_DateDeb` / `d_DateFin`** no longer build dates as `dd/mm/yyyy` text: the app's connection runs in `us_english` / `mdy` (driver defaults), where they gave "out-of-range value" (day > 12) or a wrong date (day ≤ 12). They are now `cast(cast(@Date as date) as datetime)` and the same day at 23:59:59.
-- **Connection in `dmy`:** the driver (tedious) sent `set dateformat mdy` at every login, so the `dd/mm/yyyy` dates written in SQL (parameter defaults of `STAT_SORTIE_DECHET_TOUS_DETAIL` / `_RESUME`, `IMPORT_IMA_ERP_DECHETS`) failed or gave the wrong date. `src/lib/prisma.ts` now gives every connection `dateFormat: 'dmy'` (the `mssql` ConnectionPool the Prisma adapter creates is replaced with one that adds it; `DATABASE_URL` is parsed as before). `mssql` is now a direct dependency, with a small type declaration (`src/types/mssql.d.ts`). The app's own dates are not affected: Prisma uses typed parameters, and procedure / function parameters are ISO strings (`2026-12-11T10:00:00.000Z`), read the same way in any format. In SQL, don't convert `'2026-12-11'` to `datetime` (read year-day-month in `dmy`): use `'20261211'`, `'2026-12-11T00:00:00'`, or `date` / `datetime2`. An SSMS window uses the login's own settings, not `dmy`.
 
 ---
 
@@ -254,7 +253,7 @@ About 40 commits, 105 files changed.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
 ### Build
-- `npm install`, then `npx prisma generate`, then rebuild. The Excel export needs the new `exceljs` package, and the connection the new direct `mssql` dependency (installed by `npm install` / `npm ci`).
+- `npm install`, then `npx prisma generate`, then rebuild. The Excel export needs the new `exceljs` package (installed by `npm install` / `npm ci`).
 - Approve npm 12's install scripts for Prisma: `npm install-scripts approve prisma @prisma/engines`.
 
 ### What users will notice
