@@ -4,8 +4,8 @@ import type { Borders, Cell, Style } from "exceljs";
 import { Column } from "./types";
 import { formatDate, isDateValue } from "./date-utils";
 
-// Thin grey border on every cell
-const THIN = { style: "thin" as const, color: { argb: "FFA6A6A6" } };
+// Thin black border on every cell
+const THIN = { style: "thin" as const, color: { argb: "FF000000" } };
 const BORDER: Partial<Borders> = { top: THIN, bottom: THIN, left: THIN, right: THIN };
 
 /** Header row: bold, centred, light blue background. */
