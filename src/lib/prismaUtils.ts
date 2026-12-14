@@ -325,7 +325,10 @@ export async function navigateId<T extends object>(
 
   let current: Record<string, any> | null = null;
   if (dir === 'prev' || dir === 'next') {
-    current = await delegate.findUnique({
+    // findFirst, not findUnique: Prisma groups findUnique calls made together ('neighbours'
+    // asks prev and next at once) and matches the rows to them by an exact JavaScript compare,
+    // so a code stored with trailing spaces ('AMIRI     ') was not found. SQL ignores them.
+    current = await delegate.findFirst({
       where: { [idName]: currentId },
       select: { [idName]: true, ...(sortField ? { [sortField]: true } : {}) },
     });
