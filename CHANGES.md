@@ -197,6 +197,7 @@ About 40 commits, 105 files changed.
 - **Lines stay in their parent:** child record routes add the parent's master filter from the address (`<entity>MasterFilter`, in `src/types/<entity>.ts`), never from the browser. The child list routes use the same helper.
 - **Stable order:** every list sorts on its id after the chosen column (`idField` of `tableStateToPrismaQuery`), so equal values (same date) keep the same order in the list and in the navigation.
 - Quick-search columns moved from the list routes to constants (`<ENTITY>_QUICK_SEARCH_COLUMNS` in `src/types/<entity>.ts`), shared by the list and record routes.
+- **Codes with trailing spaces** (for example `'AMIRI          '` in a `varchar`): the current record is read with `findFirst`, not `findUnique`. Prisma groups `findUnique` calls made together (`?nav=neighbours` asks for both neighbours at once) and matches the rows by an exact JavaScript comparison, which the spaces broke: both neighbours came back null. SQL ignores trailing spaces, so the order and filters are unchanged.
 
 ### Fixed filters
 - **`permanentFilter` is part of `TableState`**, sent apart from the column filters (`fetchData`, `httpListParams`) and applied by the server with AND (`tableStateToPrismaQuery`). It was merged into the user's filters before, so on the same column it replaced what the user typed; now the user narrows inside it. `fetchAllData` (print, export) and `addTableStateFilter` keep it.
