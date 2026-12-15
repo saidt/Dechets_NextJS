@@ -1,10 +1,8 @@
 - Internationalization
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Ajouter un état de pointage des sorties déchets pour KarimJ
-- Refresh SORTIE_DECHET_DETAIL after Màj prid détail
-- Exported excel (from sp): bordures toutes les cellules plus prononcé (couleur noire)
+- Refresh SORTIE_DECHET_DETAIL after Màj prix détail
 - Article.Unité from pick list
 - Article.nature from pick list
-- Supprimer ligne child doit retourner au master et non list master
 
 Last commit to imacab: 5efbf77 (5efbf77fe8453563048bc5b024c5265b29ae1d61)
