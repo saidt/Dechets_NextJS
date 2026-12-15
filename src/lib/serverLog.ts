@@ -12,7 +12,8 @@ export function logLevel(level: LogLevel, message: string, error: unknown) {
     return;
   }
 
-  const msg = `${message}: ${String(error)}`
+  // ": error" only when there is one (callers pass '' for a plain message)
+  const msg = error === '' || error === null || error === undefined ? message : `${message}: ${String(error)}`
   
   switch (level) {
     case "debug":

@@ -142,8 +142,8 @@ export async function DELETE(
 
     const response = await httpAction<Reglement_Dechet_Ligne_Type>(() => delete_Reglement_Dechet_Ligne(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Reglement_Dechet_Ligne deleted", {id});
-      await dbLog("info", "Reglement_Dechet_Ligne deleted", {id});
+      serverLocalLog("info", "Reglement_Dechet_Ligne deleted", {id: Number(id)});
+      await dbLog("info", "Reglement_Dechet_Ligne deleted", {id: Number(id)});
     }
     return response;
   }

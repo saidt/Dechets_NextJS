@@ -143,8 +143,8 @@ export async function DELETE(
 
     const response = await httpAction<Client_Dechet_Sld_Ini_Type>(() => delete_Client_Dechet_Sld_Ini(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Client_Dechet_Sld_Ini deleted", {id});
-      await dbLog("info", "Client_Dechet_Sld_Ini deleted", {id});
+      serverLocalLog("info", "Client_Dechet_Sld_Ini deleted", {id: Number(id)});
+      await dbLog("info", "Client_Dechet_Sld_Ini deleted", {id: Number(id)});
     }
     return response;
   }

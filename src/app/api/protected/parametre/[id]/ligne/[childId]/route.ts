@@ -141,8 +141,8 @@ export async function DELETE(
 
     const response = await httpAction<Parametre_Ligne_Type>(() => delete_Parametre_Ligne(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Parametre_Ligne deleted", {id});
-      await dbLog("info", "Parametre_Ligne deleted", {id});
+      serverLocalLog("info", "Parametre_Ligne deleted", {id: Number(id)});
+      await dbLog("info", "Parametre_Ligne deleted", {id: Number(id)});
     }
     return response;
   }

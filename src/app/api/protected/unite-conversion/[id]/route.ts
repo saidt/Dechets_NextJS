@@ -143,8 +143,8 @@ export async function DELETE(
 
     const response = await httpAction<Unite_Conversion_Type>(() => delete_Unite_Conversion(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Unite_Conversion deleted", {id});
-      await dbLog("info", "Unite_Conversion deleted", {id});
+      serverLocalLog("info", "Unite_Conversion deleted", {id: Number(id)});
+      await dbLog("info", "Unite_Conversion deleted", {id: Number(id)});
     }
     return response;
   }
