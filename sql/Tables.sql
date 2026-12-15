@@ -335,8 +335,21 @@ go
 /* Index : IDX_SORTIE_ARTICLE_ARTICLE_CODE                      */
 /*==============================================================*/
 create index IDX_ARTICLE_NATURE on ARTICLE (
-NATURE ASC
+   NATURE ASC
 )
+
+/*==============================================================*/
+/* Index : IDX_ARTICLE_UNITE_STK                                */
+/*==============================================================*/
+create index IDX_ARTICLE_UNITE_STK on ARTICLE (
+	UNITE_STK ASC
+)
+go
+
+alter table ARTICLE
+   add constraint FK_Unite_Article foreign key (UNITE_STK)
+      references DBO.UNITE (CODE)
+go
 
 insert into dbo.ARTICLE
 select * from IMA_ERP.x3.ARTICLE with (nolock)

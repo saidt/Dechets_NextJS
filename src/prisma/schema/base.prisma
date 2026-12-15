@@ -26,6 +26,8 @@ model Article {
   unite_stk String
   nature String
 
+  unite Unite @relation(fields: [unite_stk], references: [code], onUpdate: NoAction, onDelete: NoAction)
+
   article_dechet_coeffs Article_Dechet_Coeff[]
   client_dechet_sld_inis Client_Dechet_Sld_Ini[]
   sortie_dechet_lignes Sortie_Dechet_Ligne[]

@@ -2,6 +2,7 @@ model Unite {
   code        String @id
   designation String
 
+  articles Article[]
   unite_sources       Unite_Conversion[] @relation("UniteSource")
   unite_destinations Unite_Conversion[] @relation("UniteDestination")
   sortie_dechet_lignes Sortie_Dechet_Ligne[]
