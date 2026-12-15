@@ -69,8 +69,9 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Versement_Dechet_Ligne_Type>(() => create_Versement_Dechet_Ligne(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Versement_Dechet_Ligne created", {id: data.data.id});
-      await dbLog("info", "Versement_Dechet_Ligne created", {id: data.data.id});
+      const returnedData = await response.clone().json();
+      serverLocalLog("info", "Versement_Dechet_Ligne created", {id: returnedData.id});
+      await dbLog("info", "Versement_Dechet_Ligne created", {id: returnedData.id});
     }
     return response;
   }

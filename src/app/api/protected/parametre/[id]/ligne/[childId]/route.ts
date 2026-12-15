@@ -68,8 +68,9 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Parametre_Ligne_Type>(() => create_Parametre_Ligne(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Parametre_Ligne created", {id: data.data.id});
-      await dbLog("info", "Parametre_Ligne created", {id: data.data.id});
+      const returnedData = await response.clone().json();
+      serverLocalLog("info", "Parametre_Ligne created", {id: returnedData.id});
+      await dbLog("info", "Parametre_Ligne created", {id: returnedData.id});
     }
     return response;
   }

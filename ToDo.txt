@@ -5,5 +5,6 @@
 - Exported excel (from sp): bordures toutes les cellules plus prononcé (couleur noire)
 - Article.Unité from pick list
 - Article.nature from pick list
+- Supprimer ligne child doit retourner au master et non list master
 
 Last commit to imacab: 5efbf77 (5efbf77fe8453563048bc5b024c5265b29ae1d61)

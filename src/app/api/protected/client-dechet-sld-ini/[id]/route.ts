@@ -70,8 +70,9 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Client_Dechet_Sld_Ini_Type>(() => create_Client_Dechet_Sld_Ini(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Client_Dechet_Sld_Ini created", {id: data.data.id});
-      await dbLog("info", "Client_Dechet_Sld_Ini created", {id: data.data.id});
+      const returnedData = await response.clone().json();
+      serverLocalLog("info", "Client_Dechet_Sld_Ini created", {id: returnedData.id});
+      await dbLog("info", "Client_Dechet_Sld_Ini created", {id: returnedData.id});
     }
     return response;
   }

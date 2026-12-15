@@ -71,8 +71,9 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => create_Envoi_Frs_Dechet(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Envoi_Frs_Dechet created", {id: data.data.id});
-      await dbLog("info", "Envoi_Frs_Dechet created", {id: data.data.id});
+      const returnedData = await response.clone().json();
+      serverLocalLog("info", "Envoi_Frs_Dechet created", {id: returnedData.id});
+      await dbLog("info", "Envoi_Frs_Dechet created", {id: returnedData.id});
     }
     return response;
   }
