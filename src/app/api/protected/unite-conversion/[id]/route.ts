@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Unite_Conversion, delete_Unite_Conversion, read_Unite_Conversion, update_Unite_Conversion, nav_Unite_Conversion } from "@/app/db-data/unite-conversion";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Unite_Conversion_Type, UNITE_CONVERSION_TABLE_NAME, UNITE_CONVERSION_DEFAULT_SORT } from "@/types/unite-conversion";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -71,8 +70,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Unite_Conversion_Type>(() => create_Unite_Conversion(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Unite_Conversion created", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Unite_Conversion created", {id: data.data.id});
       await dbLog("info", "Unite_Conversion created", {id: data.data.id});
     }
     return response;
@@ -103,8 +101,7 @@ export async function PUT(
     const response = await httpAction<Unite_Conversion_Type>(() => update_Unite_Conversion(data.data))
     //consoleInfo('unite_Conversion api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Unite_Conversion updated", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Unite_Conversion updated", {id: data.data.id});
       await dbLog("info", "Unite_Conversion updated", {id: data.data.id});
     }
     return response;
@@ -145,8 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Unite_Conversion_Type>(() => delete_Unite_Conversion(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Unite_Conversion deleted", cookieHeader, {id});
+      serverLocalLog("info", "Unite_Conversion deleted", {id});
       await dbLog("info", "Unite_Conversion deleted", {id});
     }
     return response;

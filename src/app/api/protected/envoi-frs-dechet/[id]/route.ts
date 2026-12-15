@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Envoi_Frs_Dechet, delete_Envoi_Frs_Dechet, read_Envoi_Frs_Dechet, update_Envoi_Frs_Dechet, nav_Envoi_Frs_Dechet } from "@/app/db-data/envoi-frs-dechet";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Envoi_Frs_Dechet_Type, ENVOI_FRS_DECHET_TABLE_NAME, ENVOI_FRS_DECHET_DEFAULT_SORT } from "@/types/envoi-frs-dechet";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -72,8 +71,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => create_Envoi_Frs_Dechet(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Envoi_Frs_Dechet created", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Envoi_Frs_Dechet created", {id: data.data.id});
       await dbLog("info", "Envoi_Frs_Dechet created", {id: data.data.id});
     }
     return response;
@@ -104,8 +102,7 @@ export async function PUT(
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => update_Envoi_Frs_Dechet(data.data))
     //consoleDebug('envoi_Frs_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Envoi_Frs_Dechet updated", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Envoi_Frs_Dechet updated", {id: data.data.id});
       await dbLog("info", "Envoi_Frs_Dechet updated", {id: data.data.id});
     }
     return response;
@@ -146,8 +143,7 @@ export async function DELETE(
 
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => delete_Envoi_Frs_Dechet(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Envoi_Frs_Dechet deleted", cookieHeader, {id});
+      serverLocalLog("info", "Envoi_Frs_Dechet deleted", {id});
       await dbLog("info", "Envoi_Frs_Dechet deleted", {id});
     }
     return response;

@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Parametre_Ligne, delete_Parametre_Ligne, read_Parametre_Ligne, update_Parametre_Ligne, nav_Parametre_Ligne } from "@/app/db-data/parametre-ligne";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME, PARAMETRE_LIGNE_DEFAULT_SORT, parametreLigneMasterFilter } from "@/types/parametre-ligne";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -69,8 +68,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Parametre_Ligne_Type>(() => create_Parametre_Ligne(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Parametre_Ligne created", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Parametre_Ligne created", {id: data.data.id});
       await dbLog("info", "Parametre_Ligne created", {id: data.data.id});
     }
     return response;
@@ -101,8 +99,7 @@ export async function PUT(
     const response = await httpAction<Parametre_Ligne_Type>(() => update_Parametre_Ligne(data.data))
     //consoleInfo('parametre_Ligne api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Parametre_Ligne updated", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Parametre_Ligne updated", {id: data.data.id});
       await dbLog("info", "Parametre_Ligne updated", {id: data.data.id});
     }
     return response;
@@ -143,8 +140,7 @@ export async function DELETE(
 
     const response = await httpAction<Parametre_Ligne_Type>(() => delete_Parametre_Ligne(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Parametre_Ligne deleted", cookieHeader, {id});
+      serverLocalLog("info", "Parametre_Ligne deleted", {id});
       await dbLog("info", "Parametre_Ligne deleted", {id});
     }
     return response;

@@ -1,7 +1,7 @@
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { RedirectType } from "next/navigation";
 import { getAllCookies } from "./html";
-import { localLog } from "@/components/logger/localLog";
+import { clientLocalLog } from "@/components/logger/clientLocalLog";
 import { AlertColor } from "@mui/material";
 
 export function serverError(
@@ -32,7 +32,7 @@ export const handleError = (
   const allCookies = getAllCookies();
 
   // Log full error (for debugging / monitoring)
-  localLog("error", String(error), allCookies, {});
+  clientLocalLog("error", String(error), allCookies, {});
 
   // Extract readable error message
   const message =

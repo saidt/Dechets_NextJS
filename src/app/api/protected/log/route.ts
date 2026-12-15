@@ -1,4 +1,5 @@
-import { logDebug, logError, logInfo, logWarn } from "@/lib/serverLog";
+import { logError } from "@/lib/serverLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { HttpStatus } from "@/types/http";
 import { NextRequest, NextResponse } from "next/server";
 import { checkLoggedIn } from "@/lib/auth-lib";
@@ -30,23 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const logMessage = context
-      ? `${message} | context=${JSON.stringify(context)}`
-      : message;
-
-    switch (level) {
-      case "debug":
-        logDebug(logMessage, '');
-        break;
-      case "warn":
-        logWarn(logMessage, '');
-        break;
-      case "error":
-        logError(logMessage, '');
-        break;
-      default:
-        logInfo(logMessage, '');
-    }
+    serverLocalLog(level, message, context);
 
     return NextResponse.json({ ok: true });
   }

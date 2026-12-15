@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dechet_Ligne, read_Sortie_Dechet_Ligne, update_Sortie_Dechet_Ligne } from "@/app/db-data/sortie-dechet-ligne";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { SORTIE_DECHET_LIGNE_DEFAULT_SORT, Sortie_Dechet_Ligne_Type, SORTIE_DECHET_LIGNE_TABLE_NAME, sortieDechetLigneMasterFilter } from "@/types/sortie-dechet-ligne";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -70,8 +69,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => create_Sortie_Dechet_Ligne(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet_Ligne created", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Sortie_Dechet_Ligne created", {id: data.data.id});
       await dbLog("info", "Sortie_Dechet_Ligne created", {id: data.data.id});
     }
     return response;
@@ -102,8 +100,7 @@ export async function PUT(
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => update_Sortie_Dechet_Ligne(data.data))
     //consoleInfo('sortie_Dechet_Ligne api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet_Ligne updated", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Sortie_Dechet_Ligne updated", {id: data.data.id});
       await dbLog("info", "Sortie_Dechet_Ligne updated", {id: data.data.id});
     }
     return response;
@@ -144,8 +141,7 @@ export async function DELETE(
 
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => delete_Sortie_Dechet_Ligne(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet_Ligne deleted", cookieHeader, {id});
+      serverLocalLog("info", "Sortie_Dechet_Ligne deleted", {id});
       await dbLog("info", "Sortie_Dechet_Ligne deleted", {id});
     }
     return response;

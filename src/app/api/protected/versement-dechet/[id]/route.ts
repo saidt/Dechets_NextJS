@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Versement_Dechet, delete_Versement_Dechet, read_Versement_Dechet, update_Versement_Dechet, nav_Versement_Dechet } from "@/app/db-data/versement-dechet";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME, VERSEMENT_DECHET_DEFAULT_SORT } from "@/types/versement-dechet";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -71,8 +70,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Versement_Dechet_Type>(() => create_Versement_Dechet(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Versement_Dechet created", cookieHeader, {id: data.data.numero});
+      serverLocalLog("info", "Versement_Dechet created", {id: data.data.numero});
       await dbLog("info", "Versement_Dechet created", {id: data.data.numero});
     }
     return response;
@@ -103,8 +101,7 @@ export async function PUT(
     const response = await httpAction<Versement_Dechet_Type>(() => update_Versement_Dechet(data.data))
     //consoleInfo('versement_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Versement_Dechet updated", cookieHeader, {id: data.data.numero});
+      serverLocalLog("info", "Versement_Dechet updated", {id: data.data.numero});
       await dbLog("info", "Versement_Dechet updated", {id: data.data.numero});
     }
     return response;
@@ -145,8 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Versement_Dechet_Type>(() => delete_Versement_Dechet(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Versement_Dechet deleted", cookieHeader, {id});
+      serverLocalLog("info", "Versement_Dechet deleted", {id});
       await dbLog("info", "Versement_Dechet deleted", {id});
     }
     return response;

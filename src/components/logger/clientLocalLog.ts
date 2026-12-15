@@ -1,7 +1,7 @@
 import { consoleError } from "@/lib/clientLog";
 import { LogLevel } from "@/types/log";
 
-export async function localLog(
+export async function clientLocalLog(
   level: LogLevel,
   message: string,
   cookieHeader: string,
@@ -20,6 +20,6 @@ export async function localLog(
   }
   catch {
     // never throw from logging
-    consoleError('localLog fetch api error !')
+    consoleError('clientLocalLog fetch api error !')
   }
 }

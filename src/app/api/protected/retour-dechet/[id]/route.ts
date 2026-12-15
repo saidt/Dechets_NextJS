@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Retour_Dechet, delete_Retour_Dechet, read_Retour_Dechet, update_Retour_Dechet, nav_Retour_Dechet } from "@/app/db-data/retour-dechet";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Retour_Dechet_Type, RETOUR_DECHET_TABLE_NAME, RETOUR_DECHET_DEFAULT_SORT } from "@/types/retour-dechet";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -69,8 +68,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Retour_Dechet_Type>(() => create_Retour_Dechet(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Retour_Dechet created", cookieHeader, {id: data.data.numero});
+      serverLocalLog("info", "Retour_Dechet created", {id: data.data.numero});
       await dbLog("info", "Retour_Dechet created", {id: data.data.numero});
     }
     return response;
@@ -101,8 +99,7 @@ export async function PUT(
     const response = await httpAction<Retour_Dechet_Type>(() => update_Retour_Dechet(data.data))
     //consoleInfo('retour_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Retour_Dechet updated", cookieHeader, {id: data.data.numero});
+      serverLocalLog("info", "Retour_Dechet updated", {id: data.data.numero});
       await dbLog("info", "Retour_Dechet updated", {id: data.data.numero});
     }
     return response;
@@ -143,8 +140,7 @@ export async function DELETE(
 
     const response = await httpAction<Retour_Dechet_Type>(() => delete_Retour_Dechet(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Retour_Dechet deleted", cookieHeader, {id});
+      serverLocalLog("info", "Retour_Dechet deleted", {id});
       await dbLog("info", "Retour_Dechet deleted", {id});
     }
     return response;

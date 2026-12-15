@@ -1,6 +1,6 @@
 import { USER_FETCH_URL, User_Type } from "@/types/user";
 import { getAllCookies, getResponseJson } from "./html";
-import { localLog } from "@/components/logger/localLog";
+import { clientLocalLog } from "@/components/logger/clientLocalLog";
 import { USER_ROLE_CHILD_URL, User_Role_Type } from "@/types/user-role";
 import { TableState } from "./types";
 import { fetchAllData } from "./fetchData";
@@ -21,7 +21,7 @@ export const getUser = async(id: string) : Promise<User_Type> => {
   }
   catch (err: unknown) {
     const allCookies = getAllCookies();
-    localLog("error", `getUSer user: ${String(err)}`, allCookies, {});
+    clientLocalLog("error", `getUSer user: ${String(err)}`, allCookies, {});
     // The caller (AuthContext.refreshAuth) shows the message
     throw err instanceof Error ? err : new Error(String(err))
   }
@@ -50,7 +50,7 @@ export const getUserRoles = async(id: string) : Promise< string[]> => {
   }
   catch (err: unknown) {
     const allCookies = getAllCookies();
-    localLog("error", `Fetch user roles: ${String(err)}`, allCookies, {});
+    clientLocalLog("error", `Fetch user roles: ${String(err)}`, allCookies, {});
     throw err instanceof Error ? err : new Error(String(err))
   }
 }

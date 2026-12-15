@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Parametre, delete_Parametre, read_Parametre, update_Parametre, nav_Parametre } from "@/app/db-data/parametre";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Parametre_Type, PARAMETRE_TABLE_NAME, PARAMETRE_DEFAULT_SORT } from "@/types/parametre";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -68,8 +67,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Parametre_Type>(() => create_Parametre(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Parametre created", cookieHeader, {id: data.data.rubrique});
+      serverLocalLog("info", "Parametre created", {id: data.data.rubrique});
       await dbLog("info", "Parametre created", {id: data.data.rubrique});
     }
     return response;
@@ -100,8 +98,7 @@ export async function PUT(
     const response = await httpAction<Parametre_Type>(() => update_Parametre(data.data))
     //consoleInfo('parametre api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Parametre updated", cookieHeader, {id: data.data.rubrique});
+      serverLocalLog("info", "Parametre updated", {id: data.data.rubrique});
       await dbLog("info", "Parametre updated", {id: data.data.rubrique});
     }
     return response;
@@ -142,8 +139,7 @@ export async function DELETE(
 
     const response = await httpAction<Parametre_Type>(() => delete_Parametre(id))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Parametre deleted", cookieHeader, {id});
+      serverLocalLog("info", "Parametre deleted", {id});
       await dbLog("info", "Parametre deleted", {id});
     }
     return response;

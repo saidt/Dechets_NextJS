@@ -3,7 +3,7 @@
 import { createContext, useEffect, ReactNode, useState } from "react";
 import { useSession } from "next-auth/react";
 import { User_Type } from "@/types/user";
-import { localLog } from "@/components/logger/localLog";
+import { clientLocalLog } from "@/components/logger/clientLocalLog";
 import { getUser, getUserRoles } from "@/lib/user";
 //import { consoleInfo } from "@/lib/clientLog";
 import { getAllCookies } from "@/lib/html";
@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     catch (err: unknown) {
       const allCookies = getAllCookies()
       const errStr = `refreshAuth: ${String(err)}`
-      localLog("error", errStr, allCookies, {});
+      clientLocalLog("error", errStr, allCookies, {});
       setUserError(new Error(errStr));
       clientError('refreshAuth', err, pathName, router)
     }
@@ -124,7 +124,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } 
         catch (err: unknown) {
           const errStr = `Fetch User: ${String(err)}`
-          localLog("error", errStr, allCookies, {});
+          clientLocalLog("error", errStr, allCookies, {});
           setUserError(new Error(errStr));
           clientError('refreshAuth', err, pathName, router)
         }

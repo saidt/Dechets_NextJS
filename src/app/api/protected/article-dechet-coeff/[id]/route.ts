@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Article_Dechet_Coeff, delete_Article_Dechet_Coeff, read_Article_Dechet_Coeff, update_Article_Dechet_Coeff, nav_Article_Dechet_Coeff } from "@/app/db-data/article-dechet-coeff";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Article_Dechet_Coeff_Type, ARTICLE_DECHET_COEFF_TABLE_NAME, ARTICLE_DECHET_COEFF_DEFAULT_SORT } from "@/types/article-dechet-coeff";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -68,8 +67,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Article_Dechet_Coeff_Type>(() => create_Article_Dechet_Coeff(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Article_Dechet_Coeff created", cookieHeader, {id: data.data.article_code});
+      serverLocalLog("info", "Article_Dechet_Coeff created", {id: data.data.article_code});
       await dbLog("info", "Article_Dechet_Coeff created", {id: data.data.article_code});
     }
     return response;
@@ -100,8 +98,7 @@ export async function PUT(
     const response = await httpAction<Article_Dechet_Coeff_Type>(() => update_Article_Dechet_Coeff(data.data))
     //consoleInfo('article_Dechet_Coeff api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Article_Dechet_Coeff updated", cookieHeader, {id: data.data.article_code});
+      serverLocalLog("info", "Article_Dechet_Coeff updated", {id: data.data.article_code});
       await dbLog("info", "Article_Dechet_Coeff updated", {id: data.data.article_code});
     }
     return response;
@@ -142,8 +139,7 @@ export async function DELETE(
 
     const response = await httpAction<Article_Dechet_Coeff_Type>(() => delete_Article_Dechet_Coeff(id))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Article_Dechet_Coeff deleted", cookieHeader, {id});
+      serverLocalLog("info", "Article_Dechet_Coeff deleted", {id});
       await dbLog("info", "Article_Dechet_Coeff deleted", {id});
     }
     return response;

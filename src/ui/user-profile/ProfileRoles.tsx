@@ -8,7 +8,7 @@ import { USER_ROLE_CHILD_URL, user_Role_Columns, User_Role_Type, USER_ROLE_DEFAU
 import { useSession } from "next-auth/react";
 import { USER_FETCH_URL } from "@/types/user";
 import { fetchAllData } from "@/lib/fetchData";
-import { localLog } from "@/components/logger/localLog";
+import { clientLocalLog } from "@/components/logger/clientLocalLog";
 import { useRouter } from "next/navigation";
 import useAuth from "@/app/context/UseAuth";
 import { useEffect } from "react";
@@ -66,7 +66,7 @@ const ProfileRoles = () => {
     catch (err: unknown) {
       // Logged here; GenericMemListPage shows the message
       const allCookies = getAllCookies();
-      localLog("error", `Fetch user roles: ${String(err)}`, allCookies, {});
+      clientLocalLog("error", `Fetch user roles: ${String(err)}`, allCookies, {});
       throw err instanceof Error ? err : new Error(String(err))
     }
   }

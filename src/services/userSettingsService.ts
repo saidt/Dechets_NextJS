@@ -1,6 +1,6 @@
 "use client";
 
-import { localLog } from "@/components/logger/localLog";
+import { clientLocalLog } from "@/components/logger/clientLocalLog";
 import { getAllCookies } from "@/lib/html";
 import { removeEmptyValues } from "@/lib/lib";
 import { TableState } from "@/lib/types";
@@ -20,7 +20,7 @@ const getSettings = <T extends Record<string, any>>(userId: string, tableName: s
   }
   catch {
     const allCookies = getAllCookies();
-    localLog("error", "Parse user settings from localStorage", allCookies, {});
+    clientLocalLog("error", "Parse user settings from localStorage", allCookies, {});
     return {};
   }
 };
@@ -35,7 +35,7 @@ const saveSettings = <T extends Record<string, any>>(userId: string, tableName: 
   }
   catch {
     const allCookies = getAllCookies();
-    localLog("error", "Save user settings to localStorage", allCookies, {});
+    clientLocalLog("error", "Save user settings to localStorage", allCookies, {});
   }
 };
 
@@ -45,7 +45,7 @@ const deleteSettings = (userId: string, tableName: string): void => {
   }
   catch {
     const allCookies = getAllCookies();
-    localLog("error", "Delete user settings to localStorage", allCookies, {});
+    clientLocalLog("error", "Delete user settings to localStorage", allCookies, {});
   }
 };
 

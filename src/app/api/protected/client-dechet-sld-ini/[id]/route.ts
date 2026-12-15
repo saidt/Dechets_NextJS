@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Client_Dechet_Sld_Ini, delete_Client_Dechet_Sld_Ini, read_Client_Dechet_Sld_Ini, update_Client_Dechet_Sld_Ini, nav_Client_Dechet_Sld_Ini } from "@/app/db-data/client-dechet-sld-ini";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Client_Dechet_Sld_Ini_Type, CLIENT_DECHET_SLD_INI_TABLE_NAME, CLIENT_DECHET_SLD_INI_DEFAULT_SORT } from "@/types/client-dechet-sld-ini";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -71,8 +70,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Client_Dechet_Sld_Ini_Type>(() => create_Client_Dechet_Sld_Ini(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Client_Dechet_Sld_Ini created", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Client_Dechet_Sld_Ini created", {id: data.data.id});
       await dbLog("info", "Client_Dechet_Sld_Ini created", {id: data.data.id});
     }
     return response;
@@ -103,8 +101,7 @@ export async function PUT(
     const response = await httpAction<Client_Dechet_Sld_Ini_Type>(() => update_Client_Dechet_Sld_Ini(data.data))
     //consoleInfo('client_Dechet_Sld_Ini api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Client_Dechet_Sld_Ini updated", cookieHeader, {id: data.data.id});
+      serverLocalLog("info", "Client_Dechet_Sld_Ini updated", {id: data.data.id});
       await dbLog("info", "Client_Dechet_Sld_Ini updated", {id: data.data.id});
     }
     return response;
@@ -145,8 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Client_Dechet_Sld_Ini_Type>(() => delete_Client_Dechet_Sld_Ini(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Client_Dechet_Sld_Ini deleted", cookieHeader, {id});
+      serverLocalLog("info", "Client_Dechet_Sld_Ini deleted", {id});
       await dbLog("info", "Client_Dechet_Sld_Ini deleted", {id});
     }
     return response;

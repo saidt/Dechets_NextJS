@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Sortie_Dechet, delete_Sortie_Dechet, nav_Sortie_Dechet, read_Sortie_Dechet, update_Sortie_Dechet } from "@/app/db-data/sortie-dechet";
-import { localLog } from "@/components/logger/localLog";
+import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { SORTIE_DECHET_DEFAULT_SORT, Sortie_Dechet_Type, SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";
-import { cookies } from "next/headers";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
@@ -69,8 +68,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Sortie_Dechet_Type>(() => create_Sortie_Dechet(data.data))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet created", cookieHeader, {id: data.data.numero});
+      serverLocalLog("info", "Sortie_Dechet created", {id: data.data.numero});
       await dbLog("info", "Sortie_Dechet created", {id: data.data.numero});
     }
     return response;
@@ -101,8 +99,7 @@ export async function PUT(
     const response = await httpAction<Sortie_Dechet_Type>(() => update_Sortie_Dechet(data.data))
     //consoleInfo('sortie_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet updated", cookieHeader, {id: data.data.numero});
+      serverLocalLog("info", "Sortie_Dechet updated", {id: data.data.numero});
       await dbLog("info", "Sortie_Dechet updated", {id: data.data.numero});
     }
     return response;
@@ -143,8 +140,7 @@ export async function DELETE(
 
     const response = await httpAction<Sortie_Dechet_Type>(() => delete_Sortie_Dechet(Number(id)))
     if (response.ok) {
-      const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet deleted", cookieHeader, {id});
+      serverLocalLog("info", "Sortie_Dechet deleted", {id});
       await dbLog("info", "Sortie_Dechet deleted", {id});
     }
     return response;
