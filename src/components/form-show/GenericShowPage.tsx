@@ -392,7 +392,6 @@ export function GenericShowPage<T extends Record<string, any>>({
       deleteData ? await deleteData(entityId) : await internalDeleteData(entityId);
       addNotification("Entity deleted", "success");
       router.back();
-      childUrl && router.back()
     } 
     catch (err: unknown) {
       handleError('Entity delete failed', err, addNotification)

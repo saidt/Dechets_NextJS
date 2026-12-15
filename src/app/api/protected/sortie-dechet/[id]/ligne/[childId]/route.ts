@@ -8,6 +8,7 @@ import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
+import { consoleInfo } from "@/lib/clientLog";
 //import { consoleInfo } from "@/lib/log";
 
 export async function GET(
@@ -70,9 +71,10 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => create_Sortie_Dechet_Ligne(data.data))
     if (response.ok) {
+      const returnedData = await response.clone().json();
       const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet_Ligne created", cookieHeader, {id: data.data.id});
-      await dbLog("info", "Sortie_Dechet_Ligne created", {id: data.data.id});
+      localLog("info", "Sortie_Dechet_Ligne created", cookieHeader, {id: returnedData.id});
+      await dbLog("info", "Sortie_Dechet_Ligne created", {id: returnedData.id});
     }
     return response;
   }

@@ -71,9 +71,10 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Unite_Conversion_Type>(() => create_Unite_Conversion(data.data))
     if (response.ok) {
+      const returnedData = await response.clone().json();
       const cookieHeader = (await cookies()).toString();
-      localLog("info", "Unite_Conversion created", cookieHeader, {id: data.data.id});
-      await dbLog("info", "Unite_Conversion created", {id: data.data.id});
+      localLog("info", "Unite_Conversion created", cookieHeader, {id: returnedData.id});
+      await dbLog("info", "Unite_Conversioncreated", {id: returnedData.id});
     }
     return response;
   }

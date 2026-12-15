@@ -70,9 +70,10 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Sortie_Dechet_Detail_Type>(() => create_Sortie_Dechet_Detail(data.data))
     if (response.ok) {
+      const returnedData = await response.clone().json();
       const cookieHeader = (await cookies()).toString();
-      localLog("info", "Sortie_Dechet_Detail created", cookieHeader, {id: data.data.id});
-      await dbLog("info", "Sortie_Dechet_Detail created", {id: data.data.id});
+      localLog("info", "Sortie_Dechet_Detail created", cookieHeader, {id: returnedData.id});
+      await dbLog("info", "Sortie_Dechet_Detailcreated", {id: returnedData.id});
     }
     return response;
   }
