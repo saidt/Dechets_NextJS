@@ -192,7 +192,7 @@ About 40 commits, 105 files changed.
 ### Record navigation
 - **First / Previous / Next / Last on every show page** (Browse mode), through the list the record was opened from, with its sort, column filters, quick search and fixed filter: articles, article coefficients, clients, client opening balances, supplier shipments, parameters and their lines, periods, weighings, payments, returns, deposits and their lines, sorties and their lines and details, units and unit conversions.
 - **Sky-blue buttons** (`NAV_BUTTON_COLOR`, `#0EA5E9`, `ActionButtons.tsx`). On the first record, First and Previous are disabled; on the last one, Next and Last. The page asks `?nav=neighbours` (`{ prev, next }`) when the record is shown and on Refresh.
-- **From the current record, on the server:** the page sends the list's state to the record's own route, `GET <api>/<id>?nav=first|prev|next|last`, which answers `{ id }`; the page then shows it (`router.replace`, so Back returns to the list; string ids such as codes are URL-encoded). The server reads the current record's id and sort value and finds the next one with one Prisma query, so records added, changed or deleted meanwhile are taken into account. At either end: "Premier" / "Dernier enregistrement".
+- **From the current record, on the server:** the page sends the list's state to the record's own route, `GET <api>/<id>?nav=first|prev|next|last`, which answers `{ id }`; the page then shows it (`router.replace`, so Back returns to the list; ids go through `idToUrl`, see Ids in addresses). The server reads the current record's id and sort value and finds the next one with one Prisma query, so records added, changed or deleted meanwhile are taken into account. At either end: "Premier" / "Dernier enregistrement".
 - **Shared code:** `navigate()` (`src/lib/prismaUtils.ts`), `httpNav()` (`src/types/http.ts`), the `NavRequest` / `NavResult` types (`src/lib/types.ts`). Each table has a `nav_<Entity>` function in `db-data` and the `httpNav` call in its record route. `GenericShowPage` always shows the buttons (no prop).
 - **Lines stay in their parent:** child record routes add the parent's master filter from the address (`<entity>MasterFilter`, in `src/types/<entity>.ts`), never from the browser. The child list routes use the same helper.
 - **Stable order:** every list sorts on its id after the chosen column (`idField` of `tableStateToPrismaQuery`), so equal values (same date) keep the same order in the list and in the navigation.
@@ -215,6 +215,17 @@ About 40 commits, 105 files changed.
 ### SQL (SaidT)
 - `sql/Triggers.sql` and `sql/Stored Procs.sql` track the triggers and procedures. Triggers only call procedures (local fast-forward cursors); procedures start with `set nocount on` and raise errors with `throw` (which stops the statement and rolls back the trigger's transaction, unlike `raiserror`).
 - **`d_DateDeb` / `d_DateFin`** no longer build dates as `dd/mm/yyyy` text: the app's connection runs in `us_english` / `mdy` (driver defaults), where they gave "out-of-range value" (day > 12) or a wrong date (day ≤ 12). They are now `cast(cast(@Date as date) as datetime)` and the same day at 23:59:59.
+
+### Ids in addresses
+- **Encoded, decoded once, trailing spaces trimmed** (`src/lib/urlId.ts`): `idToUrl(id)` removes trailing spaces (SQL Server returns padded codes such as `'AMIRI          '` but ignores the spaces when comparing), then encodes (`HVU0-75W/C` → `HVU0-75W%2FC`); `idFromUrl` decodes. Pages read their ids with `useUrlParams()` (`src/lib/useUrlParams.ts`): `useParams()` leaves them encoded, while the API routes get them decoded by Next.js.
+- `idToUrl` is used wherever an id goes into an address: `src/fetch/*`, the child pages' `apiUrl`, prints, `GenericShowPage` (read, save, delete, navigation, address after a creation), list show / edit links, "last viewed", and the links to related records.
+- **Navigation:** the current record is read with `findFirst`, not `findUnique`. Prisma groups `findUnique` calls made together (`?nav=neighbours`) and matches the rows by an exact JavaScript comparison, which trailing spaces broke.
+
+### Logging
+- **`serverLocalLog`** (`src/components/logger/serverLocalLog.ts`) for API routes: writes the line with `logLevel` directly. Routes called `/api/protected/log` with `fetch` before: a relative address fails on the server, and a call from the server with the user's cookie comes from another IP and user agent, so the session check revoked the session. `/api/protected/log` uses it too.
+- **`clientLocalLog`** (the former `localLog`) for browser code only: `fetch('/api/protected/log')`.
+- Lines read `Sortie_Dechet_Ligne deleted | context={"id":4724}` (context as JSON): no trailing `": "` when there is no error (`logLevel`), and numeric ids logged as numbers on delete, as on create.
+- Checked: no server logger reaches browser code, no browser logger or `apiFetch` reaches server code, and no API route calls an API route.
 
 ---
 
