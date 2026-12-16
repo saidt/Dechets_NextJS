@@ -14,7 +14,7 @@
 ## 2. Sessions
 - **Database session check** on every page and API call (`checkSession()` in `src/lib/auth-lib.ts`), used by `proxy.ts` and the API routes. The open `/api/session` route is removed.
 - **Fixed lifetime:** 1 day after login (`SESSION_MAX_AGE_HOURS`, set in `.env`), whatever the activity.
-- **Bound to the browser and IP address:** a change of either one ends the session and writes a `LOG` entry ("Session revoked: …"). `TRUSTED_PROXY_COUNT` sets how the client IP is read behind a reverse proxy (`src/lib/client-info.ts`).
+- **Bound to the browser and IP address:** a change of either one ends the session and writes a `LOG` entry ("Session revoked: …"). The client IP is the last entry of `X-Forwarded-For`, which is right with no proxy or one reverse proxy (`src/lib/client-info.ts`).
 - **Only a SHA-256 of the session ID** is stored in `SESSION.SESSION_TOKEN`. The clear ID only exists in the encrypted cookie.
 - **Profile › "Sessions" tab:** your active sessions, terminate one, or "Terminer les autres sessions".
 - **Admin › "Sessions actives"** (role `dbo.SESSION.ADMIN`): all users' sessions, terminate any of them.
@@ -259,7 +259,7 @@ About 40 commits, 105 files changed.
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
 - **`NEXTAUTH_SECRET`** must be the same as the one used for the hashes. Changing it invalidates every password.
-- **`TRUSTED_PROXY_COUNT`:** the number of reverse proxies in front of Next.js, for example `1` behind a Kubernetes Ingress. Behind Kubernetes, also set `externalTrafficPolicy: Local` on the Ingress controller's Service, or IP changes will log users out.
+- **Client IP behind proxies:** the app reads the last entry of `X-Forwarded-For`, so it expects at most one reverse proxy (for example a Kubernetes Ingress); behind two or more, it would read a proxy's address. Behind Kubernetes, also set `externalTrafficPolicy: Local` on the Ingress controller's Service, or IP changes will log users out.
 - **`NEXTAUTH_URL`:** set it to the public HTTPS address (for example `https://<production host>`). Logout no longer depends on it, but NextAuth still uses it for its own addresses and to mark the session cookie `Secure`; once set, the cookie name changes and everyone logs in once again.
 - **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build (the `Dockerfile` passes them as build arguments: leave them empty): their values end up in the JavaScript sent to browsers.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.

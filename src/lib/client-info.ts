@@ -11,12 +11,12 @@ const USER_AGENT_MAX_LENGTH = 500; // Session.USER_AGENT column size
  * Browser (User-Agent) and IP address of the current request, used to bind a
  * session to the browser and network it was created from. Server only.
  *
- * IP address: Next.js puts the socket address in X-Forwarded-For only when the
- * header is absent, and each reverse proxy appends the address it received the
- * request from. The client IP is the entry that
- * the outermost trusted proxy appended. With no proxy (0), a client could send
- * its own X-Forwarded-For value, so the IP check can only be trusted when a
- * reverse proxy in front of Next.js sets or appends that header.
+ * IP address: the last entry of X-Forwarded-For. Next.js puts the socket address
+ * there when the header is absent, and a reverse proxy (IIS, nginx, Ingress...)
+ * appends the address it received the request from, so the last entry is the
+ * client with no proxy or one proxy. Behind two or more proxies it would be a
+ * proxy's address. With no proxy, a client could send its own X-Forwarded-For
+ * value, so the IP check can only be trusted behind a reverse proxy.
  */
 export async function getClientInfo(): Promise<ClientInfo> {
   const h = await headers();
@@ -27,8 +27,7 @@ export async function getClientInfo(): Promise<ClientInfo> {
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean);
-  const trustedProxies = 1;
-  const raw = forwarded.length > 0 ? forwarded[Math.max(0, forwarded.length - trustedProxies)] : '';
+  const raw = forwarded.at(-1) ?? '';
 
   return { userAgent, ip: normalizeIp(raw) };
 }
