@@ -15,16 +15,13 @@ import { fetchPeriode, PeriodeResultType } from "@/lib/periode";
 import { handleError } from "@/lib/error";
 import { useAppContext } from "@/app/context/AppContext";
 import { useUrlParams } from "@/lib/useUrlParams";
+import { idToUrl } from "@/lib/urlId";
 import { CmListProps, Filter, Mode } from "@/lib/types";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
 import { Unite_Type, UNITE_URL } from "@/types/unite";
 import Unite_List from "@/ui/unite/Unite_List";
 import { fetch_Unite } from "@/fetch/unite";
-import { MenuItem } from "@mui/material";
-import { fetch_All_Parametre_Ligne_List } from "@/fetch/parametre-ligne";
 import { getResponseData } from "@/lib/html";
-import { MAX_ALL_DATA_SIZE } from "@/lib/consts";
-import { Parametre_Ligne_Type } from "@/types/parametre-ligne";
 import { useParametreLigneItems } from "@/components/form-show/ParametreLigneItems";
 
 const Unite_List_Modal = (props: CmListProps<Unite_Type>) => (
@@ -158,25 +155,6 @@ const Article_Show = () => {
     code: String(article.unite_stk ?? '')
   };
 
-  const [natures, setNatures] = useState<Parametre_Ligne_Type[]>([]);
-
-  useEffect(() => {
-    async function load_Natures() {
-      try {
-        const response = await fetch_All_Parametre_Ligne_List(
-          { page: 0, pageSize: MAX_ALL_DATA_SIZE, sort: { field: 'code', direction: 'asc' }, filter: {}, quickSearch: '' },
-          'ART_NATURE'
-        );
-        const json = await getResponseData<{ data: Parametre_Ligne_Type[] }>(response, 'Natures article');
-        setNatures(json.data);
-      }
-      catch (err) {
-        handleError('Natures article', err, addNotification);
-      }
-    }
-    load_Natures();
-  }, []);
-
   const handle_Stat_Un_Detail = () => {
     setSpName("dbo.STAT_SORTIE_DECHET_ARTICLE_UN_DETAIL")
     setPeriodeOpen(true)
@@ -296,7 +274,7 @@ const Article_Show = () => {
               maxRows="md"
               DataTableComponent={ Unite_List_Modal }
               dataTableProps={ { initialFilter: unite_initialFilter } }
-              followUrl={`${ UNITE_URL }/${ article.unite_stk }`}
+              followUrl={`${ UNITE_URL }/${ idToUrl(article.unite_stk) }`}
               forceOpen={ unite_stk_forceOpen }
             />
             <MuiSelect
