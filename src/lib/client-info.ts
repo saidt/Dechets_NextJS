@@ -13,8 +13,7 @@ const USER_AGENT_MAX_LENGTH = 500; // Session.USER_AGENT column size
  *
  * IP address: Next.js puts the socket address in X-Forwarded-For only when the
  * header is absent, and each reverse proxy appends the address it received the
- * request from. TRUSTED_PROXY_COUNT (env, default 0) is the number of reverse
- * proxies in front of Next.js (IIS, nginx...): the client IP is the entry that
+ * request from. The client IP is the entry that
  * the outermost trusted proxy appended. With no proxy (0), a client could send
  * its own X-Forwarded-For value, so the IP check can only be trusted when a
  * reverse proxy in front of Next.js sets or appends that header.
@@ -28,7 +27,7 @@ export async function getClientInfo(): Promise<ClientInfo> {
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean);
-  const trustedProxies = Math.max(1, Number(process.env.TRUSTED_PROXY_COUNT ?? 0) || 0);
+  const trustedProxies = 1;
   const raw = forwarded.length > 0 ? forwarded[Math.max(0, forwarded.length - trustedProxies)] : '';
 
   return { userAgent, ip: normalizeIp(raw) };

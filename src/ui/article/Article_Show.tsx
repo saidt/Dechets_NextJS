@@ -2,9 +2,8 @@
 
 import { Empty_Article, ARTICLE_FETCH_URL, ARTICLE_TABLE_NAME, article_Schema, Article_Type, article_Columns } from "@/types/article";
 import { GenericShowPage } from "@/components/form-show/GenericShowPage";
-import { Mode } from "@/lib/types";
 import { useEffect, useState } from "react";
-import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
+import { MuiPKTextField, MuiTextField, MuiSelect } from "@/components/form-show/Inputs";
 import { useSearchParams } from "next/navigation";
 import { Stored_Proc_Param_Type } from "@/types/sp";
 import { formatDateTime } from "@/lib/date-utils";
@@ -16,11 +15,28 @@ import { fetchPeriode, PeriodeResultType } from "@/lib/periode";
 import { handleError } from "@/lib/error";
 import { useAppContext } from "@/app/context/AppContext";
 import { useUrlParams } from "@/lib/useUrlParams";
+import { CmListProps, Filter, Mode } from "@/lib/types";
+import { ReferenceField } from "@/components/form-show/ReferenceField";
+import { Unite_Type, UNITE_URL } from "@/types/unite";
+import Unite_List from "@/ui/unite/Unite_List";
+import { fetch_Unite } from "@/fetch/unite";
+import { MenuItem } from "@mui/material";
+import { fetch_All_Parametre_Ligne_List } from "@/fetch/parametre-ligne";
+import { getResponseData } from "@/lib/html";
+import { MAX_ALL_DATA_SIZE } from "@/lib/consts";
+import { Parametre_Ligne_Type } from "@/types/parametre-ligne";
+import { useParametreLigneItems } from "@/components/form-show/ParametreLigneItems";
+
+const Unite_List_Modal = (props: CmListProps<Unite_Type>) => (
+  <Unite_List {...props} isModalList={true} />
+);
 
 const Article_Show = () => {
   const [article, setArticle] = useState<Article_Type>(Empty_Article);
   const [mode, setMode] = useState<Mode>("Browse"); 
   const [errors, setErrors] = useState<Partial<Record<keyof Article_Type, string>>>({});
+
+  const [unite_stk_forceOpen, set_unite_stk_forceOpen] = useState<boolean>(false);
 
   const [dateDeb, setDateDeb] = useState<Date | null>(new Date());
   const [dateFin, setDateFin] = useState<Date | null>(new Date());
@@ -33,6 +49,7 @@ const Article_Show = () => {
   const [loading, setLoading] = useState(false);
 
   const { addNotification } = useAppContext();
+  const natureItems = useParametreLigneItems('ART_NATURE', article.nature);
 
   const { id } = useUrlParams<{ id: string }>();
   //consoleInfo('ArticleShowPage idParam: ', id)
@@ -75,8 +92,8 @@ const Article_Show = () => {
     return modifiedWithId
   }
 
-  function setArticleValue(name: string, value: any) {
-    //consoleInfo('setArticleValue name/value ', name, '/', value)
+  function set_Article_Value(name: string, value: any) {
+    //consoleInfo('set_Article_Value name/value ', name, '/', value)
     setArticle((prevArticle) => ({
       ...prevArticle,
       [name]: value,
@@ -87,8 +104,78 @@ const Article_Show = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setArticleValue(name, value);
+    set_Article_Value(name, value);
   };
+
+  const check_unite_stk = async(value: string) : Promise<boolean> => {
+    setLoading(true)
+    try {
+      const response = await fetch_Unite(value)
+      const data : Unite_Type = await getResponseData(response, 'check_unite_stk api error')
+      //consoleInfo('Article_Show check_unite_stk data ', data)
+
+      if (! data) {
+        return false
+      }
+      else {
+        return true
+      }
+    }
+    catch (err) {
+      handleError('check_unite_stk api error', err, addNotification)
+      return false
+    }
+    finally {
+      setLoading(false)
+    }
+  };
+	
+  async function set_Unite_Stk(value: string) {
+    //consoleInfo('Article_Show set_unite_stk value ', value)
+    set_Article_Value('unite_stk', value);
+    const ret = await check_unite_stk(value)
+    //consoleInfo('Article_Show set_unite_stk ret ', ret)
+    set_unite_stk_forceOpen(false)
+    if (ret === false) {
+      set_unite_stk_forceOpen(true)
+    }
+  }
+
+  const handle_Unite_Stk_Blur = async(
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { value } = e.target;
+    //consoleInfo('Article_Show handleBlur unite_stk ', value)
+    const ret = await check_unite_stk(value)
+    //consoleInfo('Article_Show handle_Unite_Stk_Blur ret ', ret)
+    set_unite_stk_forceOpen(false)
+    if (ret === false) {
+      set_unite_stk_forceOpen(true)
+    }
+  };
+
+  const unite_initialFilter: Filter<Unite_Type> = {
+    code: String(article.unite_stk ?? '')
+  };
+
+  const [natures, setNatures] = useState<Parametre_Ligne_Type[]>([]);
+
+  useEffect(() => {
+    async function load_Natures() {
+      try {
+        const response = await fetch_All_Parametre_Ligne_List(
+          { page: 0, pageSize: MAX_ALL_DATA_SIZE, sort: { field: 'code', direction: 'asc' }, filter: {}, quickSearch: '' },
+          'ART_NATURE'
+        );
+        const json = await getResponseData<{ data: Parametre_Ligne_Type[] }>(response, 'Natures article');
+        setNatures(json.data);
+      }
+      catch (err) {
+        handleError('Natures article', err, addNotification);
+      }
+    }
+    load_Natures();
+  }, []);
 
   const handle_Stat_Un_Detail = () => {
     setSpName("dbo.STAT_SORTIE_DECHET_ARTICLE_UN_DETAIL")
@@ -148,8 +235,6 @@ const Article_Show = () => {
     fetch_Periode();
   }, []);
 
-
-
   return (
     <>
       <GenericShowPage<Article_Type>
@@ -180,7 +265,7 @@ const Article_Show = () => {
               error={!!errors.code }
               helperText={errors.code }
               onChange={handleChange}
-              onClear={() => setArticleValue("code", "")} 
+              onClear={() => set_Article_Value("code", "")} 
             />
             <MuiTextField
               name="designation"
@@ -191,30 +276,47 @@ const Article_Show = () => {
               error={!!errors.designation }
               helperText={errors.designation }
               onChange={handleChange}
-              onClear={() => setArticleValue("designation", "")}
+              onClear={() => set_Article_Value("designation", "")}
             />
-            <MuiTextField
+            <ReferenceField 
               name="unite_stk"
-              label="Unité stock"
+              label="Unite stock"
               value={ article.unite_stk }
               fullWidth
-              mode={mode}
+              onChange={handleChange}
+              onBlur={handle_Unite_Stk_Blur}
               error={!!errors.unite_stk }
               helperText={errors.unite_stk }
-              onChange={handleChange}
-              onClear={() => setArticleValue("unite_stk", "")}
+              mode={mode}
+              onClear={() => set_Article_Value('unite_stk', '')}  
+              fieldName='code'
+              setValue={function (value: any): void {
+                set_Unite_Stk(value);
+              }}
+              maxRows="md"
+              DataTableComponent={ Unite_List_Modal }
+              dataTableProps={ { initialFilter: unite_initialFilter } }
+              followUrl={`${ UNITE_URL }/${ article.unite_stk }`}
+              forceOpen={ unite_stk_forceOpen }
             />
-            <MuiTextField
+            <MuiSelect
               name="nature"
               label="Nature"
-              value={ article.nature }
-              fullWidth
+              value={article.nature?.trimEnd() ?? ''}
               mode={mode}
-              error={!!errors.nature }
-              helperText={errors.nature }
-              onChange={handleChange}
-              onClear={() => setArticleValue("nature", "")}
-            />
+              error={!!errors.nature}
+              helperText={errors.nature}
+              onChange={(e) => set_Article_Value("nature", e.target.value as string)}
+              renderValue={(value) => value as string}
+              MenuProps={{
+                slotProps: {
+                  paper: { sx: { maxHeight: 400 } },
+                  list: { sx: { py: 0 } },
+                },
+              }}
+            >
+              {natureItems}
+            </MuiSelect>
           </>
         }
       />
