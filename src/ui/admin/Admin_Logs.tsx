@@ -15,12 +15,45 @@ import { getResponseData } from "@/lib/html";
 import { clientError, handleError } from "@/lib/error";
 import { Admin_Log_Day_Type, ADMIN_LOGS_FETCH_URL, LOG_ADMIN_ROLE } from "@/types/admin-log";
 
-// Line colour from the winston level: "2026-12-17 10:00:00 [ERROR] ..."
-function lineColor(line: string): string | undefined {
-  if (line.includes("[ERROR]")) return "error.main";
-  if (line.includes("[WARN]")) return "warning.dark";
-  if (line.includes("[DEBUG]")) return "text.secondary";
-  return undefined;
+// Console look: dark background whatever the theme, ANSI-like colours
+const CONSOLE = {
+  background: "#1E1E1E",
+  text: "#D4D4D4",
+  timestamp: "#808080",
+  context: "#4EC9B0",
+} as const;
+
+const LEVEL_COLORS: Record<string, { level: string; message?: string }> = {
+  ERROR: { level: "#F14C4C", message: "#F48771" },
+  WARN:  { level: "#E5C07B", message: "#E5C07B" },
+  INFO:  { level: "#23D18B" },
+  DEBUG: { level: "#C586C0", message: "#9D9D9D" },
+};
+
+// "2026-12-17 10:00:00 [ERROR] message | context={...}"
+const LINE_RE = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \[(\w+)\] (.*)$/;
+const CONTEXT_SEP = " | context=";
+
+function LogLine({ line }: { line: string }) {
+  const m = LINE_RE.exec(line);
+  if (!m) {
+    // Continuation of the previous entry (stack trace...) or a line in another format
+    return <Box sx={{ color: CONSOLE.text }}>{line || " "}</Box>;
+  }
+  const [, timestamp, level, rest] = m;
+  const colors = LEVEL_COLORS[level.toUpperCase()] ?? { level: CONSOLE.text };
+  const ctxAt = rest.indexOf(CONTEXT_SEP);
+  const message = ctxAt >= 0 ? rest.slice(0, ctxAt) : rest;
+  const context = ctxAt >= 0 ? rest.slice(ctxAt) : "";
+
+  return (
+    <Box>
+      <Box component="span" sx={{ color: CONSOLE.timestamp }}>{timestamp} </Box>
+      <Box component="span" sx={{ color: colors.level, fontWeight: "bold" }}>[{level}]</Box>
+      <Box component="span" sx={{ color: colors.message ?? CONSOLE.text }}> {message}</Box>
+      {context && <Box component="span" sx={{ color: CONSOLE.context }}>{context}</Box>}
+    </Box>
+  );
 }
 
 // Winston log files of the server, one day at a time (role dbo.LOG.ADMIN)
@@ -140,13 +173,15 @@ const Admin_Logs = () => {
                 p: 1,
                 maxHeight: "65vh",
                 overflow: "auto",
-                fontFamily: "monospace",
+                bgcolor: CONSOLE.background,
+                color: CONSOLE.text,
+                fontFamily: "Consolas, 'Courier New', monospace",
                 fontSize: "0.8rem",
                 whiteSpace: "pre",
               }}
             >
               {lines.map((line, i) => (
-                <Box key={i} sx={{ color: lineColor(line) }}>{line || ' '}</Box>
+                <LogLine key={i} line={line} />
               ))}
             </Paper>
           </>
