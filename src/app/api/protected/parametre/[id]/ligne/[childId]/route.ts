@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Parametre_Ligne, delete_Parametre_Ligne, read_Parametre_Ligne, update_Parametre_Ligne, nav_Parametre_Ligne } from "@/app/db-data/parametre-ligne";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME, PARAMETRE_LIGNE_DEFAULT_SORT, parametreLigneMasterFilter } from "@/types/parametre-ligne";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -69,7 +69,7 @@ export async function POST(
     const response = await httpAction<Parametre_Ligne_Type>(() => create_Parametre_Ligne(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Parametre_Ligne created", {id: returnedData.id});
+      serverFileLog("info", "Parametre_Ligne created", {id: returnedData.id});
       await dbLog("info", "Parametre_Ligne created", {id: returnedData.id});
     }
     return response;
@@ -100,7 +100,7 @@ export async function PUT(
     const response = await httpAction<Parametre_Ligne_Type>(() => update_Parametre_Ligne(data.data))
     //consoleInfo('parametre_Ligne api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Parametre_Ligne updated", {id: data.data.id});
+      serverFileLog("info", "Parametre_Ligne updated", {id: data.data.id});
       await dbLog("info", "Parametre_Ligne updated", {id: data.data.id});
     }
     return response;
@@ -141,7 +141,7 @@ export async function DELETE(
 
     const response = await httpAction<Parametre_Ligne_Type>(() => delete_Parametre_Ligne(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Parametre_Ligne deleted", {id: Number(id)});
+      serverFileLog("info", "Parametre_Ligne deleted", {id: Number(id)});
       await dbLog("info", "Parametre_Ligne deleted", {id: Number(id)});
     }
     return response;

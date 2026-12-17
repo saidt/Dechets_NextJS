@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Sortie_Dechet_Detail, delete_Sortie_Dechet_Detail, read_Sortie_Dechet_Detail, update_Sortie_Dechet_Detail, nav_Sortie_Dechet_Detail } from "@/app/db-data/sortie-dechet-detail";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Sortie_Dechet_Detail_Type, SORTIE_DECHET_DETAIL_TABLE_NAME, SORTIE_DECHET_DETAIL_DEFAULT_SORT, sortieDechetDetailMasterFilter } from "@/types/sortie-dechet-detail";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -70,7 +70,7 @@ export async function POST(
     const response = await httpAction<Sortie_Dechet_Detail_Type>(() => create_Sortie_Dechet_Detail(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Sortie_Dechet_Detail created", {id: returnedData.id});
+      serverFileLog("info", "Sortie_Dechet_Detail created", {id: returnedData.id});
       await dbLog("info", "Sortie_Dechet_Detail created", {id: returnedData.id});
     }
     return response;
@@ -101,7 +101,7 @@ export async function PUT(
     const response = await httpAction<Sortie_Dechet_Detail_Type>(() => update_Sortie_Dechet_Detail(data.data))
     //consoleInfo('sortie_Dechet_Detail api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Sortie_Dechet_Detail updated", {id: data.data.id});
+      serverFileLog("info", "Sortie_Dechet_Detail updated", {id: data.data.id});
       await dbLog("info", "Sortie_Dechet_Detail updated", {id: data.data.id});
     }
     return response;
@@ -142,7 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Sortie_Dechet_Detail_Type>(() => delete_Sortie_Dechet_Detail(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Sortie_Dechet_Detail deleted", {id: Number(id)});
+      serverFileLog("info", "Sortie_Dechet_Detail deleted", {id: Number(id)});
       await dbLog("info", "Sortie_Dechet_Detail deleted", {id: Number(id)});
     }
     return response;

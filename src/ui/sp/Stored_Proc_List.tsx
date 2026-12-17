@@ -18,7 +18,7 @@ import useAuth from "@/app/context/UseAuth";
 
 import { Stored_Proc_Param_Meta_Type, Stored_Proc_Param_Type } from "@/types/sp";
 import { DialogProps, ModalProps } from "@mui/material";
-//import { consoleInfo } from "@/lib/clientFileLog";
+//import { consoleInfo } from "@/lib/consoleLog";
 
 export interface SplMemListPageProps extends DialogProps{
   spName: string;

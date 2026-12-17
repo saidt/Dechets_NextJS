@@ -2,7 +2,7 @@ import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
 import { prisma } from "@/lib/prisma";
 import { NavRequest, NavResult, PrismaQuery, TableState } from "@/lib/types";
 import { navigate } from "@/lib/prismaUtils";
-import { Empty_Log, LOG_QUICK_SEARCH_COLUMNS, Log_Type } from "@/types/log";
+import { Empty_Log, LOG_QUICK_SEARCH_COLUMNS, Log_Type } from "@/types/log-db";
 
 export async function log_Count(whereClause: any) : Promise<number> {
   const where: any = whereClause ? whereClause : {};

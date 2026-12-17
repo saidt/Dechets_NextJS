@@ -1,4 +1,4 @@
-import { LOG_FETCH_URL, Log_Type } from "@/types/log";
+import { LOG_FETCH_URL, Log_Type } from "@/types/log-db";
 import { apiFetch } from "@/lib/apiFetch";
 import { TableState } from "@/lib/types";
 import { fetchAllData, fetchData } from "@/lib/fetchData";

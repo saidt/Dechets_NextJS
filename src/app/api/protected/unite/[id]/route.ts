@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Unite, delete_Unite, read_Unite, update_Unite, nav_Unite } from "@/app/db-data/unite";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Unite_Type, UNITE_TABLE_NAME, UNITE_DEFAULT_SORT } from "@/types/unite";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -67,7 +67,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Unite_Type>(() => create_Unite(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Unite created", {id: data.data.code});
+      serverFileLog("info", "Unite created", {id: data.data.code});
       await dbLog("info", "Unite created", {id: data.data.code});
     }
     return response;
@@ -98,7 +98,7 @@ export async function PUT(
     const response = await httpAction<Unite_Type>(() => update_Unite(data.data))
     //consoleInfo('unite api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Unite updated", {id: data.data.code});
+      serverFileLog("info", "Unite updated", {id: data.data.code});
       await dbLog("info", "Unite updated", {id: data.data.code});
     }
     return response;
@@ -139,7 +139,7 @@ export async function DELETE(
 
     const response = await httpAction<Unite_Type>(() => delete_Unite(id))
     if (response.ok) {
-      serverLocalLog("info", "Unite deleted", {id});
+      serverFileLog("info", "Unite deleted", {id});
       await dbLog("info", "Unite deleted", {id});
     }
     return response;

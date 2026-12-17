@@ -23,7 +23,7 @@ import { exportToExcel } from "@/lib/excel";
 import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { USER_FETCH_URL } from "@/types/user";
-//import { consoleError } from "@/lib/clientFileLog";
+//import { consoleError } from "@/lib/consoleLog";
 
 export interface GenericListPageProps<T extends Record<string, any>> {
   tableName: string;

@@ -1,6 +1,6 @@
 import PageContainer from "@/components/container/PageContainer";
 import Log_List from "@/ui/admin/Log_List";
-import { LOG_LIST_TITLE } from '@/types/log';
+import { LOG_LIST_TITLE } from '@/types/log-db';
 import { Home_Breadcrumb } from "@/lib/breadcrumb-items";
 import Breadcrumb from "@/app/(DashboardLayout)/shared/breadcrumb/Breadcrumb";
 

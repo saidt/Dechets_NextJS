@@ -7,7 +7,7 @@ import { pesee_Count, pesee_List } from "@/app/db-data/pesee";
 import { Empty_Pesee, PESEE_DEFAULT_SORT, Pesee_Type, PESEE_TABLE_NAME, PESEE_QUICK_SEARCH_COLUMNS } from "@/types/pesee";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleDebug } from "@/lib/clientFileLog";
+//import { consoleDebug } from "@/lib/consoleLog";
 
 export async function GET(request: NextRequest) {
   const pathname = '/pesee';

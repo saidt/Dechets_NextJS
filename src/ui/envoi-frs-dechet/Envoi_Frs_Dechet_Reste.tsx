@@ -4,7 +4,7 @@ import { getResponseData } from "@/lib/html";
 import { GenericMemListPage, GenericMemListPageProps } from "@/components/datatable/GenericMemListPage";
 import { Column } from "@/lib/types";
 import { useSession } from "next-auth/react";
-//import { consoleInfo } from "@/lib/clientFileLog";
+//import { consoleInfo } from "@/lib/consoleLog";
 import { fetch_Envoi_Frs_Dechet_Reste } from "@/fetch/envoi-frs-dechet";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";

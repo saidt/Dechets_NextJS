@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Retour_Dechet_Ligne, delete_Retour_Dechet_Ligne, read_Retour_Dechet_Ligne, update_Retour_Dechet_Ligne, nav_Retour_Dechet_Ligne } from "@/app/db-data/retour-dechet-ligne";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Retour_Dechet_Ligne_Type, RETOUR_DECHET_LIGNE_TABLE_NAME, RETOUR_DECHET_LIGNE_DEFAULT_SORT, retourDechetLigneMasterFilter } from "@/types/retour-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -70,7 +70,7 @@ export async function POST(
     const response = await httpAction<Retour_Dechet_Ligne_Type>(() => create_Retour_Dechet_Ligne(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Retour_Dechet_Ligne created", {id: returnedData.id});
+      serverFileLog("info", "Retour_Dechet_Ligne created", {id: returnedData.id});
       await dbLog("info", "Retour_Dechet_Ligne created", {id: returnedData.id});
     }
     return response;
@@ -101,7 +101,7 @@ export async function PUT(
     const response = await httpAction<Retour_Dechet_Ligne_Type>(() => update_Retour_Dechet_Ligne(data.data))
     //consoleInfo('retour_Dechet_Ligne api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Retour_Dechet_Ligne updated", {id: data.data.id});
+      serverFileLog("info", "Retour_Dechet_Ligne updated", {id: data.data.id});
       await dbLog("info", "Retour_Dechet_Ligne updated", {id: data.data.id});
     }
     return response;
@@ -142,7 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Retour_Dechet_Ligne_Type>(() => delete_Retour_Dechet_Ligne(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Retour_Dechet_Ligne deleted", {id: Number(id)});
+      serverFileLog("info", "Retour_Dechet_Ligne deleted", {id: Number(id)});
       await dbLog("info", "Retour_Dechet_Ligne deleted", {id: Number(id)});
     }
     return response;

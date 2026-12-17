@@ -1,6 +1,6 @@
 import Breadcrumb from '@/app/(DashboardLayout)/shared/breadcrumb/Breadcrumb';
 import { Home_Breadcrumb, Log_Breadcrumb } from '@/lib/breadcrumb-items';
-import { LOG_SHOW_TITLE } from '@/types/log';
+import { LOG_SHOW_TITLE } from '@/types/log-db';
 import Log_Show from '@/ui/admin/Log_Show';
 
 export default async function Log_Page() {

@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from './auth';
 import { create_Log } from '@/app/db-data/log';
 import { logError } from './serverFileLog';
-import { LogLevel } from '@/types/log';
+import { LogLevel } from '@/types/log-db';
 
 /**
  * Audit entry in the LOG table, written directly by server code (API routes).

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Parametre, delete_Parametre, read_Parametre, update_Parametre, nav_Parametre } from "@/app/db-data/parametre";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Parametre_Type, PARAMETRE_TABLE_NAME, PARAMETRE_DEFAULT_SORT } from "@/types/parametre";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -67,7 +67,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Parametre_Type>(() => create_Parametre(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Parametre created", {id: data.data.rubrique});
+      serverFileLog("info", "Parametre created", {id: data.data.rubrique});
       await dbLog("info", "Parametre created", {id: data.data.rubrique});
     }
     return response;
@@ -98,7 +98,7 @@ export async function PUT(
     const response = await httpAction<Parametre_Type>(() => update_Parametre(data.data))
     //consoleInfo('parametre api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Parametre updated", {id: data.data.rubrique});
+      serverFileLog("info", "Parametre updated", {id: data.data.rubrique});
       await dbLog("info", "Parametre updated", {id: data.data.rubrique});
     }
     return response;
@@ -139,7 +139,7 @@ export async function DELETE(
 
     const response = await httpAction<Parametre_Type>(() => delete_Parametre(id))
     if (response.ok) {
-      serverLocalLog("info", "Parametre deleted", {id});
+      serverFileLog("info", "Parametre deleted", {id});
       await dbLog("info", "Parametre deleted", {id});
     }
     return response;

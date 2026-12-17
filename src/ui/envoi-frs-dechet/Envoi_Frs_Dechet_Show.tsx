@@ -29,7 +29,7 @@ import { put_Envoi_Frs_Dechet } from "@/fetch/envoi-frs-dechet";
 import { todayUtc } from "@/lib/date-utils";
 import { useUrlParams } from "@/lib/useUrlParams";
 import { idToUrl } from "@/lib/urlId";
-//import { consoleDebug, consoleInfo } from "@/lib/clientFileLog";
+//import { consoleDebug, consoleInfo } from "@/lib/consoleLog";
 
 const Envoi_Frs_Dechet_Show = () => {
   const { addNotification } = useAppContext();

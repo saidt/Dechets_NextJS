@@ -4,12 +4,12 @@ import { httpList, httpListParams, HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverFileLog";
 import { NextRequest, NextResponse } from "next/server";
 import { log_Count, log_List } from "@/app/db-data/log";
-import { Empty_Log, LOG_DEFAULT_SORT, LOG_QUICK_SEARCH_COLUMNS, Log_Type, LOG_TABLE_NAME } from "@/types/log";
+import { Empty_Log, LOG_DEFAULT_SORT, LOG_QUICK_SEARCH_COLUMNS, Log_Type, LOG_TABLE_NAME } from "@/types/log-db";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 
 export async function GET(request: NextRequest) {
-  const pathname = '/log';
+  const pathname = '/log-db';
   try {
     if (! await checkRole(LOG_TABLE_NAME+'.LIST')) {
       const err = new Error(`Forbidden: ${ LOG_TABLE_NAME}.LIST`);

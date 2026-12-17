@@ -4,7 +4,7 @@ import { removeEmptyValues } from "./lib";
 import { TableState } from "./types";
 import { Scalar_Function_Param_Type, Stored_Proc_Param_Type } from "@/types/sp";
 import { MAX_ALL_DATA_SIZE } from "./consts";
-//import { consoleInfo } from "./clientFileLog";
+//import { consoleInfo } from "./consoleLog";
 
 /**
  * The API answer as a NextResponse with the same status, so callers can rely on

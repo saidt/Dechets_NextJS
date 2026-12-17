@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Article, delete_Article, read_Article, update_Article, nav_Article } from "@/app/db-data/article";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Article_Type, ARTICLE_TABLE_NAME, ARTICLE_DEFAULT_SORT } from "@/types/article";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -67,7 +67,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Article_Type>(() => create_Article(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Article created", {id: data.data.code});
+      serverFileLog("info", "Article created", {id: data.data.code});
       await dbLog("info", "Article created", {id: data.data.code});
     }
     return response;
@@ -98,7 +98,7 @@ export async function PUT(
     const response = await httpAction<Article_Type>(() => update_Article(data.data))
     //consoleInfo('article api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Article updated", {id: data.data.code});
+      serverFileLog("info", "Article updated", {id: data.data.code});
       await dbLog("info", "Article updated", {id: data.data.code});
     }
     return response;
@@ -139,7 +139,7 @@ export async function DELETE(
 
     const response = await httpAction<Article_Type>(() => delete_Article(id))
     if (response.ok) {
-      serverLocalLog("info", "Article deleted", {id});
+      serverFileLog("info", "Article deleted", {id});
       await dbLog("info", "Article deleted", {id});
     }
     return response;

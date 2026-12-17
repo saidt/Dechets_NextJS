@@ -17,7 +17,7 @@ import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 import { todayUtc } from "@/lib/date-utils";
 import { useUrlParams } from "@/lib/useUrlParams";
-//import { consoleDebug } from "@/lib/clientFileLog";
+//import { consoleDebug } from "@/lib/consoleLog";
 
 const Pesee_Show = () => {
   //const { addNotification } = useAppContext();

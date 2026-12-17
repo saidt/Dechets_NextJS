@@ -1,6 +1,6 @@
 import React from 'react';
 import { DocumentProps, pdf } from '@react-pdf/renderer';
-//import { consoleError } from '@/lib/clientFileLog';
+//import { consoleError } from '@/lib/consoleLog';
 
 export const downloadPdf = async (reportElement: React.ReactElement<DocumentProps>, fileName: string) => {
   try {

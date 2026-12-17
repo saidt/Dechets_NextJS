@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Versement_Dechet, delete_Versement_Dechet, read_Versement_Dechet, update_Versement_Dechet, nav_Versement_Dechet } from "@/app/db-data/versement-dechet";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME, VERSEMENT_DECHET_DEFAULT_SORT } from "@/types/versement-dechet";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -70,7 +70,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Versement_Dechet_Type>(() => create_Versement_Dechet(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Versement_Dechet created", {id: data.data.numero});
+      serverFileLog("info", "Versement_Dechet created", {id: data.data.numero});
       await dbLog("info", "Versement_Dechet created", {id: data.data.numero});
     }
     return response;
@@ -101,7 +101,7 @@ export async function PUT(
     const response = await httpAction<Versement_Dechet_Type>(() => update_Versement_Dechet(data.data))
     //consoleInfo('versement_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Versement_Dechet updated", {id: data.data.numero});
+      serverFileLog("info", "Versement_Dechet updated", {id: data.data.numero});
       await dbLog("info", "Versement_Dechet updated", {id: data.data.numero});
     }
     return response;
@@ -142,7 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Versement_Dechet_Type>(() => delete_Versement_Dechet(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Versement_Dechet deleted", {id: Number(id)});
+      serverFileLog("info", "Versement_Dechet deleted", {id: Number(id)});
       await dbLog("info", "Versement_Dechet deleted", {id: Number(id)});
     }
     return response;

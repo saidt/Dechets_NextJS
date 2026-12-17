@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Versement_Dechet_Ligne, delete_Versement_Dechet_Ligne, read_Versement_Dechet_Ligne, update_Versement_Dechet_Ligne, nav_Versement_Dechet_Ligne } from "@/app/db-data/versement-dechet-ligne";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Versement_Dechet_Ligne_Type, VERSEMENT_DECHET_LIGNE_TABLE_NAME, VERSEMENT_DECHET_LIGNE_DEFAULT_SORT, versementDechetLigneMasterFilter } from "@/types/versement-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -70,7 +70,7 @@ export async function POST(
     const response = await httpAction<Versement_Dechet_Ligne_Type>(() => create_Versement_Dechet_Ligne(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Versement_Dechet_Ligne created", {id: returnedData.id});
+      serverFileLog("info", "Versement_Dechet_Ligne created", {id: returnedData.id});
       await dbLog("info", "Versement_Dechet_Ligne created", {id: returnedData.id});
     }
     return response;
@@ -101,7 +101,7 @@ export async function PUT(
     const response = await httpAction<Versement_Dechet_Ligne_Type>(() => update_Versement_Dechet_Ligne(data.data))
     //consoleInfo('versement_Dechet_Ligne api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Versement_Dechet_Ligne updated", {id: data.data.id});
+      serverFileLog("info", "Versement_Dechet_Ligne updated", {id: data.data.id});
       await dbLog("info", "Versement_Dechet_Ligne updated", {id: data.data.id});
     }
     return response;
@@ -142,7 +142,7 @@ export async function DELETE(
 
     const response = await httpAction<Versement_Dechet_Ligne_Type>(() => delete_Versement_Dechet_Ligne(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Versement_Dechet_Ligne deleted", {id: Number(id)});
+      serverFileLog("info", "Versement_Dechet_Ligne deleted", {id: Number(id)});
       await dbLog("info", "Versement_Dechet_Ligne deleted", {id: Number(id)});
     }
     return response;

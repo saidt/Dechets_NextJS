@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpNav } from "@/types/http";
 import { nav_Log, read_Log } from "@/app/db-data/log";
-import { LOG_DEFAULT_SORT, Log_Type, LOG_TABLE_NAME } from "@/types/log";
+import { LOG_DEFAULT_SORT, Log_Type, LOG_TABLE_NAME } from "@/types/log-db";
 import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";

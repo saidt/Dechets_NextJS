@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Envoi_Frs_Dechet, delete_Envoi_Frs_Dechet, read_Envoi_Frs_Dechet, update_Envoi_Frs_Dechet, nav_Envoi_Frs_Dechet } from "@/app/db-data/envoi-frs-dechet";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Envoi_Frs_Dechet_Type, ENVOI_FRS_DECHET_TABLE_NAME, ENVOI_FRS_DECHET_DEFAULT_SORT } from "@/types/envoi-frs-dechet";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleDebug } from "@/lib/clientFileLog";
+//import { consoleDebug } from "@/lib/consoleLog";
 
 
 export async function GET(
@@ -72,7 +72,7 @@ export async function POST(
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => create_Envoi_Frs_Dechet(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Envoi_Frs_Dechet created", {id: returnedData.id});
+      serverFileLog("info", "Envoi_Frs_Dechet created", {id: returnedData.id});
       await dbLog("info", "Envoi_Frs_Dechet created", {id: returnedData.id});
     }
     return response;
@@ -103,7 +103,7 @@ export async function PUT(
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => update_Envoi_Frs_Dechet(data.data))
     //consoleDebug('envoi_Frs_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Envoi_Frs_Dechet updated", {id: data.data.id});
+      serverFileLog("info", "Envoi_Frs_Dechet updated", {id: data.data.id});
       await dbLog("info", "Envoi_Frs_Dechet updated", {id: data.data.id});
     }
     return response;
@@ -144,7 +144,7 @@ export async function DELETE(
 
     const response = await httpAction<Envoi_Frs_Dechet_Type>(() => delete_Envoi_Frs_Dechet(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Envoi_Frs_Dechet deleted", {id: Number(id)});
+      serverFileLog("info", "Envoi_Frs_Dechet deleted", {id: Number(id)});
       await dbLog("info", "Envoi_Frs_Dechet deleted", {id: Number(id)});
     }
     return response;

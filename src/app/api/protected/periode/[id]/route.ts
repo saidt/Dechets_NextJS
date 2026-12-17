@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Periode, delete_Periode, read_Periode, update_Periode, nav_Periode } from "@/app/db-data/periode";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Periode_Type, PERIODE_TABLE_NAME, PERIODE_DEFAULT_SORT } from "@/types/periode";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -68,7 +68,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Periode_Type>(() => create_Periode(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Periode created", {id: data.data.code});
+      serverFileLog("info", "Periode created", {id: data.data.code});
       await dbLog("info", "Periode created", {id: data.data.code});
     }
     return response;
@@ -99,7 +99,7 @@ export async function PUT(
     const response = await httpAction<Periode_Type>(() => update_Periode(data.data))
     //consoleInfo('periode api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Periode updated", {id: data.data.code});
+      serverFileLog("info", "Periode updated", {id: data.data.code});
       await dbLog("info", "Periode updated", {id: data.data.code});
     }
     return response;
@@ -140,7 +140,7 @@ export async function DELETE(
 
     const response = await httpAction<Periode_Type>(() => delete_Periode(id))
     if (response.ok) {
-      serverLocalLog("info", "Periode deleted", {id});
+      serverFileLog("info", "Periode deleted", {id});
       await dbLog("info", "Periode deleted", {id});
     }
     return response;

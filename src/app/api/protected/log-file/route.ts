@@ -3,17 +3,17 @@ import { logError } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { checkRole } from "@/lib/auth-lib";
 import { listLogDates } from "@/lib/logFiles";
-import { LOG_ADMIN_ROLE } from "@/types/admin-log";
+import { LOG_FILE_ROLE } from "@/types/log-file";
 import { NextRequest, NextResponse } from "next/server";
 import { checkLoggedIn } from "@/lib/auth-lib";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 // Days that have a winston log file, newest first (admin "Journaux" page)
 
 export async function GET() {
   const pathname = '/log-file';
   try {
-    if (! await checkRole(LOG_ADMIN_ROLE)) {
-      const err = new Error(`Forbidden: ${LOG_ADMIN_ROLE}`);
+    if (! await checkRole(LOG_FILE_ROLE)) {
+      const err = new Error(`Forbidden: ${LOG_FILE_ROLE}`);
       logError(`${pathname} GET route`, err);
       return NextResponse.json(
         { error: `${pathname} GET route ${err.message}` },
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    serverLocalLog(level, message, context);
+    serverFileLog(level, message, context);
 
     return NextResponse.json({ ok: true });
   }

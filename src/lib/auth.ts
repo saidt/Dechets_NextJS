@@ -4,7 +4,7 @@ import CredentialsProvider  from 'next-auth/providers/credentials';
 import { credentials_Schema } from '@/types/credentials';
 import { prisma } from './prisma';
 import { updateUserLastConnected } from '@/app/db-data/user';
-import { Log_Type } from '@/types/log';
+import { Log_Type } from '@/types/log-db';
 import { create_Log } from '@/app/db-data/log';
 import { dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOGIN_BLOCKED_MESSAGE, LOGIN_FAILED_MESSAGE, LOGIN_SUCCESS_MESSAGE } from '@/app/db-data/auth';
 import { ZodError } from 'zod';
@@ -12,7 +12,7 @@ import { logError, logWarn } from './serverFileLog';
 import { LOGIN_MAX_FAILURES, SESSION_MAX_AGE_HOURS } from './authSettings';
 import { getClientInfo } from './client-info';
 import { hashSessionToken } from './crypt';
-import { consoleDebug, consoleError, consoleWarn } from './clientFileLog';
+import { consoleDebug, consoleError, consoleWarn } from './consoleLog';
 
 export const authOptions: AuthOptions = {
   // No adapter: with Credentials + JWT strategy NextAuth never uses one; the Session

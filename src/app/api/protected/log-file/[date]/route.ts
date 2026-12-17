@@ -4,7 +4,7 @@ import { logError } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { checkRole } from "@/lib/auth-lib";
 import { isLogDate, readLogDay } from "@/lib/logFiles";
-import { Admin_Log_Day_Type, LOG_ADMIN_ROLE } from "@/types/admin-log";
+import { Log_File_Type, LOG_FILE_ROLE } from "@/types/log-file";
 
 // Winston log of one day (YYYY-MM-DD), its files in order
 export async function GET(
@@ -13,8 +13,8 @@ export async function GET(
 ) {
   const pathname = '/log-file/[date]';
   try {
-    if (! await checkRole(LOG_ADMIN_ROLE)) {
-      const err = new Error(`Forbidden: ${LOG_ADMIN_ROLE}`);
+    if (! await checkRole(LOG_FILE_ROLE)) {
+      const err = new Error(`Forbidden: ${LOG_FILE_ROLE}`);
       logError(`${pathname} GET route`, err);
       return NextResponse.json(
         { error: `${pathname} GET route ${err.message}` },
@@ -36,7 +36,7 @@ export async function GET(
         { status: HttpStatus.NOT_FOUND }
       );
     }
-    const data: Admin_Log_Day_Type = { date, ...day };
+    const data: Log_File_Type = { date, ...day };
     return NextResponse.json({ data });
   }
   catch (err: unknown) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Retour_Dechet, delete_Retour_Dechet, read_Retour_Dechet, update_Retour_Dechet, nav_Retour_Dechet } from "@/app/db-data/retour-dechet";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Retour_Dechet_Type, RETOUR_DECHET_TABLE_NAME, RETOUR_DECHET_DEFAULT_SORT } from "@/types/retour-dechet";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -68,7 +68,7 @@ export async function POST(
     const data = await request.json();
     const response = await httpAction<Retour_Dechet_Type>(() => create_Retour_Dechet(data.data))
     if (response.ok) {
-      serverLocalLog("info", "Retour_Dechet created", {id: data.data.numero});
+      serverFileLog("info", "Retour_Dechet created", {id: data.data.numero});
       await dbLog("info", "Retour_Dechet created", {id: data.data.numero});
     }
     return response;
@@ -99,7 +99,7 @@ export async function PUT(
     const response = await httpAction<Retour_Dechet_Type>(() => update_Retour_Dechet(data.data))
     //consoleInfo('retour_Dechet api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Retour_Dechet updated", {id: data.data.numero});
+      serverFileLog("info", "Retour_Dechet updated", {id: data.data.numero});
       await dbLog("info", "Retour_Dechet updated", {id: data.data.numero});
     }
     return response;
@@ -140,7 +140,7 @@ export async function DELETE(
 
     const response = await httpAction<Retour_Dechet_Type>(() => delete_Retour_Dechet(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Retour_Dechet deleted", {id: Number(id)});
+      serverFileLog("info", "Retour_Dechet deleted", {id: Number(id)});
       await dbLog("info", "Retour_Dechet deleted", {id: Number(id)});
     }
     return response;

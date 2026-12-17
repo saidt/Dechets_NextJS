@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Unite_Conversion, delete_Unite_Conversion, read_Unite_Conversion, update_Unite_Conversion, nav_Unite_Conversion } from "@/app/db-data/unite-conversion";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { Unite_Conversion_Type, UNITE_CONVERSION_TABLE_NAME, UNITE_CONVERSION_DEFAULT_SORT } from "@/types/unite-conversion";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
@@ -71,7 +71,7 @@ export async function POST(
     const response = await httpAction<Unite_Conversion_Type>(() => create_Unite_Conversion(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Unite_Conversion created", {id: returnedData.id});
+      serverFileLog("info", "Unite_Conversion created", {id: returnedData.id});
       await dbLog("info", "Unite_Conversion created", {id: returnedData.id});
     }
     return response;
@@ -102,7 +102,7 @@ export async function PUT(
     const response = await httpAction<Unite_Conversion_Type>(() => update_Unite_Conversion(data.data))
     //consoleInfo('unite_Conversion api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Unite_Conversion updated", {id: data.data.id});
+      serverFileLog("info", "Unite_Conversion updated", {id: data.data.id});
       await dbLog("info", "Unite_Conversion updated", {id: data.data.id});
     }
     return response;
@@ -143,7 +143,7 @@ export async function DELETE(
 
     const response = await httpAction<Unite_Conversion_Type>(() => delete_Unite_Conversion(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Unite_Conversion deleted", {id: Number(id)});
+      serverFileLog("info", "Unite_Conversion deleted", {id: Number(id)});
       await dbLog("info", "Unite_Conversion deleted", {id: Number(id)});
     }
     return response;

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { Stored_Proc_Param_Meta_Type, Stored_Proc_Param_Type } from "@/types/sp";
 import { Prisma } from "@prisma/client";
-//import { consoleInfo } from "./clientFileLog";
+//import { consoleInfo } from "./consoleLog";
 
 function validatName(name: string): void {
   const valid = /^[a-zA-Z0-9_.]+$/.test(name);

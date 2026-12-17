@@ -5,7 +5,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from "next/image";
 import { useEffect } from 'react';
-import { clientLocalLog } from '@/components/logger/clientLocalLog';
+import { clientFileLog } from '@/components/logger/clientFileLog';
 import { getAllCookies } from '@/lib/html';
 
 export default function Error() {
@@ -29,7 +29,7 @@ export default function Error() {
   const allCookies = getAllCookies();
 
   useEffect(() => {
-    clientLocalLog("error", message, allCookies, {});
+    clientFileLog("error", message, allCookies, {});
   }, [message]);
 
   return (

@@ -15,7 +15,7 @@ import { MuiNumberField, MuiPKNumberField, MuiSwitch, MuiTextField, MuiDatePicke
 import { ReferenceField } from "@/components/form-show/ReferenceField";
 import { useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
-//import { consoleInfo } from "@/lib/clientFileLog";
+//import { consoleInfo } from "@/lib/consoleLog";
 import { getResponseData } from "@/lib/html";
 import { Client_Dechet_Type, CLIENT_DECHET_URL } from "@/types/client-dechet";
 import Client_Dechet_List from "../client-dechet/Client_Dechet_List";

@@ -6,7 +6,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useAppContext } from '@/app/context/AppContext';
 import { Notification } from '@/lib/types';
 import { ALTERT_TIME } from '@/lib/consts';
-import { consoleDebug } from '@/lib/clientFileLog';
+import { consoleDebug } from '@/lib/consoleLog';
 
 interface AlertItemProps {
   notification: Notification;

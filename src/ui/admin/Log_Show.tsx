@@ -8,7 +8,7 @@ import {
   LOG_TABLE_NAME,
   log_Schema,
   Log_Type 
-} from "@/types/log";
+} from "@/types/log-db";
 import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";

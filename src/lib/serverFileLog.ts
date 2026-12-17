@@ -1,6 +1,6 @@
 import { logger } from "@/components/logger/loggingService";
-import { LogLevel } from "@/types/log";
-import { consoleDebug, consoleError, consoleInfo, consoleWarn } from "./clientFileLog";
+import { LogLevel } from "@/types/log-db";
+import { consoleDebug, consoleError, consoleInfo, consoleWarn } from "./consoleLog";
 import { jsonLogs, writeJson } from "./telemetry/log";
 
 export function logLevel(level: LogLevel, message: string, error: unknown) {

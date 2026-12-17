@@ -30,7 +30,7 @@ import { handleError } from "@/lib/error";
 import { useUrlParams } from "@/lib/useUrlParams";
 import { idToUrl } from "@/lib/urlId";
 //import { consoleInfo } from "@/lib/log";
-//import { consoleDebug } from "@/lib/clientFileLog";
+//import { consoleDebug } from "@/lib/consoleLog";
 
 // Declared at module level (not inside Sortie_Dechet_Ligne_Show) so each keeps the same
 // component identity across re-renders: a component declared inside another

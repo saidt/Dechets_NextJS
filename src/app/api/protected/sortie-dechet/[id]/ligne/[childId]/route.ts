@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dechet_Ligne, read_Sortie_Dechet_Ligne, update_Sortie_Dechet_Ligne } from "@/app/db-data/sortie-dechet-ligne";
-import { serverLocalLog } from "@/components/logger/serverLocalLog";
+import { serverFileLog } from "@/components/logger/serverFileLog";
 import { SORTIE_DECHET_LIGNE_DEFAULT_SORT, Sortie_Dechet_Ligne_Type, SORTIE_DECHET_LIGNE_TABLE_NAME, sortieDechetLigneMasterFilter } from "@/types/sortie-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleInfo } from "@/lib/clientFileLog";
+//import { consoleInfo } from "@/lib/consoleLog";
 //import { consoleInfo } from "@/lib/log";
 
 export async function GET(
@@ -71,7 +71,7 @@ export async function POST(
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => create_Sortie_Dechet_Ligne(data.data))
     if (response.ok) {
       const returnedData = await response.clone().json();
-      serverLocalLog("info", "Sortie_Dechet_Ligne created", {id: returnedData.id});
+      serverFileLog("info", "Sortie_Dechet_Ligne created", {id: returnedData.id});
       await dbLog("info", "Sortie_Dechet_Ligne created", {id: returnedData.id});
     }
     return response;
@@ -102,7 +102,7 @@ export async function PUT(
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => update_Sortie_Dechet_Ligne(data.data))
     //consoleInfo('sortie_Dechet_Ligne api PUT response.ok: ', response.ok)
     if (response.ok) {
-      serverLocalLog("info", "Sortie_Dechet_Ligne updated", {id: data.data.id});
+      serverFileLog("info", "Sortie_Dechet_Ligne updated", {id: data.data.id});
       await dbLog("info", "Sortie_Dechet_Ligne updated", {id: data.data.id});
     }
     return response;
@@ -143,7 +143,7 @@ export async function DELETE(
 
     const response = await httpAction<Sortie_Dechet_Ligne_Type>(() => delete_Sortie_Dechet_Ligne(Number(id)))
     if (response.ok) {
-      serverLocalLog("info", "Sortie_Dechet_Ligne deleted", {id: Number(id)});
+      serverFileLog("info", "Sortie_Dechet_Ligne deleted", {id: Number(id)});
       await dbLog("info", "Sortie_Dechet_Ligne deleted", {id: Number(id)});
     }
     return response;

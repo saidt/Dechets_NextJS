@@ -1,7 +1,7 @@
-import { consoleError } from "@/lib/clientFileLog";
-import { LogLevel } from "@/types/log";
+import { consoleError } from "@/lib/consoleLog";
+import { LogLevel } from "@/types/log-db";
 
-export async function clientLocalLog(
+export async function clientFileLog(
   level: LogLevel,
   message: string,
   cookieHeader: string,
@@ -9,7 +9,7 @@ export async function clientLocalLog(
 ) {
 
   try {
-    await fetch('/api/protected/log', {
+    await fetch('/api/protected/log-file', {
       method: "POST",
       headers: {
         cookie: cookieHeader,
@@ -20,6 +20,6 @@ export async function clientLocalLog(
   }
   catch {
     // never throw from logging
-    consoleError('clientLocalLog fetch api error !')
+    consoleError('clientFileLog fetch api error !')
   }
 }

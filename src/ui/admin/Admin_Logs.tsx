@@ -13,7 +13,7 @@ import LoadingCircle from "@/components/ui/LoadingCircle";
 import { apiFetch } from "@/lib/apiFetch";
 import { getResponseData } from "@/lib/html";
 import { clientError, handleError } from "@/lib/error";
-import { Admin_Log_Day_Type, ADMIN_LOGS_FETCH_URL, LOG_ADMIN_ROLE } from "@/types/admin-log";
+import { Log_File_Type, LOG_FILE_FETCH_URL, LOG_FILE_ROLE } from "@/types/log-file";
 
 // Console look: dark background whatever the theme, ANSI-like colours
 const CONSOLE = {
@@ -56,18 +56,18 @@ function LogLine({ line }: { line: string }) {
   );
 }
 
-// Winston log files of the server, one day at a time (role dbo.LOG.ADMIN)
+// Winston log files of the server, one day at a time (role dbo.LOG-FILE)
 const Admin_Logs = () => {
   const { data: session, status } = useSession();
   const { hasRole, authLoading } = useAuth();
   const router = useRouter();
   const { getCurrentUrl, addNotification } = useAppContext();
   const curUrl = getCurrentUrl()
-  const authorized = hasRole(LOG_ADMIN_ROLE);
+  const authorized = hasRole(LOG_FILE_ROLE);
 
   const [dates, setDates] = useState<string[]>([]);
   const [date, setDate] = useState<string>('');
-  const [day, setDay] = useState<Admin_Log_Day_Type | null>(null);
+  const [day, setDay] = useState<Log_File_Type | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -78,7 +78,7 @@ const Admin_Logs = () => {
 
   useEffect(() => {
     if (status !== "loading" && !authLoading && !authorized) {
-      clientError(`${LOG_ADMIN_ROLE}: vous n'avez pas le droit de consulter cette page !`, null, curUrl || "/", router);
+      clientError(`${LOG_FILE_ROLE}: vous n'avez pas le droit de consulter cette page !`, null, curUrl || "/", router);
     }
   }, [status, authLoading, authorized, curUrl, router]);
 
@@ -87,7 +87,7 @@ const Admin_Logs = () => {
     if (!authorized) return;
     async function load_Dates() {
       try {
-        const response = await apiFetch(ADMIN_LOGS_FETCH_URL);
+        const response = await apiFetch(LOG_FILE_FETCH_URL);
         const result = await getResponseData<{ data: string[] }>(response, 'Admin_Logs load_Dates');
         setDates(result.data);
         setDate((current) => current || result.data[0] || '');
@@ -103,8 +103,8 @@ const Admin_Logs = () => {
     if (!date) return;
     setLoading(true);
     try {
-      const response = await apiFetch(`${ADMIN_LOGS_FETCH_URL}/${encodeURIComponent(date)}`);
-      const result = await getResponseData<{ data: Admin_Log_Day_Type }>(response, 'Admin_Logs handleView');
+      const response = await apiFetch(`${LOG_FILE_FETCH_URL}/${encodeURIComponent(date)}`);
+      const result = await getResponseData<{ data: Log_File_Type }>(response, 'Admin_Logs handleView');
       setDay(result.data);
     }
     catch (err) {

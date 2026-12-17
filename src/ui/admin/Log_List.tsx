@@ -6,7 +6,7 @@ import {
   LOG_TABLE_NAME,
   LOG_DEFAULT_SORT,
   Log_Type,
-} from "@/types/log";
+} from "@/types/log-db";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, Filter, TableState } from "@/lib/types";
 import TitleCard from "@/components/shared/TitleCard";
