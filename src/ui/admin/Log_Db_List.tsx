@@ -18,7 +18,7 @@ import { firstDayOfMonthOffset } from "@/lib/date-utils";
 
 dayjs.extend(utc);
 
-const Log_List = (props: CmListProps<Log_Type>) => {
+const Log_Db_List = (props: CmListProps<Log_Type>) => {
   const initialFilter: Filter<Log_Type> = 
     props.initialFilter ?? { date_oper: `>=${dayjs.utc(firstDayOfMonthOffset(-1)).format("DD/MM/YYYY")}` };
 
@@ -50,4 +50,4 @@ const Log_List = (props: CmListProps<Log_Type>) => {
   )
 };
 
-export default Log_List;
+export default Log_Db_List;

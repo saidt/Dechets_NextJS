@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Client_Dechet, delete_Client_Dechet, read_Client_Dechet, update_Client_Dechet, nav_Client_Dechet } from "@/app/db-data/client-dechet";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Client_Dechet_Type, CLIENT_DECHET_TABLE_NAME, CLIENT_DECHET_DEFAULT_SORT } from "@/types/client-dechet";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

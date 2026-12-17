@@ -1,5 +1,5 @@
 import { logger } from "@/components/logger/loggingService";
-import { LogLevel } from "@/types/log-db";
+import { LogLevel } from "@/types/log-level";
 import { consoleDebug, consoleError, consoleInfo, consoleWarn } from "./consoleLog";
 import { jsonLogs, writeJson } from "./telemetry/log";
 
@@ -48,4 +48,8 @@ export function logWarn(message: string, error: unknown) {
 
 export function logError(message: string, error: unknown) {
   logLevel("error", message, error)
+}
+
+export function serverFileLog(level: LogLevel, message: string, context?: Record<string, unknown>) {
+  logLevel(level, context ? `${message} | context=${JSON.stringify(context)}` : message, '');
 }

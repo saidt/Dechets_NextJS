@@ -57,7 +57,7 @@ function LogLine({ line }: { line: string }) {
 }
 
 // Winston log files of the server, one day at a time (role dbo.LOG-FILE)
-const Admin_Logs = () => {
+const Log_File = () => {
   const { data: session, status } = useSession();
   const { hasRole, authLoading } = useAuth();
   const router = useRouter();
@@ -88,12 +88,12 @@ const Admin_Logs = () => {
     async function load_Dates() {
       try {
         const response = await apiFetch(LOG_FILE_FETCH_URL);
-        const result = await getResponseData<{ data: string[] }>(response, 'Admin_Logs load_Dates');
+        const result = await getResponseData<{ data: string[] }>(response, 'Log_File load_Dates');
         setDates(result.data);
         setDate((current) => current || result.data[0] || '');
       }
       catch (err) {
-        handleError('Admin_Logs load_Dates', err, addNotification);
+        handleError('Log_File load_Dates', err, addNotification);
       }
     }
     load_Dates();
@@ -104,12 +104,12 @@ const Admin_Logs = () => {
     setLoading(true);
     try {
       const response = await apiFetch(`${LOG_FILE_FETCH_URL}/${encodeURIComponent(date)}`);
-      const result = await getResponseData<{ data: Log_File_Type }>(response, 'Admin_Logs handleView');
+      const result = await getResponseData<{ data: Log_File_Type }>(response, 'Log_File handleView');
       setDay(result.data);
     }
     catch (err) {
       setDay(null);
-      handleError('Admin_Logs handleView', err, addNotification);
+      handleError('Log_File handleView', err, addNotification);
     }
     finally {
       setLoading(false);
@@ -194,4 +194,4 @@ const Admin_Logs = () => {
   );
 };
 
-export default Admin_Logs;
+export default Log_File;

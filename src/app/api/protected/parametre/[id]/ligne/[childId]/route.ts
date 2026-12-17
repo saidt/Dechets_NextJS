@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Parametre_Ligne, delete_Parametre_Ligne, read_Parametre_Ligne, update_Parametre_Ligne, nav_Parametre_Ligne } from "@/app/db-data/parametre-ligne";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME, PARAMETRE_LIGNE_DEFAULT_SORT, parametreLigneMasterFilter } from "@/types/parametre-ligne";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

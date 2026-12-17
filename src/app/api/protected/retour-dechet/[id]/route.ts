@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Retour_Dechet, delete_Retour_Dechet, read_Retour_Dechet, update_Retour_Dechet, nav_Retour_Dechet } from "@/app/db-data/retour-dechet";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Retour_Dechet_Type, RETOUR_DECHET_TABLE_NAME, RETOUR_DECHET_DEFAULT_SORT } from "@/types/retour-dechet";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

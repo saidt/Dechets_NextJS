@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Periode, delete_Periode, read_Periode, update_Periode, nav_Periode } from "@/app/db-data/periode";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Periode_Type, PERIODE_TABLE_NAME, PERIODE_DEFAULT_SORT } from "@/types/periode";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

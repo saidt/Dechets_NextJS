@@ -6,8 +6,7 @@ import { listLogDates } from "@/lib/logFiles";
 import { LOG_FILE_ROLE } from "@/types/log-file";
 import { NextRequest, NextResponse } from "next/server";
 import { checkLoggedIn } from "@/lib/auth-lib";
-import { serverFileLog } from "@/components/logger/serverFileLog";
-// Days that have a winston log file, newest first (admin "Journaux" page)
+import { serverFileLog } from "@/lib/serverFileLog";
 
 export async function GET() {
   const pathname = '/log-file';

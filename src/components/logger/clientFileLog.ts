@@ -1,5 +1,5 @@
 import { consoleError } from "@/lib/consoleLog";
-import { LogLevel } from "@/types/log-db";
+import { LogLevel } from "@/types/log-level";
 
 export async function clientFileLog(
   level: LogLevel,

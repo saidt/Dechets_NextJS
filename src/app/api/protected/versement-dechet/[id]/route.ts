@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Versement_Dechet, delete_Versement_Dechet, read_Versement_Dechet, update_Versement_Dechet, nav_Versement_Dechet } from "@/app/db-data/versement-dechet";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME, VERSEMENT_DECHET_DEFAULT_SORT } from "@/types/versement-dechet";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

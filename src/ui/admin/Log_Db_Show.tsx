@@ -16,7 +16,7 @@ import { MuiDatePicker, MuiPKNumberField, MuiTextField } from "@/components/form
 import { useParams, useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 
-const Log_Show = () => {
+const Log_Db_Show = () => {
   const { id } = useParams<{ id: string }>();
   
   const searchParams = useSearchParams();
@@ -160,4 +160,4 @@ const Log_Show = () => {
   );
 };
 
-export default Log_Show;
+export default Log_Db_Show;

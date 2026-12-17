@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Reglement_Dechet_Ligne, delete_Reglement_Dechet_Ligne, read_Reglement_Dechet_Ligne, update_Reglement_Dechet_Ligne, nav_Reglement_Dechet_Ligne } from "@/app/db-data/reglement-dechet-ligne";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Reglement_Dechet_Ligne_Type, REGLEMENT_DECHET_LIGNE_TABLE_NAME, REGLEMENT_DECHET_LIGNE_DEFAULT_SORT, reglementDechetLigneMasterFilter } from "@/types/reglement-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

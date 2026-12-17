@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Article, delete_Article, read_Article, update_Article, nav_Article } from "@/app/db-data/article";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Article_Type, ARTICLE_TABLE_NAME, ARTICLE_DEFAULT_SORT } from "@/types/article";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

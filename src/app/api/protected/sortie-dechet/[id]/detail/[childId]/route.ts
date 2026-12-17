@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Sortie_Dechet_Detail, delete_Sortie_Dechet_Detail, read_Sortie_Dechet_Detail, update_Sortie_Dechet_Detail, nav_Sortie_Dechet_Detail } from "@/app/db-data/sortie-dechet-detail";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Sortie_Dechet_Detail_Type, SORTIE_DECHET_DETAIL_TABLE_NAME, SORTIE_DECHET_DETAIL_DEFAULT_SORT, sortieDechetDetailMasterFilter } from "@/types/sortie-dechet-detail";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

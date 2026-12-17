@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Parametre, delete_Parametre, read_Parametre, update_Parametre, nav_Parametre } from "@/app/db-data/parametre";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Parametre_Type, PARAMETRE_TABLE_NAME, PARAMETRE_DEFAULT_SORT } from "@/types/parametre";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

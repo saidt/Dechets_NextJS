@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpAction, httpNav } from "@/types/http";
 import { create_Article_Dechet_Coeff, delete_Article_Dechet_Coeff, read_Article_Dechet_Coeff, update_Article_Dechet_Coeff, nav_Article_Dechet_Coeff } from "@/app/db-data/article-dechet-coeff";
-import { serverFileLog } from "@/components/logger/serverFileLog";
+import { serverFileLog } from "@/lib/serverFileLog";
 import { Article_Dechet_Coeff_Type, ARTICLE_DECHET_COEFF_TABLE_NAME, ARTICLE_DECHET_COEFF_DEFAULT_SORT } from "@/types/article-dechet-coeff";
 import { dbLog } from "@/lib/dbLog";
 import { logError } from "@/lib/serverFileLog";

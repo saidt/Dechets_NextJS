@@ -1,5 +1,3 @@
-export type LogLevel = "debug" |"info" | "warn" | "error";
-
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
 

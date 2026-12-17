@@ -1,6 +1,6 @@
 import PageContainer from "@/components/container/PageContainer";
 import Breadcrumb from "@/app/(DashboardLayout)/shared/breadcrumb/Breadcrumb";
-import Admin_Logs from "@/ui/admin/Admin_Logs";
+import Log_File from "@/ui/admin/Log_File";
 
 const BCrumb = [
   {
@@ -12,13 +12,13 @@ const BCrumb = [
   },
 ];
 
-const Admin_Logs_Page = () => {
+const Log_File_Page = () => {
   return (
-    <PageContainer title="Journaux">
+    <PageContainer title="Log (fichiers)">
       <Breadcrumb items={BCrumb} />
-      <Admin_Logs />
+      <Log_File />
     </PageContainer>
   );
 };
 
-export default Admin_Logs_Page;
+export default Log_File_Page;
