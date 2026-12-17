@@ -1,13 +1,10 @@
 import winston from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
-import path from "path";
-
-const logDir = path.join(process.cwd(), "logs");
-//consoleInfo("logDir: ", logDir);
+import { LOG_DIR, LOG_FILE_NAME } from "@/lib/logFiles";
 
 const fileTransport = new DailyRotateFile({
-  dirname: logDir,
-  filename: "client-%DATE%.log",
+  dirname: LOG_DIR,
+  filename: LOG_FILE_NAME, // read back by the admin log viewer (src/lib/logFiles.ts)
   datePattern: "YYYY-MM-DD",
   maxSize: "5m",
   maxFiles: "10",

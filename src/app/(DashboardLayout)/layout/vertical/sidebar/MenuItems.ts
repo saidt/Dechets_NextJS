@@ -3,6 +3,7 @@ import { isNavGroup, NavElementType, NavItem_Type } from "./NavGroup";
 import { USER_PROFILE_URL } from "@/types/user-profile";
 import { PASSWORD_HASH_URL, USER_UPDATE_PSWD_ROLE } from "@/types/user";
 import { ADMIN_SESSIONS_URL, SESSION_ADMIN_ROLE } from "@/types/admin-session";
+import { ADMIN_LOGS_URL, LOG_ADMIN_ROLE } from "@/types/admin-log";
 import { UNITE_URL, UNITE_TABLE_NAME } from "@/types/unite";
 import { CLIENT_DECHET_URL, CLIENT_DECHET_TABLE_NAME } from "@/types/client-dechet";
 import { ARTICLE_URL, ARTICLE_TABLE_NAME } from "@/types/article";
@@ -179,6 +180,13 @@ const Menuitems: NavItem_Type[] = [
     icon: "solar:monitor-smartphone-linear",
     href: ADMIN_SESSIONS_URL,
     role: SESSION_ADMIN_ROLE,
+  },
+  {
+    id: uniqueId(),
+    title: "Journaux",
+    icon: "solar:document-text-linear",
+    href: ADMIN_LOGS_URL,
+    role: LOG_ADMIN_ROLE,
   },
   {
     navlabel: true,
