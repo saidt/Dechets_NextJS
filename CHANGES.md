@@ -226,7 +226,7 @@ About 40 commits, 105 files changed.
 - **`clientFileLog`** (the former `localLog`) for browser code only: `fetch('/api/protected/log')`.
 - Lines read `Sortie_Dechet_Ligne deleted | context={"id":4724}` (context as JSON): no trailing `": "` when there is no error (`logLevel`), and numeric ids logged as numbers on delete, as on create.
 - Checked: no server logger reaches browser code, no browser logger or `apiFetch` reaches server code, and no API route calls an API route.
-- **Admin › "Journaux"** (role `dbo.LOG-FILE`): pick a day in the list (days that have a winston file, newest first), then **Voir** shows that day's log in console colours (dark background, grey timestamp, level in colour: info green, debug purple, warn yellow, error red; context in teal). A day split over several files (`client-YYYY-MM-DD.log`, `.log.1`…) is shown in order; above 5 MB, only the end of the day. Files read by `src/lib/logFiles.ts` (`/api/protected/log-file`, `/api/protected/log-file/<date>`), which also gives winston its folder and file name. With `LOG_FORMAT=json` (the cluster), winston writes no file, so the list is empty there; each server or pod only sees its own files.
+- **Admin › "Journaux"** (role `LOG_FILE`): pick a day in the list (days that have a winston file, newest first), then **Voir** shows that day's log in console colours (dark background, grey timestamp, level in colour: info green, debug purple, warn yellow, error red; context in teal). A day split over several files (`client-YYYY-MM-DD.log`, `.log.1`…) is shown in order; above 5 MB, only the end of the day. Files read by `src/lib/logFiles.ts` (`/api/protected/log-file`, `/api/protected/log-file/<date>`), which also gives winston its folder and file name. With `LOG_FORMAT=json` (the cluster), winston writes no file, so the list is empty there; each server or pod only sees its own files.
 
 ---
 
@@ -252,7 +252,7 @@ About 40 commits, 105 files changed.
    ALTER TABLE dbo.USER_ ADD SUPER_USER char(1) NOT NULL DEFAULT 'N';
    UPDATE dbo.USER_ SET SUPER_USER = 'O' WHERE ID = 'XXX';   -- the super users
    ```
-4. Add the new roles and assign them in `User_Role`: `DBO.USER_.UPDATE_PSWD`, `DBO.SESSION.ADMIN`, `dbo.LOG-FILE`.
+4. Add the new roles and assign them in `User_Role`: `DBO.USER_.UPDATE_PSWD`, `DBO.SESSION.ADMIN`, `LOG_FILE`.
 5. **Procedures and functions changed since ec9868a:** `TARIF_DECHET_A_DATE` (new), `d_DateDeb` / `d_DateFin` (fixed), and the triggers / procedures of `sql/Triggers.sql` and `sql/Stored Procs.sql` (`set nocount on`, `throw`). Add the role `dbo.TARIF_DECHET_A_DATE.EXEC` and give it to the users who need it.
 6. **Check that every user has the `.LIST`, `.SHOW`, `.ADD`, `.UPDATE`, `.DELETE` (and `.EXEC`) roles they need.** Without them they get 401s and their menus disappear.
 7. **Regenerate every user's `PSW_HASH` with bcrypt**, using the production `NEXTAUTH_SECRET`.

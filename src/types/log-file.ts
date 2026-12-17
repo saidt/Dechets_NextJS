@@ -1,4 +1,4 @@
-export const LOG_FILE_ROLE : string = "dbo.LOG-FILE"
+export const LOG_FILE_ROLE : string = "LOG_FILE"
 export const LOG_FILE_URL : string = "/protected/log-file"
 export const LOG_FILE_FETCH_URL : string = "/api/protected/log-file"
 

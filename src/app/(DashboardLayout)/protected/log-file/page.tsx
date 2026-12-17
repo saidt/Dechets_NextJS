@@ -8,7 +8,7 @@ const BCrumb = [
     title: "Home",
   },
   {
-    title: "Journaux",
+    title: "Log (fichiers)",
   },
 ];
 

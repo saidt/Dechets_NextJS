@@ -56,7 +56,7 @@ function LogLine({ line }: { line: string }) {
   );
 }
 
-// Winston log files of the server, one day at a time (role dbo.LOG-FILE)
+// Winston log files of the server, one day at a time (role LOG_FILE)
 const Log_File = () => {
   const { data: session, status } = useSession();
   const { hasRole, authLoading } = useAuth();
