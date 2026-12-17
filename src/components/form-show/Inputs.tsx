@@ -150,7 +150,7 @@ export const MuiTextField = ({ mode, onClear, formatter, value, ...restProps }: 
 
   return  (
     <BasicTextField {...restProps} 
-      value={displayValue}
+      value={displayValue ?? ''}
       disabled={mode==="Browse"}
       slotProps={{
         input: {

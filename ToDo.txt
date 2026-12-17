@@ -1,10 +1,7 @@
 - Internationalization
+- https
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Ajouter un état de pointage des sorties déchets pour KarimJ
 - Refresh SORTIE_DECHET_DETAIL after Màj prix détail
-- Article.Unité from pick list
-- Article.nature from pick list
-- Changer la larger colonne sanseffect (log-db.user_id !)
-- LogDB show must be readonly
 
 Last commit to imacab: 621cf8d ()

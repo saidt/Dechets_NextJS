@@ -45,6 +45,8 @@ interface GenericShowPageProps<T extends Record<string, any>> {
   validate: (entity: T) => boolean;
   children: React.ReactNode;
   onPrint?: (entity: T) => Promise<void>;
+  // Display only: no New / Duplicate / Update / Delete, and never starts in Edit or Create mode
+  readOnly?: boolean;
 }
 
 export function GenericShowPage<T extends Record<string, any>>({
@@ -72,10 +74,14 @@ export function GenericShowPage<T extends Record<string, any>>({
   validate,
   children,
   onPrint,
+  readOnly = false,
 }: GenericShowPageProps<T>) {
 
   var startMode : Mode;
-  if (entityId === 'null') {
+  if (readOnly) {
+    startMode = "Browse"
+  }
+  else if (entityId === 'null') {
     startMode = "Create"
   }
   else if (isEditMode) {
@@ -458,10 +464,10 @@ export function GenericShowPage<T extends Record<string, any>>({
           isSaving={isSaving}
           tableName={tableName}
           onRefresh={handleRefreshClick}
-          onNew={canAdd ? handleNewClick : undefined}
-          onDuplicate={canAdd ? handleDuplicateClick : undefined}
-          onUpdate={mode==="Browse" && canUpdate ? handleUpdateClick : undefined}
-          onDelete={mode==="Browse" && canDelete ? handleDeleteClick : undefined}
+          onNew={!readOnly && canAdd ? handleNewClick : undefined}
+          onDuplicate={!readOnly && canAdd ? handleDuplicateClick : undefined}
+          onUpdate={!readOnly && mode==="Browse" && canUpdate ? handleUpdateClick : undefined}
+          onDelete={!readOnly && mode==="Browse" && canDelete ? handleDeleteClick : undefined}
           onSave={mode!=="Browse" ? handleSaveClick : undefined}
           onCancel={handleCancelClick}
           onPrint={mode==="Browse" && canPrint ? handleDefaultPrint : undefined}
@@ -470,7 +476,6 @@ export function GenericShowPage<T extends Record<string, any>>({
           hasNext={neighbours !== undefined && neighbours.next !== null}
           optionsMenu={optionsMenu}
         />
-
         {children}
       </TitleCard>
 

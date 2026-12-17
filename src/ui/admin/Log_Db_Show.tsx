@@ -12,7 +12,7 @@ import {
 import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
-import { MuiDatePicker, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
+import { MuiDatePicker, MuiDateTimePicker, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { useParams, useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 
@@ -20,7 +20,6 @@ const Log_Db_Show = () => {
   const { id } = useParams<{ id: string }>();
   
   const searchParams = useSearchParams();
-  const edit = Boolean(searchParams.get('edit'));
 
   const [log, set_Log] = useState<Log_Type>(Empty_Log);
   const [mode, setMode] = useState<Mode>("Browse"); 
@@ -72,11 +71,12 @@ const Log_Db_Show = () => {
   }
   return (
     <GenericShowPage<Log_Type>
+      readOnly
       apiUrl={ LOG_FETCH_URL}
       entityId={id}
       tableName={ LOG_TABLE_NAME }
       columns={ log_Columns }
-      isEditMode={edit}
+      isEditMode={false}
       setRemoteMode={setMode}
       setEditedEntity={ set_Log }
       getDisplayName={(log: Log_Type) => LOG_SHOW_TITLE+" "+log.id}
@@ -99,7 +99,7 @@ const Log_Db_Show = () => {
             onChange={handleChange}
             onClear={() => set_Log_Value("id", "")} 
           />
-          <MuiDatePicker
+          <MuiDateTimePicker
             name="date_oper"
             label='Date Opération'
             value={dayjs(log.date_oper)}
@@ -108,7 +108,7 @@ const Log_Db_Show = () => {
             onClear={() => set_Log_Value("date_oper", null)}
             error={!!errors.date_oper }
             helperText={errors.date_oper }
-            format="DD/MM/YYYY"
+            format="DD/MM/YYYY HH:mm:ss"
           />
           <MuiTextField
             name="user_id"

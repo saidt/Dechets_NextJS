@@ -42,6 +42,8 @@ export interface GenericListPageProps<T extends Record<string, any>> {
   getId: (item: T) => string | number;
   onRowClick?: (item: T) => void;
   onPrint?: (data: T[]) => Promise<void>;
+  // Display only: no Edit button on the rows, no New button in the toolbar
+  readOnly?: boolean;
 }
 
 export function GenericListPage<T extends Record<string, any>>({
@@ -61,6 +63,7 @@ export function GenericListPage<T extends Record<string, any>>({
   getId,
   onRowClick,
   onPrint,
+  readOnly = false,
 }: GenericListPageProps<T>) {
 
   const [lastViewedId, setLastViewedId] = useState<string | number | null>(null);
@@ -373,8 +376,8 @@ export function GenericListPage<T extends Record<string, any>>({
     router.push(`${pathname}/${editUrl}`)
   };
 
-  const hasShowRole = hasRole(`${tableName}.SHOW`);
-  const hasEditRole = hasRole(`${tableName}.UPDATE`);
+    const hasShowRole = hasRole(`${tableName}.SHOW`);
+  const hasEditRole = !readOnly && hasRole(`${tableName}.UPDATE`);
 
   const renderActions = (item: T) => {
     if (isModalList) {
@@ -432,7 +435,7 @@ export function GenericListPage<T extends Record<string, any>>({
         onSaveView={handleSaveContext}
         onExport={handleExportXls}
         onPrint={handleDefaultPrint}
-        onNew={handleAdd}
+        onNew={readOnly ? undefined : handleAdd}
         lastViewedId={lastViewedId}
         lastViewedPath={idToUrl(lastViewedId)}
         isModalList={isModalList}

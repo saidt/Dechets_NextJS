@@ -37,6 +37,7 @@ const Log_Db_List = (props: CmListProps<Log_Type>) => {
   return (
     <TitleCard title={ LOG_LIST_TITLE }>
       <GenericListPage<Log_Type> {...props}
+        readOnly
         tableName={ LOG_TABLE_NAME }
         title={ LOG_LIST_TITLE }
         columns={ log_Columns }
