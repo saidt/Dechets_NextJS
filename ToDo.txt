@@ -1,5 +1,6 @@
 - Internationalization
 - https
+- Mobile compatibility
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Ajouter un état de pointage des sorties déchets pour KarimJ
 - Refresh SORTIE_DECHET_DETAIL after Màj prix détail
