@@ -4,7 +4,7 @@ import { create_Versement_Dechet_Ligne, delete_Versement_Dechet_Ligne, read_Vers
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Versement_Dechet_Ligne_Type, VERSEMENT_DECHET_LIGNE_TABLE_NAME, VERSEMENT_DECHET_LIGNE_DEFAULT_SORT, versementDechetLigneMasterFilter } from "@/types/versement-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";

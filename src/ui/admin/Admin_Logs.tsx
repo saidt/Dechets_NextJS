@@ -163,7 +163,7 @@ const Admin_Logs = () => {
         {day && !loading && (
           <>
             <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>
-              {day.date} : {lines.length} ligne{lines.length > 1 ? 's' : ''}
+              {day.date} ({lines.length} ligne{lines.length > 1 ? 's' : ''})
             </Typography>
             {day.truncated && (
               <Alert severity="warning" sx={{ mb: 1 }}>

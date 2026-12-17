@@ -1,11 +1,11 @@
 import { tableStateToPrismaQuery } from "@/lib/prismaUtils";
 import { PrismaQuery, TableState } from "@/lib/types";
 import { httpList, httpListParams, HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { NextRequest, NextResponse } from "next/server";
 import { sortie_Dechet_Count, sortie_Dechet_List } from "@/app/db-data/sortie-dechet";
 import { Empty_Sortie_Dechet, SORTIE_DECHET_DEFAULT_SORT, SORTIE_DECHET_QUICK_SEARCH_COLUMNS, Sortie_Dechet_Type, SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";
-//import { consoleInfo } from "@/lib/clientLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

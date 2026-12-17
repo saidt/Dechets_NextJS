@@ -16,7 +16,7 @@ import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { exportToExcel } from "@/lib/excel";
 import useAuth from "@/app/context/UseAuth";
-//import { consoleError } from "@/lib/clientLog";
+//import { consoleError } from "@/lib/clientFileLog";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;

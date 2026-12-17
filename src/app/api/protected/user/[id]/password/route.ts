@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus } from "@/types/http";
-import { logError, logWarn } from "@/lib/serverLog";
+import { logError, logWarn } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { getValidSession, isSameUser } from "@/lib/auth-lib";
 import { hashPassword, verifyPassword } from "@/lib/crypt";
 import { read_User_Password_Hash, update_User_Password_Hash } from "@/app/db-data/user";
 import { delete_All_User_Sessions, delete_Other_User_Sessions } from "@/app/db-data/user-session";
-import { createLog } from "@/app/db-data/log";
+import { create_Log } from "@/app/db-data/log";
 import { LOGIN_FAILED_MESSAGE, loginLockedUntil } from "@/app/db-data/auth";
 import { PASSWORD_CHANGED_MESSAGE, password_Change_Schema } from "@/types/password-change";
 
@@ -56,7 +56,7 @@ export async function POST(
 
     if (!await verifyPassword(current_password, await read_User_Password_Hash(userId))) {
       logWarn(`${pathname} POST route`, `wrong current password for user "${userId}"`);
-      await createLog({
+      await create_Log({
         id: 0, date_oper: new Date(), user_id: userId, severite: 'warn',
         message: LOGIN_FAILED_MESSAGE, contexte: JSON.stringify({ source: 'password change' }),
       });
@@ -66,7 +66,7 @@ export async function POST(
     await update_User_Password_Hash(userId, await hashPassword(new_password));
     const otherSessionsEnded = await delete_Other_User_Sessions(userId, session.sessionUuid);
     await delete_All_User_Sessions(userId); // the current session too
-    await createLog({
+    await create_Log({
       id: 0, date_oper: new Date(), user_id: userId, severite: 'info',
       message: PASSWORD_CHANGED_MESSAGE, contexte: JSON.stringify({ otherSessionsEnded }),
     });

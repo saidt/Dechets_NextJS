@@ -1,5 +1,5 @@
 import { envoi_Frs_Dechet_Reste } from "@/app/db-data/envoi-frs-dechet";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { HttpStatus } from "@/types/http";
 import { NextResponse } from "next/server";
 import { ENVOI_FRS_DECHET_TABLE_NAME } from "@/types/envoi-frs-dechet";

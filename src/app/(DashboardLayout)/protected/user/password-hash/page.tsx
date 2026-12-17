@@ -1,6 +1,6 @@
 import PageContainer from "@/components/container/PageContainer";
 import Breadcrumb from "@/app/(DashboardLayout)/shared/breadcrumb/Breadcrumb";
-import Password_Hash from "@/ui/password-hash/Password_Hash";
+import Password_Hash from "@/ui/admin/Password_Hash";
 
 const BCrumb = [
   {

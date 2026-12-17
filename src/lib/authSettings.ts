@@ -1,4 +1,4 @@
-import { logWarn } from "./serverLog";
+import { logWarn } from "./serverFileLog";
 
 /**
  * Login and session settings, read from the environment (.env) on the server.

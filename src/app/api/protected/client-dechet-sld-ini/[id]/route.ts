@@ -4,7 +4,7 @@ import { create_Client_Dechet_Sld_Ini, delete_Client_Dechet_Sld_Ini, read_Client
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Client_Dechet_Sld_Ini_Type, CLIENT_DECHET_SLD_INI_TABLE_NAME, CLIENT_DECHET_SLD_INI_DEFAULT_SORT } from "@/types/client-dechet-sld-ini";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";

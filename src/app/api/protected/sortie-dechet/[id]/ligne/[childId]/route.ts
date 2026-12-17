@@ -4,10 +4,10 @@ import { create_Sortie_Dechet_Ligne, delete_Sortie_Dechet_Ligne, nav_Sortie_Dech
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { SORTIE_DECHET_LIGNE_DEFAULT_SORT, Sortie_Dechet_Ligne_Type, SORTIE_DECHET_LIGNE_TABLE_NAME, sortieDechetLigneMasterFilter } from "@/types/sortie-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleInfo } from "@/lib/clientLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
 //import { consoleInfo } from "@/lib/log";
 
 export async function GET(

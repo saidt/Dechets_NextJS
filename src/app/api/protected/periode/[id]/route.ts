@@ -4,7 +4,7 @@ import { create_Periode, delete_Periode, read_Periode, update_Periode, nav_Perio
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Periode_Type, PERIODE_TABLE_NAME, PERIODE_DEFAULT_SORT } from "@/types/periode";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";

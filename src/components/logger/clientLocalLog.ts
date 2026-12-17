@@ -1,4 +1,4 @@
-import { consoleError } from "@/lib/clientLog";
+import { consoleError } from "@/lib/clientFileLog";
 import { LogLevel } from "@/types/log";
 
 export async function clientLocalLog(

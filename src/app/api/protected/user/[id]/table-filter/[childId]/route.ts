@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { HttpStatus } from "@/types/http";
 import { delete_User_Table_Filter, update_User_Table_Filter } from "@/app/db-data/user-table-filter";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { getValidSession, isSameUser } from "@/lib/auth-lib";
 

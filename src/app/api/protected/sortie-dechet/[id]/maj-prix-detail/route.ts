@@ -1,5 +1,5 @@
 import { sortie_Dechet_Maj_Prix_Detail } from "@/app/db-data/sortie-dechet";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { HttpStatus } from "@/types/http";
 import { NextRequest, NextResponse } from "next/server";
 import { SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";

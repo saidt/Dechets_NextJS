@@ -4,7 +4,7 @@ import { create_Article_Dechet_Coeff, delete_Article_Dechet_Coeff, read_Article_
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Article_Dechet_Coeff_Type, ARTICLE_DECHET_COEFF_TABLE_NAME, ARTICLE_DECHET_COEFF_DEFAULT_SORT } from "@/types/article-dechet-coeff";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

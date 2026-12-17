@@ -4,15 +4,15 @@ import CredentialsProvider  from 'next-auth/providers/credentials';
 import { credentials_Schema } from '@/types/credentials';
 import { prisma } from './prisma';
 import { updateUserLastConnected } from '@/app/db-data/user';
-import { LogType } from '@/types/log';
-import { createLog } from '@/app/db-data/log';
+import { Log_Type } from '@/types/log';
+import { create_Log } from '@/app/db-data/log';
 import { dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOGIN_BLOCKED_MESSAGE, LOGIN_FAILED_MESSAGE, LOGIN_SUCCESS_MESSAGE } from '@/app/db-data/auth';
 import { ZodError } from 'zod';
-import { logError, logWarn } from './serverLog';
+import { logError, logWarn } from './serverFileLog';
 import { LOGIN_MAX_FAILURES, SESSION_MAX_AGE_HOURS } from './authSettings';
 import { getClientInfo } from './client-info';
 import { hashSessionToken } from './crypt';
-import { consoleDebug, consoleError, consoleWarn } from './clientLog';
+import { consoleDebug, consoleError, consoleWarn } from './clientFileLog';
 
 export const authOptions: AuthOptions = {
   // No adapter: with Credentials + JWT strategy NextAuth never uses one; the Session
@@ -43,7 +43,7 @@ export const authOptions: AuthOptions = {
           throw new Error("Login unavailable, please try again later !");
         }
         if (lockedUntil) {
-          await createLog({
+          await create_Log({
             id: 0,
             date_oper: new Date(),
             user_id: userId,
@@ -73,10 +73,10 @@ export const authOptions: AuthOptions = {
             : err instanceof LoginRejectedError ? err.reason : 'invalid credentials';
           logWarn(`Login failed for user "${userId}"`, reason);
           // Failed attempts are logged (user id only, never the password), to spot password guessing
-          await createLog({
+          await create_Log({
             id: 0,
             date_oper: new Date(),
-            user_id: userId || undefined,
+            user_id: userId || null,
             severite: 'warn',
             message: LOGIN_FAILED_MESSAGE,
             contexte: '',
@@ -196,7 +196,7 @@ export const authOptions: AuthOptions = {
       //consoleInfo("User signed in:", user.id);
       await updateUserLastConnected(user.id);
 
-      const log : LogType = {
+      const log : Log_Type = {
         id: 0,
         date_oper: new Date(),
         user_id: user.id,
@@ -204,7 +204,7 @@ export const authOptions: AuthOptions = {
         message: LOGIN_SUCCESS_MESSAGE,
         contexte: ''
       }
-      await createLog(log)
+      await create_Log(log)
     },
     async signOut({ token }) {
       //consoleInfo("User signed out:", token.userId);

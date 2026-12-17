@@ -1,5 +1,5 @@
 import { sortie_Dechet_Count } from "@/app/db-data/sortie-dechet";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { HttpStatus } from "@/types/http";
 import { NextResponse } from "next/server";
 import { SORTIE_DECHET_TABLE_NAME } from "@/types/sortie-dechet";

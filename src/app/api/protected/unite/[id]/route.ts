@@ -4,7 +4,7 @@ import { create_Unite, delete_Unite, read_Unite, update_Unite, nav_Unite } from 
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Unite_Type, UNITE_TABLE_NAME, UNITE_DEFAULT_SORT } from "@/types/unite";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

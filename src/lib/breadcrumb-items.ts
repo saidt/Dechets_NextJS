@@ -3,6 +3,7 @@ import { ARTICLE_DECHET_COEFF_LIST_TITLE, ARTICLE_DECHET_COEFF_URL } from "@/typ
 import { CLIENT_DECHET_LIST_TITLE, CLIENT_DECHET_URL } from "@/types/client-dechet"
 import { CLIENT_DECHET_SLD_INI_LIST_TITLE, CLIENT_DECHET_SLD_INI_URL } from "@/types/client-dechet-sld-ini"
 import { ENVOI_FRS_DECHET_LIST_TITLE, ENVOI_FRS_DECHET_URL } from "@/types/envoi-frs-dechet"
+import { LOG_LIST_TITLE, LOG_URL } from "@/types/log"
 import { PARAMETRE_LIST_TITLE, PARAMETRE_URL } from "@/types/parametre"
 import { PARAMETRE_LIGNE_LIST_TITLE, PARAMETRE_LIGNE_URL } from "@/types/parametre-ligne"
 import { PERIODE_LIST_TITLE, PERIODE_URL } from "@/types/periode"
@@ -32,3 +33,4 @@ export const Versement_Dechet_Breadcrumb = { title: VERSEMENT_DECHET_LIST_TITLE,
 export const Client_Dechet_Sld_Ini_Breadcrumb = { title: CLIENT_DECHET_SLD_INI_LIST_TITLE, to: CLIENT_DECHET_SLD_INI_URL }
 export const Envoi_Frs_Dechet_Breadcrumb = { title: ENVOI_FRS_DECHET_LIST_TITLE, to: ENVOI_FRS_DECHET_URL }
 export const Pesee_Breadcrumb = { title: PESEE_LIST_TITLE, to: PESEE_URL }
+export const Log_Breadcrumb = { title: LOG_LIST_TITLE, to: LOG_URL }

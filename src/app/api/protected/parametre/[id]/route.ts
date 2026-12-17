@@ -4,7 +4,7 @@ import { create_Parametre, delete_Parametre, read_Parametre, update_Parametre, n
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Parametre_Type, PARAMETRE_TABLE_NAME, PARAMETRE_DEFAULT_SORT } from "@/types/parametre";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

@@ -1,5 +1,5 @@
 import { DEFAULT_PAGE_SIZE } from "@/lib/consts";
-//import { consoleInfo } from "@/lib/clientLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
 import { prisma } from "@/lib/prisma";
 import { NavRequest, NavResult, PrismaQuery, TableState } from "@/lib/types";
 import { navigate } from "@/lib/prismaUtils";

@@ -4,7 +4,7 @@ import { create_Parametre_Ligne, delete_Parametre_Ligne, read_Parametre_Ligne, u
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Parametre_Ligne_Type, PARAMETRE_LIGNE_TABLE_NAME, PARAMETRE_LIGNE_DEFAULT_SORT, parametreLigneMasterFilter } from "@/types/parametre-ligne";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

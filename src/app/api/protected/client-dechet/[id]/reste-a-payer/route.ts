@@ -1,5 +1,5 @@
 import { client_Dechet_Reste_A_Payer } from "@/app/db-data/client-dechet";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { HttpStatus } from "@/types/http";
 import { NextRequest, NextResponse } from "next/server";
 import { CLIENT_DECHET_TABLE_NAME } from "@/types/client-dechet";

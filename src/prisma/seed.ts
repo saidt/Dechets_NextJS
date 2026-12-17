@@ -1,4 +1,4 @@
-import { consoleError } from '@/lib/clientLog';
+import { consoleError } from '@/lib/clientFileLog';
 import { hashPassword } from '@/lib/crypt'
 import { prisma } from "@/lib/prisma";
 

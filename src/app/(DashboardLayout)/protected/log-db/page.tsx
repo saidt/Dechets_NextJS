@@ -1,0 +1,21 @@
+import PageContainer from "@/components/container/PageContainer";
+import Log_List from "@/ui/admin/Log_List";
+import { LOG_LIST_TITLE } from '@/types/log';
+import { Home_Breadcrumb } from "@/lib/breadcrumb-items";
+import Breadcrumb from "@/app/(DashboardLayout)/shared/breadcrumb/Breadcrumb";
+
+const breadcrumbItems = [
+  Home_Breadcrumb,
+	{ title: LOG_LIST_TITLE },
+];
+
+const Log_List_Page = () => {
+  return (
+    <PageContainer title={ LOG_LIST_TITLE }>
+      <Breadcrumb items={breadcrumbItems} />
+      <Log_List isModalList={false} />
+    </PageContainer>
+  );
+};
+
+export default Log_List_Page;

@@ -1,7 +1,7 @@
 import { tableStateToPrismaQuery } from "@/lib/prismaUtils";
 import { PrismaQuery, TableState } from "@/lib/types";
 import { httpList, httpListParams, HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { NextRequest, NextResponse } from "next/server";
 import { versement_Dechet_Count, versement_Dechet_List } from "@/app/db-data/versement-dechet";
 import { Empty_Versement_Dechet, VERSEMENT_DECHET_DEFAULT_SORT, Versement_Dechet_Type, VERSEMENT_DECHET_TABLE_NAME, VERSEMENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/versement-dechet";

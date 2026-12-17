@@ -18,7 +18,7 @@ import { TableStatusBar } from "./TableStatusBar";
 import { removeEmptyValues } from "@/lib/lib";
 import { LoadingBar } from "../ui/LoadingBar";
 import { applyFilter, applyPagination, applySort } from "@/lib/localData";
-//import { consoleError } from "@/lib/clientLog";
+//import { consoleError } from "@/lib/clientFileLog";
 import { formatValue } from "@/lib/number-utils";
 import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
 import { useAppContext } from "@/app/context/AppContext";

@@ -1,13 +1,13 @@
 import { tableStateToPrismaQuery } from "@/lib/prismaUtils";
 import { PrismaQuery, TableState } from "@/lib/types";
 import { httpList, httpListParams, HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { NextRequest, NextResponse } from "next/server";
 import { pesee_Count, pesee_List } from "@/app/db-data/pesee";
 import { Empty_Pesee, PESEE_DEFAULT_SORT, Pesee_Type, PESEE_TABLE_NAME, PESEE_QUICK_SEARCH_COLUMNS } from "@/types/pesee";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleDebug } from "@/lib/clientLog";
+//import { consoleDebug } from "@/lib/clientFileLog";
 
 export async function GET(request: NextRequest) {
   const pathname = '/pesee';

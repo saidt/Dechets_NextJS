@@ -19,6 +19,7 @@ import { ENVOI_FRS_DECHET_URL, ENVOI_FRS_DECHET_TABLE_NAME } from "@/types/envoi
 import { PESEE_URL, PESEE_TABLE_NAME } from "@/types/pesee";
 
 import { UNITE_CONVERSION_TABLE_NAME } from "@/types/unite-conversion";
+import { LOG_TABLE_NAME, LOG_URL } from "@/types/log";
 
 // List pages check the <TABLE>.LIST role (GenericListPage), so their menu needs the same
 const listRole = (tableName: string) => `${tableName}.LIST`;
@@ -183,7 +184,14 @@ const Menuitems: NavItem_Type[] = [
   },
   {
     id: uniqueId(),
-    title: "Journaux",
+    title: "Log (DB)",
+    icon: "icon-park-outline:log",
+    href: LOG_URL,
+    role: listRole(LOG_TABLE_NAME),
+  },
+  {
+    id: uniqueId(),
+    title: "Log (fichiers)",
     icon: "solar:document-text-linear",
     href: ADMIN_LOGS_URL,
     role: LOG_ADMIN_ROLE,

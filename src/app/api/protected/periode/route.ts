@@ -1,7 +1,7 @@
 import { tableStateToPrismaQuery } from "@/lib/prismaUtils";
 import { PrismaQuery, TableState } from "@/lib/types";
 import { httpList, httpListParams, HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { NextRequest, NextResponse } from "next/server";
 import { periode_Count, periode_List } from "@/app/db-data/periode";
 import { Empty_Periode, PERIODE_DEFAULT_SORT, Periode_Type, PERIODE_TABLE_NAME, PERIODE_QUICK_SEARCH_COLUMNS } from "@/types/periode";

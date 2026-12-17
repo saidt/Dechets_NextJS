@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus } from "@/types/http";
 import { read_User } from "@/app/db-data/user";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { getValidSession, isSameUser } from "@/lib/auth-lib";
 

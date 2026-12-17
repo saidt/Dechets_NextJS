@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { credentials_Schema } from "@/types/credentials";

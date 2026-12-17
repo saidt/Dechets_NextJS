@@ -4,7 +4,7 @@ import { prisma } from './prisma';
 import { has_User_Role } from '@/app/db-data/user-role';
 import { getClientInfo } from './client-info';
 import { hashSessionToken } from './crypt';
-import { createLog } from '@/app/db-data/log';
+import { create_Log } from '@/app/db-data/log';
 import { setUserId } from './telemetry/user';
 
 /** Why a session was rejected; also used as the ?error= code of the login page. */
@@ -57,7 +57,7 @@ export async function checkSession(): Promise<SessionCheck> {
   if (browserChanged || ipChanged) {
     await prisma.session.deleteMany({ where: { sessionToken } });
     // Best effort: a logging failure must not prevent the revocation
-    await createLog({
+    await create_Log({
       id: 0,
       date_oper: new Date(),
       user_id: userId,

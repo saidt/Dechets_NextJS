@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus, httpNav } from "@/types/http";
 import { read_Pesee, nav_Pesee } from "@/app/db-data/pesee";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { PESEE_TABLE_NAME, PESEE_DEFAULT_SORT, Pesee_Type } from "@/types/pesee";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleDebug } from "@/lib/clientLog";
+//import { consoleDebug } from "@/lib/clientFileLog";
 
 
 export async function GET(

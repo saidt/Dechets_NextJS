@@ -1,4 +1,4 @@
-import { consoleWarn } from "./clientLog";
+import { consoleWarn } from "./clientFileLog";
 import { DateStrToDate } from "./date-utils";
 import { FilterExpr, FilterOperator, ParsedFilter, parseFilterExpression } from "./filterOperator";
 import { columnFilterEntries, Filter, filterValueText, isExactFilter, NavDirection, NavRequest, NavResult, OrderBy, PrismaQuery, SortDirection, TableState } from "./types";

@@ -1,7 +1,7 @@
 import { has_User_Role } from "@/app/db-data/user-role";
 import { storedProcParams } from "@/lib/db";
-//import { consoleInfo } from "@/lib/clientLog";
-import { logError } from "@/lib/serverLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
+import { logError } from "@/lib/serverFileLog";
 import { HttpStatus } from "@/types/http";
 import { getValidSession } from "@/lib/auth-lib";
 import { NextRequest, NextResponse } from "next/server";

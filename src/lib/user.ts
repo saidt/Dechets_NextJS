@@ -6,7 +6,7 @@ import { TableState } from "./types";
 import { fetchAllData } from "./fetchData";
 import { fetch_User } from "@/fetch/user";
 import { idToUrl } from "@/lib/urlId";
-//import { consoleInfo } from "./clientLog";
+//import { consoleInfo } from "./clientFileLog";
 
 export const getUser = async(id: string) : Promise<User_Type> => {
   try {

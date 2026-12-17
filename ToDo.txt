@@ -4,5 +4,7 @@
 - Refresh SORTIE_DECHET_DETAIL after Màj prix détail
 - Article.Unité from pick list
 - Article.nature from pick list
+- Changer la larger colonne sanseffect (log-db.user_id !)
+- LogDB show must be readonly
 
-Last commit to imacab: 5efbf77 (5efbf77fe8453563048bc5b024c5265b29ae1d61)
+Last commit to imacab: 621cf8d ()

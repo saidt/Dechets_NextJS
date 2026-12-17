@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkSession } from "./lib/auth-lib";
-//import { consoleInfo } from "@/lib/clientLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

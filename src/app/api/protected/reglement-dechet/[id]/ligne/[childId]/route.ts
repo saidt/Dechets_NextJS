@@ -4,7 +4,7 @@ import { create_Reglement_Dechet_Ligne, delete_Reglement_Dechet_Ligne, read_Regl
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Reglement_Dechet_Ligne_Type, REGLEMENT_DECHET_LIGNE_TABLE_NAME, REGLEMENT_DECHET_LIGNE_DEFAULT_SORT, reglementDechetLigneMasterFilter } from "@/types/reglement-dechet-ligne";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { getValidSession, isSameUser } from "@/lib/auth-lib";
-import { createLog } from "@/app/db-data/log";
+import { create_Log } from "@/app/db-data/log";
 import { delete_User_Session } from "@/app/db-data/user-session";
 
 // Terminates one session of the logged-in user: the browser using it is sent to the
@@ -41,7 +41,7 @@ export async function DELETE(
         { status: HttpStatus.NOT_FOUND }
       );
     }
-    await createLog({
+    await create_Log({
       id: 0,
       date_oper: new Date(),
       user_id: userId,

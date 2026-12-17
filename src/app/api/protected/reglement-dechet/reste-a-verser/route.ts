@@ -1,5 +1,5 @@
 import { reglement_Dechet_Reste_A_Verser } from "@/app/db-data/reglement-dechet";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { HttpStatus } from "@/types/http";
 import { NextResponse } from "next/server";
 import { REGLEMENT_DECHET_TABLE_NAME } from "@/types/reglement-dechet";

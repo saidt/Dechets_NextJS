@@ -4,7 +4,7 @@ import { create_Article, delete_Article, read_Article, update_Article, nav_Artic
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Article_Type, ARTICLE_TABLE_NAME, ARTICLE_DEFAULT_SORT } from "@/types/article";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

@@ -4,7 +4,7 @@ import { create_Retour_Dechet, delete_Retour_Dechet, read_Retour_Dechet, update_
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Retour_Dechet_Type, RETOUR_DECHET_TABLE_NAME, RETOUR_DECHET_DEFAULT_SORT } from "@/types/retour-dechet";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";

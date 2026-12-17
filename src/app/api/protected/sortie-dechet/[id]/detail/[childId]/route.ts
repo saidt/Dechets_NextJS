@@ -4,7 +4,7 @@ import { create_Sortie_Dechet_Detail, delete_Sortie_Dechet_Detail, read_Sortie_D
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Sortie_Dechet_Detail_Type, SORTIE_DECHET_DETAIL_TABLE_NAME, SORTIE_DECHET_DETAIL_DEFAULT_SORT, sortieDechetDetailMasterFilter } from "@/types/sortie-dechet-detail";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 //import { consoleInfo } from "@/lib/log";

@@ -18,7 +18,7 @@ import { getResponseData } from "@/lib/html";
 import { Empty_Sortie_Dechet, Sortie_Dechet_Type, SORTIE_DECHET_URL } from "@/types/sortie-dechet";
 import { Empty_Reglement_Dechet, REGLEMENT_DECHET_FETCH_URL, Reglement_Dechet_Type } from "@/types/reglement-dechet";
 import Client_Dechet_Reste_A_Payer, { CdrapMemListPageProps } from "../client-dechet/Client_Dechet_Reste_A_Payer";
-//import { consoleInfo } from "@/lib/clientLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
 import { fetch_Sortie_Dechet } from "@/fetch/sortie-dechet";
 import { fetch_Reglement_Dechet } from "@/fetch/reglement-dechet";
 import { useAppContext } from "@/app/context/AppContext";

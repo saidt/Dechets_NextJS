@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { getErrorMessage } from "@/lib/errorMessage";
 import { getValidSession, isSameUser } from "@/lib/auth-lib";
 import { delete_Other_User_Sessions, list_User_Sessions } from "@/app/db-data/user-session";
-import { createLog } from "@/app/db-data/log";
+import { create_Log } from "@/app/db-data/log";
 
 // Active sessions of the logged-in user (profile page)
 export async function GET(
@@ -75,7 +75,7 @@ export async function DELETE(
     }
     const deleted = await delete_Other_User_Sessions(userId, session.sessionUuid);
     if (deleted > 0) {
-      await createLog({
+      await create_Log({
         id: 0,
         date_oper: new Date(),
         user_id: userId,

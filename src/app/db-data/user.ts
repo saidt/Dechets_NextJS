@@ -1,6 +1,6 @@
 import { trimStrings } from "@/lib/lib";
 import { prisma } from "@/lib/prisma";
-//import { consoleInfo } from "@/lib/clientLog";
+//import { consoleInfo } from "@/lib/clientFileLog";
 
 // Never return the password hash outside the login code (db-data/auth.ts)
 const OMIT_PASSWORD = { psw_hash: true } as const;

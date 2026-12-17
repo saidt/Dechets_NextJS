@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from './auth';
-import { createLog } from '@/app/db-data/log';
-import { logError } from './serverLog';
+import { create_Log } from '@/app/db-data/log';
+import { logError } from './serverFileLog';
 import { LogLevel } from '@/types/log';
 
 /**
@@ -12,10 +12,10 @@ import { LogLevel } from '@/types/log';
 export async function dbLog(level: LogLevel, message: string, context?: Record<string, unknown>): Promise<void> {
   try {
     const session = await getServerSession(authOptions);
-    await createLog({
+    await create_Log({
       id: 0,
       date_oper: new Date(),
-      user_id: session?.user?.id,
+      user_id: session?.user?.id ?? null,
       severite: level,
       message,
       contexte: JSON.stringify(context ?? {}),

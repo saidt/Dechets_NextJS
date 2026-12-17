@@ -4,7 +4,7 @@ import { create_Client_Dechet, delete_Client_Dechet, read_Client_Dechet, update_
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Client_Dechet_Type, CLIENT_DECHET_TABLE_NAME, CLIENT_DECHET_DEFAULT_SORT } from "@/types/client-dechet";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
 

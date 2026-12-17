@@ -1,7 +1,7 @@
 import { tableStateToPrismaQuery } from "@/lib/prismaUtils";
 import { PrismaQuery, TableState } from "@/lib/types";
 import { httpList, httpListParams, HttpStatus } from "@/types/http";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { NextRequest, NextResponse } from "next/server";
 import { reglement_Dechet_Count, reglement_Dechet_List } from "@/app/db-data/reglement-dechet";
 import { Empty_Reglement_Dechet, REGLEMENT_DECHET_DEFAULT_SORT, Reglement_Dechet_Type, REGLEMENT_DECHET_TABLE_NAME, REGLEMENT_DECHET_QUICK_SEARCH_COLUMNS } from "@/types/reglement-dechet";

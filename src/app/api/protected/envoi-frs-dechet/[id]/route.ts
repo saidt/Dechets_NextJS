@@ -4,10 +4,10 @@ import { create_Envoi_Frs_Dechet, delete_Envoi_Frs_Dechet, read_Envoi_Frs_Dechet
 import { serverLocalLog } from "@/components/logger/serverLocalLog";
 import { Envoi_Frs_Dechet_Type, ENVOI_FRS_DECHET_TABLE_NAME, ENVOI_FRS_DECHET_DEFAULT_SORT } from "@/types/envoi-frs-dechet";
 import { dbLog } from "@/lib/dbLog";
-import { logError } from "@/lib/serverLog";
+import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-//import { consoleDebug } from "@/lib/clientLog";
+//import { consoleDebug } from "@/lib/clientFileLog";
 
 
 export async function GET(

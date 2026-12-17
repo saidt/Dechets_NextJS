@@ -1,4 +1,4 @@
-import { logLevel } from "@/lib/serverLog";
+import { logLevel } from "@/lib/serverFileLog";
 import { LogLevel } from "@/types/log";
 
 /**
