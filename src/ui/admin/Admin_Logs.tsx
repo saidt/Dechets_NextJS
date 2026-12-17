@@ -124,7 +124,7 @@ const Admin_Logs = () => {
   return (
     <BlankCard>
       <Box sx={{ p: 2 }}>
-        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+        <Stack direction="row" spacing={2} sx={{ alignItems: "stretch" }}>
           <Box sx={{ width: 260 }}>
             <MuiSelect
               name="date"
@@ -139,14 +139,17 @@ const Admin_Logs = () => {
               ))}
             </MuiSelect>
           </Box>
-          <Button
-            variant="contained"
-            startIcon={<VisibilityIcon />}
-            onClick={handleView}
-            disabled={!date || loading}
-          >
-            Voir
-          </Button>
+          {/* Same padding as MuiSelect's FormControl (pt: 1, pb: 2): the button gets the input's top and bottom */}
+          <Box sx={{ pt: 1, pb: 2, display: "flex" }}>
+            <Button
+              variant="contained"
+              startIcon={<VisibilityIcon />}
+              onClick={handleView}
+              disabled={!date || loading}
+            >
+              Voir
+            </Button>
+          </Box>
         </Stack>
 
         {dates.length === 0 && (
