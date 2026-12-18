@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Box, Button, CircularProgress, IconButton, ListItemIcon, ListItemText, MenuItem, Paper, Divider } from "@mui/material";
+import { Box, Button, CircularProgress, IconButton, ListItemIcon, ListItemText, MenuItem, Paper, Divider, Tooltip } from "@mui/material";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -44,15 +44,6 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
 
   // Secondary actions, in the ⋮ menu (FormShowMenu closes itself after a click)
   const menu: React.ReactNode[] = [
-    <MenuItem key="refresh" onClick={onRefresh}>
-      <ListItemIcon><RefreshIcon fontSize="small" /></ListItemIcon>
-      <ListItemText>Actualiser</ListItemText>
-    </MenuItem>,
-    ...(onNew && canAdd ? [
-      <MenuItem key="new" onClick={onNew}>
-        <ListItemIcon><AddIcon fontSize="small" /></ListItemIcon>
-        <ListItemText>Ajouter</ListItemText>
-      </MenuItem>] : []),
     ...(onDuplicate && canAdd ? [
       <MenuItem key="duplicate" onClick={onDuplicate}>
         <ListItemIcon><ContentCopyIcon fontSize="small" /></ListItemIcon>
@@ -79,7 +70,7 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
         position: "fixed", left: 0, right: 0, bottom: 0,
         height: MOBILE_TOOLBAR_HEIGHT,
         zIndex: (theme) => theme.zIndex.appBar,
-        display: "flex", alignItems: "center", gap: 1, px: 1,
+        display: "flex", alignItems: "center", gap: 0.5, px: 1,
         pb: "env(safe-area-inset-bottom)",   // above the iPhone home bar
       }}
     >
@@ -105,19 +96,41 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
         <>
           {onNavigate && (
             <Box sx={{ display: "flex" }}>
-              <IconButton onClick={() => onNavigate('first')} disabled={!hasPrevious} aria-label="Premier"><FirstPageIcon /></IconButton>
-              <IconButton onClick={() => onNavigate('prev')} disabled={!hasPrevious} aria-label="Précédent"><ChevronLeftIcon /></IconButton>
-              <IconButton onClick={() => onNavigate('next')} disabled={!hasNext} aria-label="Suivant"><ChevronRightIcon /></IconButton>
-              <IconButton onClick={() => onNavigate('last')} disabled={!hasNext} aria-label="Dernier"><LastPageIcon /></IconButton>
+              <IconButton color="primary" onClick={() => onNavigate('first')} disabled={!hasPrevious} aria-label="Premier"><FirstPageIcon /></IconButton>
+              <IconButton color="primary" onClick={() => onNavigate('prev')} disabled={!hasPrevious} aria-label="Précédent"><ChevronLeftIcon /></IconButton>
+              <IconButton color="primary" onClick={() => onNavigate('next')} disabled={!hasNext} aria-label="Suivant"><ChevronRightIcon /></IconButton>
+              <IconButton color="primary" onClick={() => onNavigate('last')} disabled={!hasNext} aria-label="Dernier"><LastPageIcon /></IconButton>
             </Box>
           )}
           <Box sx={{ flex: 1 }} />
-          {onUpdate && canUpdate && (
-            <Button variant="contained" startIcon={<EditIcon />} onClick={onUpdate}>
-              Modifier
-            </Button>
+          {/* Icon only: a phone has no room for labels; the tooltip names each button */}
+          <Tooltip title="Rafraîchir">
+            <IconButton color="success" onClick={onRefresh} aria-label="Rafraîchir"><RefreshIcon /></IconButton>
+          </Tooltip>
+          {onNew && canAdd && (
+            <Tooltip title="Ajouter">
+              <IconButton color="warning" onClick={onNew} aria-label="Ajouter"><AddIcon /></IconButton>
+            </Tooltip>
           )}
-          <FormShowMenu optionsMenu={menu} tip="" />
+          {onUpdate && canUpdate && (
+            <Tooltip title="Modifier">
+              <IconButton
+                onClick={onUpdate}
+                aria-label="Modifier"
+                sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" } }}
+              >
+                <EditIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          {/* No ⋮ when its menu is empty. It has no label: drop the icon's margin, or it leaves more room right than left */}
+          {menu.length > 0 && (
+            <FormShowMenu
+              optionsMenu={menu}
+              tip="Options"
+              sx={{ minWidth: 0, px: 1, "& .MuiButton-startIcon": { mx: 0 } }}
+            />
+          )}
         </>
       )}
     </Paper>
