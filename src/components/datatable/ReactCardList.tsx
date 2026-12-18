@@ -2,14 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Badge, Box, Button, Card, Divider, Drawer, IconButton, MenuItem,
+  Badge, Box, Button, Card, Divider, Drawer, IconButton, ListItemIcon, ListItemText, Menu, MenuItem,
   Stack, TextField, Tooltip, Typography,
 } from "@mui/material";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import CloseIcon from "@mui/icons-material/Close";
-import { Column, Filter, filterValueText } from "@/lib/types";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import { Column, columnFilterEntries, Filter, filterValueText } from "@/lib/types";
 import { formatValue } from "@/lib/number-utils";
 import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
 import Pagination from "./Pagination";
@@ -17,9 +18,19 @@ import { TableStatusBar } from "./TableStatusBar";
 import { LoadingBar } from "../ui/LoadingBar";
 import { ReactTableProps } from "./ReactTable";
 
+/** One entry of a card's ⋮ menu (Afficher, Modifier...). */
+export type RowMenuItem = {
+  label: string;
+  icon?: React.ReactNode;
+  onClick: () => void;
+  color?: "error";
+};
+
 export interface ReactCardListProps<T extends Record<string, any>> extends ReactTableProps<T> {
   // Card content (pickColumns in the type file); default: the first 3 columns
   mobileColumns?: Column<T>[];
+  // The card's ⋮ menu; when given, used instead of renderRowActions
+  rowMenuItems?: (row: T) => RowMenuItem[];
 }
 
 function cellText<T extends Record<string, any>>(col: Column<T>, row: T): { text: string; align?: string } {
@@ -40,12 +51,16 @@ export function ReactCardList<T extends Record<string, any>>({
   tableState,
   loading,
   renderRowActions,
+  rowMenuItems,
   onRowClick,
   onTableStateChange,
   permanentFilter,
 }: ReactCardListProps<T>) {
   const { page, pageSize, sort, filter } = tableState;
-  const cardColumns = mobileColumns ?? columns.slice(0, 3);
+  const cardColumns = mobileColumns && mobileColumns.length > 0 ? mobileColumns : columns.slice(0, 3);
+
+  // One ⋮ menu for the whole list, opened on the tapped card's row
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; items: RowMenuItem[] } | null>(null);
   const [titleCol, subtitleCol, ...detailCols] = cardColumns;
 
   // ----- Filters: same debounce as ReactTable -----
@@ -77,7 +92,7 @@ export function ReactCardList<T extends Record<string, any>>({
   };
 
   const activeFilters = useMemo(
-    () => Object.values(filter ?? {}).filter((v) => filterValueText(v) !== '').length,
+    () => columnFilterEntries(filter ?? {}).filter(([, v]) => filterValueText(v).trim() !== '').length,
     [filter]
   );
 
@@ -145,7 +160,19 @@ export function ReactCardList<T extends Record<string, any>>({
                     <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{subtitle}</Typography>
                   )}
                 </Box>
-                {renderRowActions && (
+                {rowMenuItems ? (() => {
+                  const items = rowMenuItems(row);
+                  return items.length > 0 && (
+                    <IconButton
+                      size="small"
+                      aria-label="Actions"
+                      // The ⋮ click must not open the card too
+                      onClick={(e) => { e.stopPropagation(); setMenu({ anchor: e.currentTarget, items }); }}
+                    >
+                      <MoreVertIcon />
+                    </IconButton>
+                  );
+                })() : renderRowActions && (
                   // Buttons of the row: their click must not open the card too
                   <Box onClick={(e) => e.stopPropagation()}>{renderRowActions(row)}</Box>
                 )}
@@ -170,6 +197,19 @@ export function ReactCardList<T extends Record<string, any>>({
         })}
       </Stack>
 
+      <Menu anchorEl={menu?.anchor} open={menu !== null} onClose={() => setMenu(null)}>
+        {menu?.items.map((item) => (
+          <MenuItem
+            key={item.label}
+            onClick={() => { setMenu(null); item.onClick(); }}
+            sx={item.color === "error" ? { color: "error.main" } : undefined}
+          >
+            {item.icon && <ListItemIcon sx={item.color === "error" ? { color: "error.main" } : undefined}>{item.icon}</ListItemIcon>}
+            <ListItemText>{item.label}</ListItemText>
+          </MenuItem>
+        ))}
+      </Menu>
+
       <Divider />
       <TableStatusBar<T> columns={columns} tableState={tableState} permanentFilter={permanentFilter} />
       <Pagination
@@ -180,6 +220,9 @@ export function ReactCardList<T extends Record<string, any>>({
         onPageSizeChange={(s) => onTableStateChange((prev) => ({ ...prev, page: 0, pageSize: s }))}
         siblingCount={0}
       />
+
+      {/* Room for the floating "+" button, which must not hide the pagination */}
+      <Box sx={{ height: 80 }} />
 
       {/* Filters sheet: one field per desktop column, same syntax as the table (|, &, >=...) */}
       <Drawer anchor="bottom" open={filtersOpen} onClose={() => setFiltersOpen(false)}

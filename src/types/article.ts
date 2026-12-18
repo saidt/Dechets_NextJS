@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
-import { z } from 'zod';import { pickColumns } from "@/lib/columns";
+import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const ARTICLE_TABLE_NAME : string = 'dbo.ARTICLE'
 export const ARTICLE_FETCH_URL : string = "/api/protected/article"

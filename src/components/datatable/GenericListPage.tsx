@@ -24,7 +24,7 @@ import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { USER_FETCH_URL } from "@/types/user";
 import { useMediaQuery, useTheme } from "@mui/material";
-import { ReactCardList } from "./ReactCardList";
+import { ReactCardList, RowMenuItem } from "./ReactCardList";
 import MobileToolBarList from "./MobileToolBarList";
 //import { consoleError } from "@/lib/consoleLog";
 
@@ -68,7 +68,7 @@ export function GenericListPage<T extends Record<string, any>>({
   onRowClick,
   onPrint,
   readOnly = false,
-  mobileColumns = []
+  mobileColumns,
 }: GenericListPageProps<T>) {
 
   const [lastViewedId, setLastViewedId] = useState<string | number | null>(null);
@@ -386,6 +386,12 @@ export function GenericListPage<T extends Record<string, any>>({
   const hasShowRole = hasRole(`${tableName}.SHOW`);
   const hasEditRole = !readOnly && hasRole(`${tableName}.UPDATE`);
 
+  // Phone: the same two actions, in the card's ⋮ menu
+  const rowMenuItems = (item: T): RowMenuItem[] => [
+    ...(hasShowRole ? [{ label: 'Afficher', icon: <VisibilityIcon fontSize="small" />, onClick: () => handleShow(item) }] : []),
+    ...(hasEditRole ? [{ label: 'Modifier', icon: <EditIcon fontSize="small" />, onClick: () => handleEdit(item) }] : []),
+  ];
+
   const renderActions = (item: T) => {
     if (isModalList) {
       return null
@@ -467,7 +473,7 @@ export function GenericListPage<T extends Record<string, any>>({
           loading={localLoading || (loading ?? false)}
           onTableStateChange={setTableState}
           permanentFilter={permanentFilter}
-          renderRowActions={isModalList ? undefined : renderActions}
+          rowMenuItems={isModalList ? undefined : rowMenuItems}
           onRowClick={onRowClick ?? (isModalList ? undefined : handleShow)}
         />
       ) : (

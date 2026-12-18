@@ -3,7 +3,7 @@ import { ExportButton, PrintButton, RefreshButton } from "../ui/ActionButtons";
 import { SearchTextField } from "../form-show/Inputs";
 import OptionsMenu from "../ui/menu/OptionsMenu";
 
-interface ToolbarMemListProps {
+export interface ToolbarMemListProps {
   quickSearch: string;
   isModalList: boolean;
   optionsMenu?: React.ReactNode[];
