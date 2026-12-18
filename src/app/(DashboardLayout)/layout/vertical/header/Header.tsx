@@ -41,7 +41,7 @@ const ToolbarStyled = styled(Toolbar)(({ theme }) => ({
 }));
 
 const Header = () => {
-  const { isSidebarHover, isCollapse, setIsCollapse, setIsSidebarHover, isMobileSidebar, setIsMobileSidebar } = useContext(CustomizerContext);
+  const { isSidebarHover, isCollapse, setIsCollapse, isMobileSidebar, setIsMobileSidebar } = useContext(CustomizerContext);
   const [height, setHeight] = useState("0px");
 
   const handleChange = () => {
@@ -104,16 +104,24 @@ const Header = () => {
 
           {lgUp ? (
             <>
-              <Search />
-              <GoBack />
+              <IconButton
+                color="inherit"
+                aria-label="menu"
+                onClick={() =>
+                  setIsCollapse(isCollapse === "full-sidebar" ? "mini-sidebar" : "full-sidebar")
+                }
+              >
+                <Icon icon="solar:list-bold" height={20} />
+              </IconButton>
             </>
           ) : null}
           {/* ------------------------------------------- */}
-          {/* Search Dropdown */}
+          {/* Search Dropdown, then Go back */}
           {/* ------------------------------------------- */}
           {lgUp ? (
             <>
               <Search />
+              <GoBack />
             </>
           ) : null}
 

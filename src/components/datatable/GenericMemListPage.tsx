@@ -260,7 +260,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
         onRowClick={onRowClick}
       />
       )}
-      {isMobile && pagination.dialog} 
+      {isMobile && pagination.dialog}
     </Box>
   );
 }

@@ -45,7 +45,7 @@ export function usePaginationMenu<T extends Record<string, any>>(
   };
 
   const menuItems: React.ReactNode[] = [
-    <Divider />,
+    <Divider key="pagination-top" />,
     <MenuItem key="goto-page" onClick={openDialog}>
       <ListItemIcon><LowPriorityIcon fontSize="small" /></ListItemIcon>
       <ListItemText>Aller à la page…</ListItemText>
@@ -54,7 +54,7 @@ export function usePaginationMenu<T extends Record<string, any>>(
       <ListItemIcon><FormatListNumberedIcon fontSize="small" /></ListItemIcon>
       <ListItemText>Lignes par page ({tableState.pageSize})</ListItemText>
     </MenuItem>,
-    <Divider />,
+    <Divider key="pagination-bottom" />,
   ];
 
   const dialog = (
