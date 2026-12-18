@@ -7,7 +7,6 @@ import { Column, Filter, Sort, TableState } from "@/lib/types";
 import { useAppContext } from "@/app/context/AppContext";
 import { ReactMemTable } from "./ReactMemTable";
 import ToolbarMemList from "./ToolBarMemList";
-import { applyFilter } from "@/lib/localData";
 import { ReportLayout, ReportList } from "../pdf/ReportComponent";
 import { downloadPdf } from "../pdf/pdfService";
 import { useRouter, usePathname } from "next/navigation";
@@ -16,7 +15,12 @@ import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { exportToExcel } from "@/lib/excel";
 import useAuth from "@/app/context/UseAuth";
-//import { consoleError } from "@/lib/consoleLog";
+import { useMemo } from "react";
+import { useMediaQuery, useTheme } from "@mui/material";
+import MobileToolBarMemList from "./MobileToolBarMemList";
+import { ReactCardList } from "./ReactCardList";
+import { applyFilter, applyPagination, applySort } from "@/lib/localData";
+import { removeEmptyValues } from "@/lib/lib";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;
@@ -33,6 +37,7 @@ export interface GenericMemListPageProps<T extends Record<string, any>> {
   renderRowActions?: (item: T) => React.ReactNode;
   onRowClick?: (item: T) => void;
   onPrint?: (data: T[]) => Promise<void>;
+  mobileColumns?: Column<T>[];
 }
 
 export function GenericMemListPage<T extends Record<string, any>>({
@@ -48,11 +53,19 @@ export function GenericMemListPage<T extends Record<string, any>>({
   //getId,
   renderRowActions,
   onRowClick,
-  onPrint
+  onPrint,
+  mobileColumns
 }: GenericMemListPageProps<T>) {
 
   const [localAllData, setLocalAllData] = useState<T[]>([]);
   const [localLoading, setLocalLoading] = useState(false);
+
+  const { data: session, status } = useSession()
+  const pathname = usePathname();
+  const sessionUser = session?.user;
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
 
   function createInitialTableState(
     columns: Column<T>[],
@@ -71,10 +84,6 @@ export function GenericMemListPage<T extends Record<string, any>>({
       quickSearch: "",
     };
   }
-
-  const { data: session, status } = useSession()
-  const pathname = usePathname();
-  const sessionUser = session?.user;
 
   // This tab's last state of the list (sessionStorage), else the defaults; always on
   // page 1 (the data is reloaded each time). Pick-lists always start from the defaults.
@@ -194,12 +203,24 @@ export function GenericMemListPage<T extends Record<string, any>>({
     fetchAllDataCallback();
   }, [fetchAllDataCallback]);
 
+  const { mobileRows, mobileTotal } = useMemo(() => {
+    if (!isMobile) return { mobileRows: [] as T[], mobileTotal: 0 };
+    const filtered = applyFilter(localAllData, removeEmptyValues(tableState.filter), tableState.quickSearch, columns);
+    const sorted = applySort(filtered, tableState.sort);
+    return {
+      mobileRows: applyPagination(sorted, tableState.page, tableState.pageSize),
+      mobileTotal: filtered.length,
+    };
+  }, [isMobile, localAllData, tableState, columns]);
+
+  const MemToolbar = isMobile ? MobileToolBarMemList : ToolbarMemList;
+
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
   return (
     <Box>
-      <ToolbarMemList
+      <MemToolbar
         quickSearch={tableState.quickSearch}
         onQuickSearchChange={(value) => setTableState((prev) => ({
           ...prev,
@@ -212,7 +233,21 @@ export function GenericMemListPage<T extends Record<string, any>>({
         isModalList={isModalList}
         optionsMenu={optionsMenu}
       />
-      <ReactMemTable<T>
+      {isMobile ? (
+        <ReactCardList<T>
+          columns={columns}
+          mobileColumns={mobileColumns}
+          rows={mobileRows}
+          total={mobileTotal}
+          tableState={tableState}
+          loading={localLoading || (loading ?? false)}
+          onTableStateChange={setTableState}
+          permanentFilter={permanentFilter}
+          renderRowActions={renderRowActions}
+          onRowClick={onRowClick}
+        />
+      ) : (
+        <ReactMemTable<T>
         columns={columns}
         allData={localAllData}
         tableState={tableState}
@@ -222,6 +257,8 @@ export function GenericMemListPage<T extends Record<string, any>>({
         renderRowActions={renderRowActions}
         onRowClick={onRowClick}
       />
+      )}
+      
     </Box>
   );
 }

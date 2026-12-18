@@ -63,18 +63,18 @@ export const log_Columns: Column<Log_Type>[] = [
     accessor: "severite" as keyof Log_Type,
     header: "Sévérité",
     width: 100, 
-	meta: { printed: true, printWidth: 10 }
+	  meta: { printed: true, printWidth: 10 }
   },
   {
     accessor: "message" as keyof Log_Type,
     header: "Message",
     width: 200, 
-	meta: { printed: true, printWidth: 65535 }
+	  meta: { printed: true, printWidth: 200 }
   },
   {
     accessor: "contexte" as keyof Log_Type,
     header: "Contexte",
     width: 200, 
-	meta: { printed: true, printWidth: 65535 }
+	  meta: { printed: true, printWidth: 200 }
   },
 ];

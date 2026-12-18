@@ -10,7 +10,7 @@ import { Filter } from "@/lib/types";
 import { SearchTextField } from "../form-show/Inputs";
 import useAuth from "@/app/context/UseAuth";
 
-interface ToolbarListProps<T extends Record<string, any>> {
+export interface ToolbarListProps<T extends Record<string, any>> {
   quickSearch: string;
   isModalList: boolean;
   lastViewedId: string | number | null;

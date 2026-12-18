@@ -12,15 +12,13 @@ import {
 import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { Mode } from "@/lib/types";
 import { useState } from "react";
-import { MuiDatePicker, MuiDateTimePicker, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
+import { MuiDateTimePicker, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { useParams, useSearchParams } from "next/navigation";
 import dayjs from "dayjs";
 
 const Log_Db_Show = () => {
   const { id } = useParams<{ id: string }>();
   
-  const searchParams = useSearchParams();
-
   const [log, set_Log] = useState<Log_Type>(Empty_Log);
   const [mode, setMode] = useState<Mode>("Browse"); 
   const [errors, setErrors] = useState<Partial<Record<keyof Log_Type, string>>>({});

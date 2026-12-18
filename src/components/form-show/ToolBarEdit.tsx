@@ -20,7 +20,7 @@ import { NavDirection } from '@/lib/types';
 import useAuth from '@/app/context/UseAuth';
 import FormShowMenu from './FormShowMenu';
 
-interface ToolBarEditProps {
+export interface ToolBarEditProps {
   isEditing: boolean;
   isSaving: boolean;
   tableName: string;

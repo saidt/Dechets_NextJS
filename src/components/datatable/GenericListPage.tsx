@@ -23,6 +23,9 @@ import { exportToExcel } from "@/lib/excel";
 import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { USER_FETCH_URL } from "@/types/user";
+import { useMediaQuery, useTheme } from "@mui/material";
+import { ReactCardList } from "./ReactCardList";
+import MobileToolBarList from "./MobileToolBarList";
 //import { consoleError } from "@/lib/consoleLog";
 
 export interface GenericListPageProps<T extends Record<string, any>> {
@@ -44,6 +47,7 @@ export interface GenericListPageProps<T extends Record<string, any>> {
   onPrint?: (data: T[]) => Promise<void>;
   // Display only: no Edit button on the rows, no New button in the toolbar
   readOnly?: boolean;
+  mobileColumns?: Column<T>[];
 }
 
 export function GenericListPage<T extends Record<string, any>>({
@@ -64,6 +68,7 @@ export function GenericListPage<T extends Record<string, any>>({
   onRowClick,
   onPrint,
   readOnly = false,
+  mobileColumns = []
 }: GenericListPageProps<T>) {
 
   const [lastViewedId, setLastViewedId] = useState<string | number | null>(null);
@@ -81,6 +86,8 @@ export function GenericListPage<T extends Record<string, any>>({
   const user = session?.user
   const role = useMemo(() => `${tableName}.LIST`, [tableName]);
   const authorized = useMemo(() => hasRole(role), [hasRole, role]);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
 
   // The list's starting state, and whether it comes from the defaults (computed once)
   const [start] = useState<{ state: TableState<T>; fromDefaults: boolean }>(() => {
@@ -376,7 +383,7 @@ export function GenericListPage<T extends Record<string, any>>({
     router.push(`${pathname}/${editUrl}`)
   };
 
-    const hasShowRole = hasRole(`${tableName}.SHOW`);
+  const hasShowRole = hasRole(`${tableName}.SHOW`);
   const hasEditRole = !readOnly && hasRole(`${tableName}.UPDATE`);
 
   const renderActions = (item: T) => {
@@ -420,9 +427,11 @@ export function GenericListPage<T extends Record<string, any>>({
   if (!session || !user) return null;
   if (!authorized) return null;
 
+  const ListToolbar = isMobile ? MobileToolBarList : ToolbarList;
+
   return (
     <Box>
-      <ToolbarList
+      <ListToolbar
         quickSearch={tableState.quickSearch}
         onQuickSearchChange={(value) =>
           setTableState((prev) => ({
@@ -448,17 +457,33 @@ export function GenericListPage<T extends Record<string, any>>({
         onSaveFilter={handleSaveFilter}
         onLoadFilter={handleLoadFilter}
       />
-      <ReactTable<T>
-        columns={columns}
-        rows={data}
-        total={totalRows}
-        tableState={tableState}
-        loading={localLoading || (loading ?? false)}
-        onTableStateChange={setTableState}
-        permanentFilter={permanentFilter}
-        renderRowActions={isModalList ? undefined : renderActions}
-        onRowClick={onRowClick}
-      />
+      {isMobile ? (
+        <ReactCardList<T>
+          columns={columns}
+          mobileColumns={mobileColumns}
+          rows={data}
+          total={totalRows}
+          tableState={tableState}
+          loading={localLoading || (loading ?? false)}
+          onTableStateChange={setTableState}
+          permanentFilter={permanentFilter}
+          renderRowActions={isModalList ? undefined : renderActions}
+          onRowClick={onRowClick ?? (isModalList ? undefined : handleShow)}
+        />
+      ) : (
+        <ReactTable<T>
+          columns={columns}
+          rows={data}
+          total={totalRows}
+          tableState={tableState}
+          loading={localLoading || (loading ?? false)}
+          onTableStateChange={setTableState}
+          permanentFilter={permanentFilter}
+          renderRowActions={isModalList ? undefined : renderActions}
+          onRowClick={onRowClick}
+        />
+      )}
+      
     </Box>
   );
 }

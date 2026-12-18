@@ -1,0 +1,207 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Badge, Box, Button, Card, Divider, Drawer, IconButton, MenuItem,
+  Stack, TextField, Tooltip, Typography,
+} from "@mui/material";
+import FilterListIcon from "@mui/icons-material/FilterList";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import CloseIcon from "@mui/icons-material/Close";
+import { Column, Filter, filterValueText } from "@/lib/types";
+import { formatValue } from "@/lib/number-utils";
+import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
+import Pagination from "./Pagination";
+import { TableStatusBar } from "./TableStatusBar";
+import { LoadingBar } from "../ui/LoadingBar";
+import { ReactTableProps } from "./ReactTable";
+
+export interface ReactCardListProps<T extends Record<string, any>> extends ReactTableProps<T> {
+  // Card content (pickColumns in the type file); default: the first 3 columns
+  mobileColumns?: Column<T>[];
+}
+
+function cellText<T extends Record<string, any>>(col: Column<T>, row: T): { text: string; align?: string } {
+  const raw = col.accessorFn ? col.accessorFn(row) : row[col.accessor];
+  const { formatted, align } = formatValue(raw, col.meta?.decimals);
+  return { text: formatted === '' || formatted == null ? '' : String(formatted), align: col.meta?.align ?? align };
+}
+
+/**
+ * Mobile version of ReactTable: same props, one card per row.
+ * Sort and filters on all the desktop columns; the cards show mobileColumns.
+ */
+export function ReactCardList<T extends Record<string, any>>({
+  columns,
+  mobileColumns,
+  rows,
+  total,
+  tableState,
+  loading,
+  renderRowActions,
+  onRowClick,
+  onTableStateChange,
+  permanentFilter,
+}: ReactCardListProps<T>) {
+  const { page, pageSize, sort, filter } = tableState;
+  const cardColumns = mobileColumns ?? columns.slice(0, 3);
+  const [titleCol, subtitleCol, ...detailCols] = cardColumns;
+
+  // ----- Filters: same debounce as ReactTable -----
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [localFilter, setLocalFilter] = useState<Filter<T>>(filter);
+  const debounceTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  useEffect(() => {
+    setLocalFilter(filter);
+  }, [filter]);
+
+  useEffect(() => {
+    const timers = debounceTimers.current;
+    return () => Object.values(timers).forEach(clearTimeout);
+  }, []);
+
+  const handleFilterChange = useCallback((field: keyof T, value: string) => {
+    setLocalFilter((prev) => ({ ...prev, [field]: value }));
+    clearTimeout(debounceTimers.current[field as string]);
+    debounceTimers.current[field as string] = setTimeout(() => {
+      onTableStateChange((prev) => ({ ...prev, page: 0, filter: { ...prev.filter, [field]: value } }));
+    }, FILTER_DEBOUNCE_MS);
+  }, [onTableStateChange]);
+
+  const clearFilters = () => {
+    Object.values(debounceTimers.current).forEach(clearTimeout);
+    setLocalFilter({});
+    onTableStateChange((prev) => ({ ...prev, page: 0, filter: {} }));
+  };
+
+  const activeFilters = useMemo(
+    () => Object.values(filter ?? {}).filter((v) => filterValueText(v) !== '').length,
+    [filter]
+  );
+
+  // ----- Sort -----
+  const handleSortField = (field: keyof T) => {
+    onTableStateChange((prev) => ({ ...prev, page: 0, sort: { field, direction: prev.sort?.direction ?? 'asc' } }));
+  };
+  const toggleSortDirection = () => {
+    onTableStateChange((prev) => prev.sort
+      ? { ...prev, page: 0, sort: { ...prev.sort, direction: prev.sort.direction === 'asc' ? 'desc' : 'asc' } }
+      : prev);
+  };
+
+  return (
+    <>
+      {/* Sort and filters */}
+      <Stack direction="row" spacing={1} sx={{ px: 1, py: 1, alignItems: "center" }}>
+        <TextField
+          select
+          size="small"
+          label="Trier par"
+          value={sort?.field ?? ''}
+          onChange={(e) => handleSortField(e.target.value as keyof T)}
+          sx={{ flex: 1 }}
+        >
+          {columns.map((col) => (
+            <MenuItem key={String(col.accessor)} value={col.accessor as string}>{col.header}</MenuItem>
+          ))}
+        </TextField>
+        <Tooltip title={sort?.direction === 'desc' ? "Décroissant" : "Croissant"}>
+          <span>
+            <IconButton onClick={toggleSortDirection} disabled={!sort} aria-label="Sens du tri">
+              {sort?.direction === 'desc' ? <ArrowDownwardIcon /> : <ArrowUpwardIcon />}
+            </IconButton>
+          </span>
+        </Tooltip>
+        <Badge badgeContent={activeFilters} color="primary">
+          <Button variant="outlined" startIcon={<FilterListIcon />} onClick={() => setFiltersOpen(true)}>
+            Filtres
+          </Button>
+        </Badge>
+      </Stack>
+
+      <LoadingBar loading={loading} />
+
+      {/* Cards */}
+      <Stack spacing={1} sx={{ p: 1 }}>
+        {rows.length === 0 && !loading && (
+          <Typography align="center" color="text.secondary" sx={{ py: 3 }}>Aucun résultat</Typography>
+        )}
+        {rows.map((row, i) => {
+          const title = titleCol ? cellText(titleCol, row).text : '';
+          const subtitle = subtitleCol ? cellText(subtitleCol, row).text : '';
+          return (
+            <Card
+              key={i}
+              variant="outlined"
+              onClick={() => onRowClick?.(row)}
+              sx={{ p: 1.5, cursor: onRowClick ? "pointer" : "default", "&:active": onRowClick ? { bgcolor: "action.selected" } : {} }}
+            >
+              <Stack direction="row" sx={{ alignItems: "flex-start", gap: 1 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: "bold", overflowWrap: "anywhere" }}>{title}</Typography>
+                  {subtitle && (
+                    <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{subtitle}</Typography>
+                  )}
+                </Box>
+                {renderRowActions && (
+                  // Buttons of the row: their click must not open the card too
+                  <Box onClick={(e) => e.stopPropagation()}>{renderRowActions(row)}</Box>
+                )}
+              </Stack>
+              {detailCols.length > 0 && (
+                <Box sx={{ mt: 1, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 1.5, rowGap: 0.25 }}>
+                  {detailCols.map((col) => {
+                    const { text, align } = cellText(col, row);
+                    return (
+                      <React.Fragment key={String(col.accessor)}>
+                        <Typography variant="caption" color="text.secondary">{col.header}</Typography>
+                        <Typography variant="body2" sx={{ textAlign: align === 'right' ? 'right' : 'left', overflowWrap: "anywhere" }}>
+                          {text}
+                        </Typography>
+                      </React.Fragment>
+                    );
+                  })}
+                </Box>
+              )}
+            </Card>
+          );
+        })}
+      </Stack>
+
+      <Divider />
+      <TableStatusBar<T> columns={columns} tableState={tableState} permanentFilter={permanentFilter} />
+      <Pagination
+        currentPage={page + 1}
+        totalCount={total}
+        pageSize={pageSize}
+        onPageChange={(p) => onTableStateChange((prev) => ({ ...prev, page: p - 1 }))}
+        onPageSizeChange={(s) => onTableStateChange((prev) => ({ ...prev, page: 0, pageSize: s }))}
+        siblingCount={0}
+      />
+
+      {/* Filters sheet: one field per desktop column, same syntax as the table (|, &, >=...) */}
+      <Drawer anchor="bottom" open={filtersOpen} onClose={() => setFiltersOpen(false)}
+        slotProps={{ paper: { sx: { maxHeight: "85vh", borderTopLeftRadius: 12, borderTopRightRadius: 12 } } }}>
+        <Stack direction="row" sx={{ alignItems: "center", px: 2, pt: 1.5 }}>
+          <Typography variant="h6" sx={{ flex: 1 }}>Filtres</Typography>
+          <Button onClick={clearFilters} disabled={activeFilters === 0}>Effacer</Button>
+          <IconButton onClick={() => setFiltersOpen(false)} aria-label="Fermer"><CloseIcon /></IconButton>
+        </Stack>
+        <Stack spacing={1.5} sx={{ p: 2, overflowY: "auto" }}>
+          {columns.map((col) => (
+            <TextField
+              key={String(col.accessor)}
+              size="small"
+              label={col.header}
+              value={filterValueText(localFilter[col.accessor])}
+              onChange={(e) => handleFilterChange(col.accessor, e.target.value)}
+              fullWidth
+            />
+          ))}
+        </Stack>
+      </Drawer>
+    </>
+  );
+}

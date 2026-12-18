@@ -6,6 +6,7 @@ import {
   ARTICLE_TABLE_NAME,
   Article_Type,
   ARTICLE_DEFAULT_SORT,
+  article_Mobile_Columns,
 } from "@/types/article";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
@@ -197,6 +198,7 @@ const Article_List = (props: CmListProps<Article_Type>) => {
         getId={(article: Article_Type) => article.code }
         optionsMenu={optionsMenu}
         loading={loading}
+        mobileColumns={ article_Mobile_Columns }
       />
       <PeriodeDialog
         open={periodeOpen}

@@ -20,6 +20,8 @@ import { getResponseData } from "@/lib/html";
 import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { serializeDates } from "@/lib/date-utils";
+import { useMediaQuery, useTheme } from "@mui/material";
+import MobileToolBarEdit from "./MobileToolBarEdit";
 
 interface GenericShowPageProps<T extends Record<string, any>> {
   tableName: string;
@@ -108,6 +110,9 @@ export function GenericShowPage<T extends Record<string, any>>({
   const user = session?.user
   const role = useMemo(() => `${tableName}.SHOW`, [tableName]);
   const authorized = useMemo(() => hasRole(role), [hasRole, role]);
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
 
   useEffect(() => {
     if (status !== "loading" && !session) {
@@ -455,11 +460,13 @@ export function GenericShowPage<T extends Record<string, any>>({
   if (!session || !user) return null;
   if (!authorized) return null;
 
+  const EditToolbar = isMobile ? MobileToolBarEdit : ToolBarEdit;
+
   return (
     <>
       <TitleCard title={getDisplayName(entity)}>
         <LoadingBar loading={localLoading || (loading ?? false)} />
-        <ToolBarEdit
+        <EditToolbar
           isEditing={mode!=="Browse"}
           isSaving={isSaving}
           tableName={tableName}

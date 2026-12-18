@@ -1,5 +1,5 @@
 import { Column, Sort } from '@/lib/types';
-import { z } from 'zod';
+import { z } from 'zod';import { pickColumns } from "@/lib/columns";
 
 export const ARTICLE_TABLE_NAME : string = 'dbo.ARTICLE'
 export const ARTICLE_FETCH_URL : string = "/api/protected/article"
@@ -40,3 +40,5 @@ export const article_Columns: Column<Article_Type>[] = [
   { accessor: "unite_stk" as keyof Article_Type, header: "Unité stock", width: 150, meta: { printed: true, printWidth: 150 }, },
   { accessor: "nature" as keyof Article_Type, header: "Nature", width: 100, meta: { printed: true, printWidth: 100 } },
 ];
+
+export const article_Mobile_Columns = pickColumns(article_Columns, ['code', 'designation', 'unite_stk', 'nature']);
