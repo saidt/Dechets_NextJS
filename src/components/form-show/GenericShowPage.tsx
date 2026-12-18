@@ -456,11 +456,11 @@ export function GenericShowPage<T extends Record<string, any>>({
     }
   }, []);
 
+  const EditToolbar = isMobile ? MobileToolBarEdit : ToolBarEdit;
+
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
   if (!authorized) return null;
-
-  const EditToolbar = isMobile ? MobileToolBarEdit : ToolBarEdit;
 
   return (
     <>

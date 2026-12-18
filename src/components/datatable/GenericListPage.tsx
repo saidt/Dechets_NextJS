@@ -26,6 +26,7 @@ import { USER_FETCH_URL } from "@/types/user";
 import { useMediaQuery, useTheme } from "@mui/material";
 import { ReactCardList, RowMenuItem } from "./ReactCardList";
 import MobileToolBarList from "./MobileToolBarList";
+import { usePaginationMenu } from "./PaginationMenu";
 //import { consoleError } from "@/lib/consoleLog";
 
 export interface GenericListPageProps<T extends Record<string, any>> {
@@ -429,11 +430,12 @@ export function GenericListPage<T extends Record<string, any>>({
     fetchDataCallback();
   }, [fetchDataCallback]);
 
+  const ListToolbar = isMobile ? MobileToolBarList : ToolbarList;
+  const pagination = usePaginationMenu(tableState, setTableState, totalRows);
+
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
   if (!authorized) return null;
-
-  const ListToolbar = isMobile ? MobileToolBarList : ToolbarList;
 
   return (
     <Box>
@@ -456,7 +458,7 @@ export function GenericListPage<T extends Record<string, any>>({
         isModalList={isModalList}
         tableName={tableName}
         filter={tableState.filter}
-        optionsMenu={optionsMenu}
+        optionsMenu={isMobile ? [...pagination.menuItems, ...(optionsMenu ?? [])] : optionsMenu}
         onSaveContext={handleSaveContext}
         onReadContext={handleReadContext}
         onDeleteContext={handleDeleteContext}
@@ -489,7 +491,7 @@ export function GenericListPage<T extends Record<string, any>>({
           onRowClick={onRowClick}
         />
       )}
-      
+      {isMobile && pagination.dialog}
     </Box>
   );
 }

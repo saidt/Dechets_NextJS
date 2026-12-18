@@ -2,10 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Badge, Box, Button, Card, Divider, Drawer, IconButton, ListItemIcon, ListItemText, Menu, MenuItem,
+  Badge, Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Divider,
+  IconButton, ListItemIcon, ListItemText, Menu, MenuItem,
   Stack, TextField, Tooltip, Typography,
-} from "@mui/material";
-import FilterListIcon from "@mui/icons-material/FilterList";
+} from "@mui/material";import FilterListIcon from "@mui/icons-material/FilterList";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import CloseIcon from "@mui/icons-material/Close";
@@ -13,10 +13,10 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { Column, columnFilterEntries, Filter, filterValueText } from "@/lib/types";
 import { formatValue } from "@/lib/number-utils";
 import { FILTER_DEBOUNCE_MS } from "@/lib/consts";
-import Pagination from "./Pagination";
 import { TableStatusBar } from "./TableStatusBar";
 import { LoadingBar } from "../ui/LoadingBar";
 import { ReactTableProps } from "./ReactTable";
+import { MobilePagination } from "./MobilePagination";
 
 /** One entry of a card's ⋮ menu (Afficher, Modifier...). */
 export type RowMenuItem = {
@@ -136,6 +136,13 @@ export function ReactCardList<T extends Record<string, any>>({
         </Badge>
       </Stack>
 
+      <MobilePagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={(p) => onTableStateChange((prev) => ({ ...prev, page: p }))}
+      />
+
       <LoadingBar loading={loading} />
 
       {/* Cards */}
@@ -212,39 +219,41 @@ export function ReactCardList<T extends Record<string, any>>({
 
       <Divider />
       <TableStatusBar<T> columns={columns} tableState={tableState} permanentFilter={permanentFilter} />
-      <Pagination
-        currentPage={page + 1}
-        totalCount={total}
-        pageSize={pageSize}
-        onPageChange={(p) => onTableStateChange((prev) => ({ ...prev, page: p - 1 }))}
-        onPageSizeChange={(s) => onTableStateChange((prev) => ({ ...prev, page: 0, pageSize: s }))}
-        siblingCount={0}
-      />
 
       {/* Room for the floating "+" button, which must not hide the pagination */}
       <Box sx={{ height: 80 }} />
 
-      {/* Filters sheet: one field per desktop column, same syntax as the table (|, &, >=...) */}
-      <Drawer anchor="bottom" open={filtersOpen} onClose={() => setFiltersOpen(false)}
-        slotProps={{ paper: { sx: { maxHeight: "85vh", borderTopLeftRadius: 12, borderTopRightRadius: 12 } } }}>
-        <Stack direction="row" sx={{ alignItems: "center", px: 2, pt: 1.5 }}>
-          <Typography variant="h6" sx={{ flex: 1 }}>Filtres</Typography>
-          <Button onClick={clearFilters} disabled={activeFilters === 0}>Effacer</Button>
+      {/* Filters: a dialog, so it also opens above a ReferenceField pick list (itself a dialog) */}
+      <Dialog
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        fullWidth
+        maxWidth="sm"
+        scroll="paper"
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
+          <Box sx={{ flex: 1 }}>Filtres</Box>
           <IconButton onClick={() => setFiltersOpen(false)} aria-label="Fermer"><CloseIcon /></IconButton>
-        </Stack>
-        <Stack spacing={1.5} sx={{ p: 2, overflowY: "auto" }}>
-          {columns.map((col) => (
-            <TextField
-              key={String(col.accessor)}
-              size="small"
-              label={col.header}
-              value={filterValueText(localFilter[col.accessor])}
-              onChange={(e) => handleFilterChange(col.accessor, e.target.value)}
-              fullWidth
-            />
-          ))}
-        </Stack>
-      </Drawer>
+        </DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={1.5}>
+            {columns.map((col) => (
+              <TextField
+                key={String(col.accessor)}
+                size="small"
+                label={col.header}
+                value={filterValueText(localFilter[col.accessor])}
+                onChange={(e) => handleFilterChange(col.accessor, e.target.value)}
+                fullWidth
+              />
+            ))}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={clearFilters} disabled={activeFilters === 0}>Effacer</Button>
+          <Button variant="contained" onClick={() => setFiltersOpen(false)}>Fermer</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

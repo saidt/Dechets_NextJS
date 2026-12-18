@@ -25,6 +25,8 @@ export interface PaginationProps {
   siblingCount?: number;
 }
 
+export const PAGE_SIZE_OPTIONS = [5, 8, 10, 15, 20, 25];
+
 const Pagination: React.FC<PaginationProps> = ({
   onPageChange,
   onPageSizeChange,
@@ -96,7 +98,7 @@ const Pagination: React.FC<PaginationProps> = ({
             onPageSizeChange(Number(e.target.value));
           }}
         >
-          {[5, 8, 10, 15, 20, 25].map((pageSize) => (
+          {PAGE_SIZE_OPTIONS.map((pageSize) => (
             <MenuItem key={pageSize} value={pageSize}>
               {pageSize}
             </MenuItem>

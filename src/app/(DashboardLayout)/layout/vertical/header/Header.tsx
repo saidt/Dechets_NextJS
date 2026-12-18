@@ -11,6 +11,7 @@ import {
 import { IconDots } from "@tabler/icons-react";
 import Profile from "./Profile";
 import Search from "./Search";
+import GoBack from "./GoBack";
 import Language from "./Language";
 
 import MobileRightSidebar from "./MobileRightSidebar";
@@ -86,17 +87,16 @@ const Header = () => {
               </Box>
             </>
           ) : (
-            <IconButton
-              color="inherit"
-              aria-label="menu"
-              onClick={
-                lgUp
-                  ? () => setIsSidebarHover(!isSidebarHover) // Toggle sidebar for desktop
-                  : () => setIsMobileSidebar(!isMobileSidebar) // Toggle mobile sidebar
-              }
-            >
-              <Icon icon="solar:list-bold" height={20} />
-            </IconButton>
+            <>
+              <IconButton
+                color="inherit"
+                aria-label="menu"
+                onClick={() => setIsMobileSidebar(!isMobileSidebar)}
+              >
+                <Icon icon="solar:list-bold" height={20} />
+              </IconButton>
+              <GoBack />
+            </>
           )}
           {/* ------------------------------------------- */}
           {/* Toggle Button Sidebar */}
@@ -104,20 +104,8 @@ const Header = () => {
 
           {lgUp ? (
             <>
-              <IconButton
-                color="inherit"
-                aria-label="menu"
-                onClick={() => {
-                  lgUp
-                    ? // When lgUp is true, toggle sidebar between full-sidebar and mini-sidebar
-                    (isCollapse === "full-sidebar" ? setIsCollapse("mini-sidebar") : setIsCollapse("full-sidebar"))
-                    : // When lgUp is false (mobile view), toggle sidebar similarly
-                    (isCollapse === "full-sidebar" ? setIsCollapse("mini-sidebar") : setIsCollapse("full-sidebar"));
-                }
-                }
-              >
-                <Icon icon="solar:list-bold" height={20} />
-              </IconButton>
+              <Search />
+              <GoBack />
             </>
           ) : null}
           {/* ------------------------------------------- */}

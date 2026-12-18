@@ -85,13 +85,14 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
     >
       {isEditing ? (
         <>
-          <Button fullWidth variant="outlined" onClick={onCancel} disabled={isSaving}>
+          <Button fullWidth variant="outlined" color="error" onClick={onCancel} disabled={isSaving}>
             Annuler
           </Button>
           {onSave && (
             <Button
               fullWidth
               variant="contained"
+              color="success"
               onClick={onSave}
               disabled={isSaving}
               startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}

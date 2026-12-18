@@ -21,6 +21,7 @@ import MobileToolBarMemList from "./MobileToolBarMemList";
 import { ReactCardList } from "./ReactCardList";
 import { applyFilter, applyPagination, applySort } from "@/lib/localData";
 import { removeEmptyValues } from "@/lib/lib";
+import { usePaginationMenu } from "./PaginationMenu";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;
@@ -214,6 +215,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
   }, [isMobile, localAllData, tableState, columns]);
 
   const MemToolbar = isMobile ? MobileToolBarMemList : ToolbarMemList;
+  const pagination = usePaginationMenu(tableState, setTableState, mobileTotal);
 
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
@@ -258,7 +260,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
         onRowClick={onRowClick}
       />
       )}
-      
+      {isMobile && pagination.dialog} 
     </Box>
   );
 }

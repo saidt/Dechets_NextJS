@@ -22,7 +22,7 @@ const Breadcrumb = ({ items }: BreadCrumbType) => {
     (<Grid
       container
       sx={{
-        my: "24px",
+        my: "10px",
         position: "relative",
         overflow: "hidden",
       }}

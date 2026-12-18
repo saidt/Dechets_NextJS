@@ -2,6 +2,10 @@ import './DefaultColors';
 import { Theme } from '@mui/material/styles';
 
 const components: any = (theme: Theme) => {
+  
+  // Phone and small tablet: the same breakpoint as isMobile in the pages
+  const mobile = theme.breakpoints.down('md');
+
   return {
     MuiCssBaseline: {
       styleOverrides: {
@@ -245,6 +249,7 @@ const components: any = (theme: Theme) => {
       styleOverrides: {
         root: {
           padding: '8px',
+          [mobile]: { padding: '6px' },   // 36 px with a 24 px icon
         },
         colorPrimary: {
           backgroundColor: theme.palette.primary.light,
@@ -296,6 +301,18 @@ const components: any = (theme: Theme) => {
           textTransform: 'none',
           boxShadow: 'none',
           borderRadius: 30,
+          [mobile]: {
+            minWidth: 0,
+            fontSize: '0.8125rem',
+          },
+        },
+        sizeLarge: {
+          // TipButton (toolbar buttons, ⋮) always uses size="large"
+          [mobile]: {
+            padding: '6px 12px',
+            fontSize: '0.8125rem',
+            '& .MuiButton-startIcon': { marginRight: 4 },
+          },
         },
         text: {
           padding: '5px 15px',
@@ -384,6 +401,7 @@ const components: any = (theme: Theme) => {
       styleOverrides: {
         root: {
           padding: '16px 30px',
+          [mobile]: { padding: '8px 12px' },
         },
         title: {
           fontSize: '1.125rem',
@@ -530,9 +548,11 @@ const components: any = (theme: Theme) => {
         },
         input: {
           padding: '9px 9px',
+          [mobile]: { padding: '7px 8px' },
         },
         inputSizeSmall: {
           padding: '9px 9px',
+          [mobile]: { padding: '7px 8px' },
         },
       },
     },
@@ -563,6 +583,8 @@ const components: any = (theme: Theme) => {
         paper: {
           boxShadow:
             'rgb(145 158 171 / 30%) 0px 0px 2px 0px, rgb(145 158 171 / 12%) 0px 12px 24px -4px',
+          // Never taller than the visible screen (dvh leaves out the phone's address bar): it scrolls instead
+          maxHeight: 'calc(100dvh - 32px)',
         },
       },
     },
@@ -583,6 +605,30 @@ const components: any = (theme: Theme) => {
             backgroundColor: theme.palette.primary.main, // ✅ primary color
           },
         }),
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          // MUI's own limit, calc(100% - 96px), counts the screen height behind a phone's address bar:
+          // the menu could then end below the visible screen ("The popover component is too tall")
+          maxHeight: 'calc(100dvh - 96px)',
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          [mobile]: { minHeight: 40, fontSize: '0.875rem' },
+        },
+      },
+    },
+
+    MuiToolbar: {
+      styleOverrides: {
+        root: {
+          [mobile]: { minHeight: 48, paddingLeft: 8, paddingRight: 8 },
+        },
       },
     },
   };
