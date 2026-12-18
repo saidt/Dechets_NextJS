@@ -49,8 +49,11 @@ const Search = () => {
     return rotr;
   };
   const { hasRole } = useAuth();
+  // The pages at any depth (the sidebar groups them in sub-menus), without group titles
+  const pages = (items: menuType[]): menuType[] =>
+    items.flatMap((i) => (i.children ? pages(i.children) : i.title ? [i] : []));
   // Search only among the menus the user has the role for
-  const searchData = filterRoutes(filterMenuByRole(Menuitems, hasRole) as menuType[], search);
+  const searchData = filterRoutes(pages(filterMenuByRole(Menuitems, hasRole) as menuType[]), search);
 
 
   if (!session) {
