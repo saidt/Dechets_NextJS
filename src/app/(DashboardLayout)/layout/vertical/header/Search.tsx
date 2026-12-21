@@ -42,8 +42,10 @@ const Search = () => {
 
   const filterRoutes = (rotr: menuType[], cSearch: string) => {
     if (rotr.length > 1)
+      // By page name or address, case-insensitive
       return rotr.filter((t) =>
-        t.title ? t.href.toLocaleLowerCase().includes(cSearch.toLocaleLowerCase()) : '',
+        !!t.title && (t.title.toLocaleLowerCase().includes(cSearch.toLocaleLowerCase())
+          || t.href.toLocaleLowerCase().includes(cSearch.toLocaleLowerCase())),
       );
 
     return rotr;
@@ -114,7 +116,7 @@ const Search = () => {
                   }
                 }} key={menu.title ? menu.id : menu.subheader}>
                   {menu.title && !menu.children ? (
-                    <ListItemButton sx={{ py: 0.5, px: 1 }} href={menu?.href} component={Link}>
+                    <ListItemButton sx={{ py: 0.5, px: 1 }} href={menu?.href} component={Link} onClick={() => setShowDrawer2(false)}>
                       <ListItemText
                         primary={menu.title}
                         secondary={menu?.href}

@@ -96,6 +96,7 @@ const Header = () => {
                 <Icon icon="solar:list-bold" height={20} />
               </IconButton>
               <GoBack />
+              <Search />
             </>
           )}
           {/* ------------------------------------------- */}
