@@ -13,8 +13,7 @@ import KeyboardArrowLeft from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRight from "@mui/icons-material/KeyboardArrowRight";
 import LastPageIcon from "@mui/icons-material/LastPage";
 import { DOTS, usePagination } from "../hooks/usePagination";
-import CustomTextField from "../forms/theme-elements/CustomTextField";
-import CustomSelect from "../forms/theme-elements/CustomSelect";
+import { MuiNumberField, MuiSelect } from "../form-show/Inputs";
 
 export interface PaginationProps {
   onPageChange: (page: number) => void;
@@ -75,12 +74,15 @@ const Pagination: React.FC<PaginationProps> = ({
       <Divider sx={{ marginX: 1 }}/>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         Go to page:&nbsp;
-        <CustomTextField
-          type="number"
+        <MuiNumberField
+          mode="Create"
+          type="number" // keeps the up/down arrows to step through pages
+          size="small"
           sx={{ width: 80 }}
           value={currentPage}
-          slotProps={{ input: { min: 1, max: lastPage } }}
-          onChange={(e: { target: { value: any } }) => {
+          // On the <input> itself (htmlInput), so the arrows stop at 1 and at the last page
+          slotProps={{ htmlInput: { min: 1, max: lastPage } }}
+          onChange={(e) => {
             const page = e.target.value ? Number(e.target.value) : 0;
             if (page >= 1 && page <= lastPage) {
               onPageChange(page);
@@ -91,10 +93,13 @@ const Pagination: React.FC<PaginationProps> = ({
       <Divider sx={{ marginX: 2 }}/>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         Per page:&nbsp;
-        <CustomSelect
-          labelId="per-page-label"
+        <MuiSelect
+          mode="Create"
+          label=""
+          size="small"
+          formControlSx={{ p: 0, width: 90 }}
           value={pageSize}
-          onChange={(e: { target: { value: any } }) => {
+          onChange={(e) => {
             onPageSizeChange(Number(e.target.value));
           }}
         >
@@ -103,7 +108,7 @@ const Pagination: React.FC<PaginationProps> = ({
               {pageSize}
             </MenuItem>
           ))}
-        </CustomSelect>
+        </MuiSelect>
       </Stack>
 
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
