@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Box, Divider, ListItemIcon, ListItemText, MenuItem } from "@mui/material";
+import { Box, ListItemIcon, ListItemText, MenuItem } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import PrintIcon from "@mui/icons-material/Print";
@@ -36,7 +36,8 @@ function MobileToolBarMemList({
         <ListItemIcon><PrintIcon fontSize="small" color="secondary" /></ListItemIcon>
         <ListItemText>Imprimer</ListItemText>
       </MenuItem>] : []),
-    ...(optionsMenu && optionsMenu.length > 0 ? [<Divider key="options-divider" />, ...optionsMenu] : []),
+    // optionsMenu starts with the pagination entries (usePaginationMenu), which bring their dividers
+    ...(optionsMenu ?? []),
   ];
 
   return (

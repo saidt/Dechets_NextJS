@@ -69,7 +69,9 @@ export function usePaginationMenu<T extends Record<string, any>>(
             label={`Page (1 à ${lastPage})`}
             value={pageText}
             onChange={(e) => setPageText(e.target.value.replace(/\D/g, ''))}
-            onKeyDown={(e) => { if (e.key === 'Enter') apply(); }}
+            // preventDefault: the same Enter otherwise reached the ☰ button the closing dialog
+            // gives the focus back to, and reopened the menu
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }}
             onClear={() => setPageText('')}
             slotProps={{ htmlInput: { inputMode: "numeric" } }}
             fullWidth

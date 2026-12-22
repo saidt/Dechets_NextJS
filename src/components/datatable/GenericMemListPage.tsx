@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { loadSessionTableState, saveSessionTableState } from "@/services/userSettingsService";
 import { Box } from "@mui/material";
 import { Column, Filter, Sort, TableState } from "@/lib/types";
@@ -19,6 +19,8 @@ import { useMediaQuery, useTheme } from "@mui/material";
 import MobileToolBarMemList from "./MobileToolBarMemList";
 import { ReactCardMemList } from "./ReactCardMemList";
 import { applyFilter } from "@/lib/localData";
+import { removeEmptyValues } from "@/lib/lib";
+import { usePaginationMenu } from "./PaginationMenu";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;
@@ -203,6 +205,18 @@ export function GenericMemListPage<T extends Record<string, any>>({
 
   const MemToolbar = isMobile ? MobileToolBarMemList : ToolbarMemList;
 
+  // Phones: the card's columns (ReactCardMemList filters and searches on them)
+  const cardColumns = useMemo(() => mobileColumns ?? columns.slice(0, 3), [mobileColumns, columns]);
+  // "Aller à la page" / "Lignes par page" in the ☰ menu, as server lists: they need the number
+  // of rows after the filters and the quick search (counted as ReactCardMemList does)
+  const mobileTotal = useMemo(
+    () => isMobile
+      ? applyFilter(localAllData, removeEmptyValues(tableState.filter), tableState.quickSearch, cardColumns).length
+      : 0,
+    [isMobile, localAllData, tableState.filter, tableState.quickSearch, cardColumns]
+  );
+  const pagination = usePaginationMenu(tableState, setTableState, mobileTotal);
+
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
 
@@ -219,12 +233,12 @@ export function GenericMemListPage<T extends Record<string, any>>({
         onExport={handleExportXls}
         onPrint={handleDefaultPrint}
         isModalList={isModalList}
-        optionsMenu={optionsMenu}
+        optionsMenu={isMobile ? [...pagination.menuItems, ...(optionsMenu ?? [])] : optionsMenu}
       />
       {isMobile ? (
         <ReactCardMemList<T>
           // The card's columns; without mobileColumns, the first 3
-          columns={mobileColumns ?? columns.slice(0, 3)}
+          columns={cardColumns}
           allData={localAllData}
           tableState={tableState}
           loading={localLoading || (loading ?? false)}
@@ -245,6 +259,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
         onRowClick={onRowClick}
       />
       )}
+      {isMobile && pagination.dialog}
     </Box>
   );
 }
