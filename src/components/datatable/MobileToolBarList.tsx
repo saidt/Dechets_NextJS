@@ -1,11 +1,11 @@
 "use client";
 
 import React from "react";
-import { Box, Fab, ListItemIcon, ListItemText, MenuItem } from "@mui/material";
+import { Box, ListItemIcon, ListItemText, MenuItem } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import PrintIcon from "@mui/icons-material/Print";
-import AddIcon from "@mui/icons-material/Add";
+import { NewButton } from "../ui/ActionButtons";
 import DataTableMenu from "./DataTableMenu";
 import { SearchTextField } from "../form-show/Inputs";
 import useAuth from "@/app/context/UseAuth";
@@ -66,6 +66,8 @@ const MobileToolBarList = <T extends Record<string, any>>({
           fullWidth
           sx={{ flex: 1, minWidth: 0 }}
         />
+        {/* As on desktop (ToolBarList): the outlined "Ajouter" button, in the toolbar */}
+        {!isModalList && onNew && canAdd && <NewButton onClick={onNew} />}
         <DataTableMenu
           lastViewedId={lastViewedId}
           lastViewedPath={lastViewedPath}
@@ -80,17 +82,6 @@ const MobileToolBarList = <T extends Record<string, any>>({
           optionsMenu={phoneMenu}
         />
       </Box>
-
-      {!isModalList && onNew && canAdd && (
-        <Fab
-          color="warning"
-          aria-label="Ajouter"
-          onClick={onNew}
-          sx={{ position: "fixed", right: 16, bottom: 16, zIndex: (theme) => theme.zIndex.speedDial }}
-        >
-          <AddIcon />
-        </Fab>
-      )}
     </>
   );
 };

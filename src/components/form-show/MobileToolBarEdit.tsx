@@ -1,14 +1,10 @@
 "use client";
 
 import React from "react";
-import { Box, Button, CircularProgress, IconButton, ListItemIcon, ListItemText, MenuItem, Paper, Divider, Tooltip } from "@mui/material";
-import FirstPageIcon from "@mui/icons-material/FirstPage";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import LastPageIcon from "@mui/icons-material/LastPage";
-import EditIcon from "@mui/icons-material/Edit";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import AddIcon from "@mui/icons-material/Add";
+import { Box, ListItemIcon, ListItemText, MenuItem, Paper, Divider } from "@mui/material";
+import {
+  CancelButton, FirstButton, LastButton, NewButton, NextButton, PreviousButton, RefreshButton, SaveButton, UpdateButton,
+} from "@/components/ui/ActionButtons";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import PrintIcon from "@mui/icons-material/Print";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -74,56 +70,27 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
         pb: "env(safe-area-inset-bottom)",   // above the iPhone home bar
       }}
     >
+      {/* The desktop toolbar's buttons (ToolBarEdit): outlined, icon only, the tooltip names each one */}
       {isEditing ? (
         <>
-          <Button fullWidth variant="outlined" color="error" onClick={onCancel} disabled={isSaving}>
-            Annuler
-          </Button>
-          {onSave && (
-            <Button
-              fullWidth
-              variant="contained"
-              color="success"
-              onClick={onSave}
-              disabled={isSaving}
-              startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-            >
-              Enregistrer
-            </Button>
-          )}
+          {onSave && <SaveButton onClick={onSave} isSaving={isSaving} />}
+          <CancelButton onClick={onCancel} disabled={isSaving} />
         </>
       ) : (
         <>
           {onNavigate && (
-            <Box sx={{ display: "flex" }}>
-              <IconButton color="primary" onClick={() => onNavigate('first')} disabled={!hasPrevious} aria-label="Premier"><FirstPageIcon /></IconButton>
-              <IconButton color="primary" onClick={() => onNavigate('prev')} disabled={!hasPrevious} aria-label="Précédent"><ChevronLeftIcon /></IconButton>
-              <IconButton color="primary" onClick={() => onNavigate('next')} disabled={!hasNext} aria-label="Suivant"><ChevronRightIcon /></IconButton>
-              <IconButton color="primary" onClick={() => onNavigate('last')} disabled={!hasNext} aria-label="Dernier"><LastPageIcon /></IconButton>
-            </Box>
+            <>
+              <FirstButton onClick={() => onNavigate('first')} disabled={!hasPrevious} />
+              <PreviousButton onClick={() => onNavigate('prev')} disabled={!hasPrevious} />
+              <NextButton onClick={() => onNavigate('next')} disabled={!hasNext} />
+              <LastButton onClick={() => onNavigate('last')} disabled={!hasNext} />
+            </>
           )}
           <Box sx={{ flex: 1 }} />
-          {/* Icon only: a phone has no room for labels; the tooltip names each button */}
-          <Tooltip title="Rafraîchir">
-            <IconButton color="success" onClick={onRefresh} aria-label="Rafraîchir"><RefreshIcon /></IconButton>
-          </Tooltip>
-          {onNew && canAdd && (
-            <Tooltip title="Ajouter">
-              <IconButton color="warning" onClick={onNew} aria-label="Ajouter"><AddIcon /></IconButton>
-            </Tooltip>
-          )}
-          {onUpdate && canUpdate && (
-            <Tooltip title="Modifier">
-              <IconButton
-                onClick={onUpdate}
-                aria-label="Modifier"
-                sx={{ bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" } }}
-              >
-                <EditIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-          {/* No ⋮ when its menu is empty. It has no label: drop the icon's margin, or it leaves more room right than left */}
+          {onRefresh && <RefreshButton onClick={onRefresh} />}
+          {onNew && canAdd && <NewButton onClick={onNew} />}
+          {onUpdate && canUpdate && <UpdateButton onClick={onUpdate} />}
+          {/* Duplicate, print, delete and the page's options: in the ☰ menu (no room for more); none when empty */}
           {menu.length > 0 && (
             <FormShowMenu
               optionsMenu={menu}

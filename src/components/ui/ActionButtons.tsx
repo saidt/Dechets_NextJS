@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, ButtonProps, Tooltip } from "@mui/material";
+import { Button, ButtonProps, Theme, Tooltip } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import SaveIcon from "@mui/icons-material/Save";
@@ -21,7 +21,19 @@ export interface TipButtonProps extends ButtonProps {
   tip: string;
 }
 
+// Icon only (no label): without MUI's 64 px minimum and the space after the icon (meant for
+// a label), the icon sits in the middle of the button, and a phone's toolbar has room for them
+// ("&&": above the theme's phone padding of large buttons, 6px 12px, which would make them 48 px wide)
+// Phones: a 40 px circle (same colours and outline as on desktop)
+const iconOnlySx = (theme: Theme) => ({
+  minWidth: 0,
+  "&&": { px: 1 },
+  "& .MuiButton-startIcon": { mx: 0 },
+  [theme.breakpoints.down("md")]: { "&&": { width: 40, height: 40, p: 0, borderRadius: "50%" } },
+});
+
 export const TipButton: React.FC<TipButtonProps> = ({ tip, children, sx, ...props })  => {
+  const iconOnly = React.Children.count(children) === 0;
   return (
     <Tooltip title={tip}>
       {/* A disabled button fires no events, so the Tooltip listens on this wrapper */}
@@ -29,7 +41,7 @@ export const TipButton: React.FC<TipButtonProps> = ({ tip, children, sx, ...prop
         <Button {...props}
           variant="outlined"
           size="large"
-          sx={[{ pr: 1 }, ...(Array.isArray(sx) ? sx : [sx])]}
+          sx={[iconOnly ? iconOnlySx : { pr: 1 }, ...(Array.isArray(sx) ? sx : [sx])]}
         >
           {children}
         </Button>
@@ -187,15 +199,12 @@ export const ExportButton: React.FC<ButtonProps> = (props) => {
   );
 };
 
-// Icon only: without MUI's 64 px minimum and the space after the icon (meant for a label),
-// the icon sits in the middle of the button instead of on its left
-export const OptionsButton: React.FC<ButtonProps> = ({ sx, ...props }) => {
+export const OptionsButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
       color="inherit"  
       startIcon={<MenuIcon />}
       tip="Options"
-      sx={[{ minWidth: 0, px: 1, "& .MuiButton-startIcon": { mx: 0 } }, ...(Array.isArray(sx) ? sx : [sx])]}
     />
   );
 };

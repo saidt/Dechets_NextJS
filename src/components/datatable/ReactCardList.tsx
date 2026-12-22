@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Badge, Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Divider,
   IconButton, ListItemIcon, ListItemText, Menu, MenuItem,
-  Stack, Tooltip, Typography,
+  Stack, Typography,
 } from "@mui/material";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
@@ -19,6 +19,7 @@ import { LoadingBar } from "../ui/LoadingBar";
 import { ReactTableProps } from "./ReactTable";
 import { MobilePagination } from "./MobilePagination";
 import { MuiSelect, MuiTextField } from "../form-show/Inputs";
+import { TipButton } from "../ui/ActionButtons";
 
 /** One entry of a card's ⋮ menu (Afficher, Modifier...). */
 export type RowMenuItem = {
@@ -120,17 +121,17 @@ export function ReactCardList<T extends Record<string, any>>({
             <MenuItem key={String(col.accessor)} value={col.accessor as string}>{col.header}</MenuItem>
           ))}
         </MuiSelect>
-        <Tooltip title={sort?.direction === 'desc' ? "Décroissant" : "Croissant"}>
-          <span>
-            <IconButton onClick={toggleSortDirection} disabled={!sort} aria-label="Sens du tri">
-              {sort?.direction === 'desc' ? <ArrowDownwardIcon /> : <ArrowUpwardIcon />}
-            </IconButton>
-          </span>
-        </Tooltip>
+        {/* Round outlined buttons, like the toolbars' (TipButton) */}
+        <TipButton
+          tip={sort?.direction === 'desc' ? "Décroissant" : "Croissant"}
+          color="primary"
+          startIcon={sort?.direction === 'desc' ? <ArrowDownwardIcon /> : <ArrowUpwardIcon />}
+          onClick={toggleSortDirection}
+          disabled={!sort}
+          aria-label="Sens du tri"
+        />
         <Badge badgeContent={activeFilters} color="primary">
-          <Button variant="outlined" startIcon={<FilterListIcon />} onClick={() => setFiltersOpen(true)}>
-            Filtres
-          </Button>
+          <TipButton tip="Filtres" color="primary" startIcon={<FilterListIcon />} onClick={() => setFiltersOpen(true)} aria-label="Filtres" />
         </Badge>
       </Stack>
 
@@ -214,8 +215,6 @@ export function ReactCardList<T extends Record<string, any>>({
       <Divider />
       <TableStatusBar<T> columns={columns} tableState={tableState} permanentFilter={permanentFilter} />
 
-      {/* Room for the floating "+" button, which must not hide the pagination */}
-      <Box sx={{ height: 80 }} />
 
       {/* Filters: a dialog, so it also opens above a ReferenceField pick list (itself a dialog) */}
       <Dialog
