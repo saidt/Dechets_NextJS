@@ -36,20 +36,21 @@ const MobileToolBarList = <T extends Record<string, any>>({
   const canAdd = hasRole(tableName + '.ADD');
 
   // Desktop buttons that move into the ⋮ menu (DataTableMenu closes itself after a click)
+  // In the colour of their desktop button (ActionButtons)
   const phoneMenu: React.ReactNode[] = [
     ...(onRefresh ? [
-      <MenuItem key="refresh" onClick={onRefresh}>
-        <ListItemIcon><RefreshIcon fontSize="small" /></ListItemIcon>
+      <MenuItem key="refresh" onClick={onRefresh} sx={{ color: "success.main" }}>
+        <ListItemIcon><RefreshIcon fontSize="small" color="success" /></ListItemIcon>
         <ListItemText>Actualiser</ListItemText>
       </MenuItem>] : []),
     ...(!isModalList && onExport && canExport ? [
-      <MenuItem key="export" onClick={onExport}>
-        <ListItemIcon><FileDownloadIcon fontSize="small" /></ListItemIcon>
+      <MenuItem key="export" onClick={onExport} sx={{ color: "primary.main" }}>
+        <ListItemIcon><FileDownloadIcon fontSize="small" color="primary" /></ListItemIcon>
         <ListItemText>Exporter Excel</ListItemText>
       </MenuItem>] : []),
     ...(!isModalList && onPrint && canPrint ? [
-      <MenuItem key="print" onClick={onPrint}>
-        <ListItemIcon><PrintIcon fontSize="small" /></ListItemIcon>
+      <MenuItem key="print" onClick={onPrint} sx={{ color: "secondary.main" }}>
+        <ListItemIcon><PrintIcon fontSize="small" color="secondary" /></ListItemIcon>
         <ListItemText>Imprimer</ListItemText>
       </MenuItem>] : []),
     ...(optionsMenu ?? []),

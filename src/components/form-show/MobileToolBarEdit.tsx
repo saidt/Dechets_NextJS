@@ -38,16 +38,17 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
   const canDelete = hasRole(tableName + '.DELETE');
   const canPrint = hasRole(tableName + '.PRINT');
 
-  // Secondary actions, in the ⋮ menu (FormShowMenu closes itself after a click)
+  // Secondary actions, in the ⋮ menu (FormShowMenu closes itself after a click),
+  // in the colour of their desktop button (ActionButtons)
   const menu: React.ReactNode[] = [
     ...(onDuplicate && canAdd ? [
-      <MenuItem key="duplicate" onClick={onDuplicate}>
-        <ListItemIcon><ContentCopyIcon fontSize="small" /></ListItemIcon>
+      <MenuItem key="duplicate" onClick={onDuplicate} sx={{ color: "info.main" }}>
+        <ListItemIcon><ContentCopyIcon fontSize="small" color="info" /></ListItemIcon>
         <ListItemText>Dupliquer</ListItemText>
       </MenuItem>] : []),
     ...(onPrint && canPrint ? [
-      <MenuItem key="print" onClick={onPrint}>
-        <ListItemIcon><PrintIcon fontSize="small" /></ListItemIcon>
+      <MenuItem key="print" onClick={onPrint} sx={{ color: "secondary.main" }}>
+        <ListItemIcon><PrintIcon fontSize="small" color="secondary" /></ListItemIcon>
         <ListItemText>Imprimer</ListItemText>
       </MenuItem>] : []),
     ...(onDelete && canDelete ? [
