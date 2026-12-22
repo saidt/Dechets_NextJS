@@ -5,7 +5,6 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  TextField,
   DialogActions,
   Button,
   DialogProps,
@@ -15,6 +14,7 @@ import {
 import CheckIcon from "@mui/icons-material/Check";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { Filter, filledFilter } from "@/lib/types";
+import { MuiTextField } from "@/components/form-show/Inputs";
 
 export interface DataGridMenuProps<T extends Record<string, any>> extends DialogProps {
   filter: Filter<T>;
@@ -43,24 +43,23 @@ export default function UserTableFilterSaveDialog<T extends Record<string, any>>
     <Dialog open={props.open} fullScreen={isMobile}>
       <DialogTitle>Save Filter</DialogTitle>
       <DialogContent>
-        <TextField
-          autoFocus
+        <MuiTextField
+          mode="Browse"
           label="Filtre"
           fullWidth
-          variant="outlined"
           value={textFilter}
           multiline
           maxRows={8}
-          disabled
           sx={{ m: 1}}
         />
-        <TextField
+        <MuiTextField
+          mode="Create"
           autoFocus
           label="Nom du filtre"
           fullWidth
-          variant="outlined"
           value={filterName}
           onChange={(e) => setFilterName(e.target.value)}
+          onClear={() => setFilterName("")}
           sx={{ m: 1}}
         />
       </DialogContent>

@@ -10,6 +10,7 @@ import LowPriorityIcon from "@mui/icons-material/LowPriority";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { TableState } from "@/lib/types";
 import { PAGE_SIZE_OPTIONS } from "./Pagination";
+import { MuiTextField } from "../form-show/Inputs";
 
 /**
  * Phone lists: "Aller à la page" and "Lignes par page" for the toolbar's ⋮ menu,
@@ -62,13 +63,15 @@ export function usePaginationMenu<T extends Record<string, any>>(
       <DialogTitle>Pagination</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
-          <TextField
+          <MuiTextField
+            // Locked while a new page size is chosen (it restarts from page 1)
+            mode={size !== tableState.pageSize ? "Browse" : "Create"}
             label={`Page (1 à ${lastPage})`}
             value={pageText}
             onChange={(e) => setPageText(e.target.value.replace(/\D/g, ''))}
             onKeyDown={(e) => { if (e.key === 'Enter') apply(); }}
+            onClear={() => setPageText('')}
             slotProps={{ htmlInput: { inputMode: "numeric" } }}
-            disabled={size !== tableState.pageSize}
             fullWidth
             autoFocus
           />

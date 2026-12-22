@@ -1,6 +1,7 @@
 'use client'
 
-import { Chip, Grid, TextField, Toolbar } from "@mui/material";
+import { Chip, Grid, Toolbar } from "@mui/material";
+import { MuiTextField } from "@/components/form-show/Inputs";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import ProfileRoles from "./ProfileRoles";
 import ProfileSessions from "./ProfileSessions";
@@ -51,47 +52,42 @@ const UserData = ({ user, loginAt, previousLoginAt, formattedExpiresAt, isSuperU
             sx={{ m: 1 }}
           />
         )}
-        <TextField
+        <MuiTextField
+          mode="Browse"
           label="Name"
           value={user?.name}
-          slotProps={{ input: { readOnly: true } }}
-          variant="outlined"
           fullWidth
           sx={{ m: 1 }}
         />
 
-        <TextField
+        <MuiTextField
+          mode="Browse"
           label="Email"
           value={user?.email}
-          slotProps={{ input: { readOnly: true } }}
-          variant="outlined"
           fullWidth
           sx={{ m: 1 }}
         /> 
 
-        <TextField
+        <MuiTextField
+          mode="Browse"
           label="Current login"
           value={loginAt}
-          slotProps={{ input: { readOnly: true } }}
-          variant="outlined"
           fullWidth
           sx={{ m: 1 }}
         />
 
-        <TextField
+        <MuiTextField
+          mode="Browse"
           label="Previous login"
           value={previousLoginAt}
-          slotProps={{ input: { readOnly: true } }}
-          variant="outlined"
           fullWidth
           sx={{ m: 1 }}
         />
 
-        <TextField
+        <MuiTextField
+          mode="Browse"
           label="Session expires"
           value={formattedExpiresAt}
-          slotProps={{ input: { readOnly: true } }}
-          variant="outlined"
           fullWidth
           sx={{ m: 1 }}
         />
@@ -173,11 +169,10 @@ const ProfilePage = () => {
       </Toolbar>
 
       <TabContext value={value}>
-        <TextField
+        <MuiTextField
+          mode="Browse"
           label="Id"
           value={user.id}
-          slotProps={{ input: { readOnly: true } }}
-          variant="outlined"
           fullWidth
           sx={{ m: 2, mt: 3, pr: 4}}
         />

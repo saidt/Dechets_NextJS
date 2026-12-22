@@ -18,6 +18,7 @@ import { TableStatusBar } from "./TableStatusBar";
 import { LoadingBar } from "../ui/LoadingBar";
 import { ReactTableProps } from "./ReactTable";
 import { MobilePagination } from "./MobilePagination";
+import { MuiTextField } from "../form-show/Inputs";
 
 /** One entry of a card's ⋮ menu (Afficher, Modifier...). */
 export type RowMenuItem = {
@@ -240,12 +241,14 @@ export function ReactCardList<T extends Record<string, any>>({
         <DialogContent dividers>
           <Stack spacing={1.5}>
             {columns.map((col) => (
-              <TextField
+              <MuiTextField
                 key={String(col.accessor)}
+                mode="Create"
                 size="small"
                 label={col.header}
                 value={filterValueText(localFilter[col.accessor])}
                 onChange={(e) => handleFilterChange(col.accessor, e.target.value)}
+                onClear={() => handleFilterChange(col.accessor, '')}
                 fullWidth
               />
             ))}
