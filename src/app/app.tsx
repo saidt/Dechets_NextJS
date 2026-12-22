@@ -5,7 +5,6 @@ import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeSettings } from "@/utils/theme/Theme";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import "@/utils/i18n";
 import { AppProvider } from "./context/AppContext";
 import { SessionProvider } from "next-auth/react";
 import { AuthProvider } from "./context/AuthContext";

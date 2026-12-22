@@ -12,7 +12,6 @@ import { IconDots } from "@tabler/icons-react";
 import Profile from "./Profile";
 import Search from "./Search";
 import GoBack from "./GoBack";
-import Language from "./Language";
 
 import MobileRightSidebar from "./MobileRightSidebar";
 import Logo from "../../shared/logo/Logo";
@@ -131,7 +130,6 @@ const Header = () => {
           {lgUp ? (
             <>
               <Stack spacing={2} direction="row" sx={{ alignItems: 'center' }}>
-                <Language />
                 {/* ------------------------------------------- */}
                 {/* DarkLightMode */}
                 {/* ------------------------------------------- */}
@@ -193,10 +191,6 @@ const Header = () => {
               {lgDown ? <MobileRightSidebar /> : null}
             </Stack>
             <Stack spacing={2} direction="row" sx={{ alignItems: 'center' }}>
-              {/* ------------------------------------------- */}
-              {/* Language */}
-              {/* ------------------------------------------- */}
-              <Language />
               {/* ------------------------------------------- */}
               {/* DarkLightMode */}
               {/* ------------------------------------------- */}

@@ -27,8 +27,6 @@ const mobileColumns = pickColumns(columns, ["NUMERO", "CLIENT_CODE", "DATE_PIECE
 
 const Sortie_Dechet_Dernier_Table = () => {
   const theme = useTheme();
-  // Not noSsr: the dashboard is drawn on the server too, where the screen size is unknown;
-  // the first client render must match it (table), the cards follow right after
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);

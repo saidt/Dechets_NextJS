@@ -43,4 +43,4 @@ Features:
   Generic list print
   Generic show print
   Loading effects
-  Setup for multi-langages (i18n)
+

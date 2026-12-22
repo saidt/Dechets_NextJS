@@ -1,6 +1,6 @@
 {
-  "name": "Imacab-dechets-nextjs-material-pro",
-  "version": "1.2.3",
+  "name": "imacab-dechets-nextjs-material-pro",
+  "version": "1.2.4",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
@@ -37,7 +37,6 @@
     "bcryptjs": "^3.0.2",
     "dayjs": "^1.11.21",
     "exceljs": "^4.4.0",
-    "i18next": "^26.3.4",
     "lodash": "^4.18.1",
     "next": "^16.2.10",
     "next-auth": "^4.24.14",
@@ -46,7 +45,6 @@
     "react-apexcharts": "^2.1.1",
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.81.0",
-    "react-i18next": "^17.0.8",
     "react-number-format": "^5.4.5",
     "simplebar-react": "^3.3.2",
     "uuid": "^14.0.1",

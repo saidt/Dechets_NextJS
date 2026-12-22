@@ -12,8 +12,6 @@ import {
   useMediaQuery,
   Theme,
 } from "@mui/material";
-import { useTranslation } from "react-i18next";
-
 import { Icon } from "@iconify/react";
 import { CustomizerContext } from "@/app/context/customizerContext";
 import { Item_Type } from "../../types";
@@ -59,7 +57,6 @@ export default function NavItem({
   const lgDown = useMediaQuery((theme: Theme) => theme.breakpoints.down("lg"));
 
   const theme = useTheme();
-  const { t } = useTranslation();
   const itemIcon = Icon ? (
     (level ?? 1) > 1 ?
       <Icon icon={item.icon || ''} height={14} /> :
@@ -94,7 +91,7 @@ export default function NavItem({
             {itemIcon}
           </ListItemIcon>
           <ListItemText>
-            {hideMenu ? "" : <>{t(`${item?.title}`)}</>}
+            {hideMenu ? "" : <>{item?.title}</>}
             <br />
             {item?.subtitle ? (
               <Typography variant="caption">

@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { Box, List, ListItemButton, ListItemIcon, ListItemText, useMediaQuery } from '@mui/material';
 import { Icon } from "@iconify/react";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
 import NavItem from './NavItem';
 import NavGroup, { isNavElement, isNavGroup, NavElementType, NavItem_Type } from './NavGroup';
 
@@ -43,7 +42,6 @@ function resolveLevel(items: NavItem_Type[], path: string[]) {
  */
 const SidebarItems = () => {
   const pathname = usePathname();
-  const { t } = useTranslation();
   const { isSidebarHover, isCollapse, isMobileSidebar, setIsMobileSidebar, isBorderRadius } = useContext(CustomizerContext);
 
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up('lg'));
@@ -81,7 +79,7 @@ const SidebarItems = () => {
             </ListItemIcon>
             {!hideMenu && (
               <ListItemText slotProps={{ primary: { sx: { fontWeight: 700 } } }}>
-                {t(current.title)}
+                {current.title}
               </ListItemText>
             )}
           </ListItemButton>
@@ -107,7 +105,7 @@ const SidebarItems = () => {
                 <ListItemIcon sx={{ minWidth: "32px", p: "3px 0", color: "inherit" }}>
                   <Icon icon={item.icon || ''} height={20} />
                 </ListItemIcon>
-                {!hideMenu && <ListItemText>{t(item.title)}</ListItemText>}
+                {!hideMenu && <ListItemText>{item.title}</ListItemText>}
                 {!hideMenu && <IconChevronRight size="1rem" />}
               </ListItemButton>
             );

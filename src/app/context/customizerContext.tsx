@@ -42,7 +42,6 @@ export const CustomizerContextProvider: React.FC<CustomizerContextProps> = ({ ch
   const [isLayout, setIsLayout] = useState<string>(config.isLayout);
   const [isBorderRadius, setIsBorderRadius] = useState<number>(config.isBorderRadius);
   const [isCollapse, setIsCollapse] = useState<string>(config.isCollapse);
-  const [isLanguage, setIsLanguage] = useState<string>(config.isLanguage);
   const [isSidebarHover, setIsSidebarHover] = useState<boolean>(false);
   const [isMobileSidebar, setIsMobileSidebar] = useState<boolean>(false);
   // Set attributes immediately
@@ -83,8 +82,6 @@ export const CustomizerContextProvider: React.FC<CustomizerContextProps> = ({ ch
         setIsBorderRadius,
         isCollapse,
         setIsCollapse,
-        isLanguage,
-        setIsLanguage,
         isSidebarHover,
         setIsSidebarHover,
         isMobileSidebar,

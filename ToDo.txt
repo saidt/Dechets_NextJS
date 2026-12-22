@@ -1,8 +1,8 @@
-- Internationalization
 - https
 - Mobile compatibility
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Ajouter un état de pointage des sorties déchets pour KarimJ
 - Refresh SORTIE_DECHET_DETAIL after Màj prix détail
+- Migration à Auth 5
 
-Last commit to imacab: 22e3f2c ()
+Last commit to imacab: 39da50a
