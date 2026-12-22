@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle,
   Divider,
-  ListItemIcon, ListItemText, MenuItem, Stack, TextField,
+  ListItemIcon, ListItemText, MenuItem, Stack,
 } from "@mui/material";
 import LowPriorityIcon from "@mui/icons-material/LowPriority";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { TableState } from "@/lib/types";
 import { PAGE_SIZE_OPTIONS } from "./Pagination";
-import { MuiTextField } from "../form-show/Inputs";
+import { MuiSelect, MuiTextField } from "../form-show/Inputs";
 
 /**
  * Phone lists: "Aller à la page" and "Lignes par page" for the toolbar's ⋮ menu,
@@ -75,15 +75,15 @@ export function usePaginationMenu<T extends Record<string, any>>(
             fullWidth
             autoFocus
           />
-          <TextField
-            select
+          <MuiSelect
+            mode="Create"
             label="Lignes par page"
             value={size}
             onChange={(e) => setSize(Number(e.target.value))}
-            fullWidth
+            formControlSx={{ p: 0 }}
           >
             {PAGE_SIZE_OPTIONS.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-          </TextField>
+          </MuiSelect>
         </Stack>
       </DialogContent>
       <DialogActions>

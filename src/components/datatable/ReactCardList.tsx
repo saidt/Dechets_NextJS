@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Badge, Box, Button, Card, Dialog, DialogActions, DialogContent, DialogTitle, Divider,
   IconButton, ListItemIcon, ListItemText, Menu, MenuItem,
-  Stack, TextField, Tooltip, Typography,
+  Stack, Tooltip, Typography,
 } from "@mui/material";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
@@ -18,7 +18,7 @@ import { TableStatusBar } from "./TableStatusBar";
 import { LoadingBar } from "../ui/LoadingBar";
 import { ReactTableProps } from "./ReactTable";
 import { MobilePagination } from "./MobilePagination";
-import { MuiTextField } from "../form-show/Inputs";
+import { MuiSelect, MuiTextField } from "../form-show/Inputs";
 
 /** One entry of a card's ⋮ menu (Afficher, Modifier...). */
 export type RowMenuItem = {
@@ -112,18 +112,18 @@ export function ReactCardList<T extends Record<string, any>>({
     <>
       {/* Sort and filters */}
       <Stack direction="row" spacing={1} sx={{ px: 1, py: 1, alignItems: "center" }}>
-        <TextField
-          select
+        <MuiSelect
+          mode="Create"
           size="small"
           label="Trier par"
           value={sort?.field ?? ''}
           onChange={(e) => handleSortField(e.target.value as keyof T)}
-          sx={{ flex: 1 }}
+          formControlSx={{ p: 0, flex: 1 }}
         >
           {columns.map((col) => (
             <MenuItem key={String(col.accessor)} value={col.accessor as string}>{col.header}</MenuItem>
           ))}
-        </TextField>
+        </MuiSelect>
         <Tooltip title={sort?.direction === 'desc' ? "Décroissant" : "Croissant"}>
           <span>
             <IconButton onClick={toggleSortDirection} disabled={!sort} aria-label="Sens du tri">

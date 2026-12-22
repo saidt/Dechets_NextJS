@@ -1,5 +1,5 @@
 import { Mode } from "@/lib/types";
-import { Checkbox, CheckboxProps, FormControl, FormHelperText, IconButton, InputLabel, Select, SelectProps, StandardTextFieldProps, SwitchProps, TextField } from "@mui/material";
+import { Checkbox, CheckboxProps, FormControl, FormHelperText, IconButton, InputLabel, Select, SelectProps, StandardTextFieldProps, SwitchProps, SxProps, TextField, Theme } from "@mui/material";
 import LockIcon from '@mui/icons-material/Lock';
 import ClearIcon from '@mui/icons-material/Clear';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -436,16 +436,25 @@ export type MuiSelectProps = SelectProps & {
   mode: Mode;
   error?: boolean;
   helperText?: string;
+  // Added to the form's spacing (px 1, pt 1, pb 2); e.g. { p: 0, flex: 1 } in a toolbar
+  formControlSx?: SxProps<Theme>;
 };
 
-export const MuiSelect = ({ label, mode, error, helperText, ...restProps }: MuiSelectProps) => {
+export const MuiSelect = ({ label, mode, error, helperText, formControlSx, size, ...restProps }: MuiSelectProps) => {
   
   return (
-    <FormControl error={error} sx={{ px: 1, pt: 1, pb: 2 }} fullWidth>
+    // size on the FormControl too, so the label matches a small select
+    <FormControl
+      error={error}
+      size={size}
+      sx={[{ px: 1, pt: 1, pb: 2 }, ...(Array.isArray(formControlSx) ? formControlSx : [formControlSx])]}
+      fullWidth
+    >
       <InputLabel>{label}</InputLabel>
 
       <Select
         {...restProps}
+        size={size}
         label={label}
         disabled={mode === "Browse"}
       />
