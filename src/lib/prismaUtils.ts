@@ -251,6 +251,8 @@ export function tableStateToPrismaQuery<T extends object>(
  * current holds the current record's id and sort value; null for first and last.
  * A "seek" query: it starts from the current record's values, so records added, changed or
  * deleted since the list was loaded are taken into account.
+ * sortNullable: the sort column accepts NULL. When it doesn't, no "IS NULL" branch is added:
+ * Prisma refuses { column: null } on a required column ("Argument raison_sociale is missing").
  */
 export function navigationQuery<T extends object>(
   state: TableState<T>,
@@ -258,7 +260,8 @@ export function navigationQuery<T extends object>(
   quickSearchColumns: (keyof T)[],
   idField: keyof T,
   current: Record<string, any> | null,
-  dir: NavDirection
+  dir: NavDirection,
+  sortNullable = true
 ): { where: any; orderBy: OrderBy[] } {
   const { where } = tableStateToPrismaQuery(state, typeSource, quickSearchColumns);
   const idName = String(idField);
@@ -286,7 +289,7 @@ export function navigationQuery<T extends object>(
   else {
     const value = current[sortField];
     const nullsFirst = readDir === 'asc';            // SQL Server: NULLs first in ASC, last in DESC
-    if (value === null || value === undefined) {
+    if (sortNullable && (value === null || value === undefined)) {
       seek = nullsFirst
         ? { OR: [{ [sortField]: null, [idName]: { [after]: id } }, { NOT: { [sortField]: null } }] }
         : { [sortField]: null, [idName]: { [after]: id } };
@@ -296,12 +299,37 @@ export function navigationQuery<T extends object>(
         OR: [
           { [sortField]: { [after]: value } },
           { [sortField]: value, [idName]: { [after]: id } },
-          ...(nullsFirst ? [] : [{ [sortField]: null }]),
+          ...(nullsFirst || !sortNullable ? [] : [{ [sortField]: null }]),
         ],
       };
     }
   }
   return { where: where ? { AND: [where, seek] } : seek, orderBy };
+}
+
+// "Model.column" → the column accepts NULL. Filled once per column, on the first navigation.
+const nullableColumns = new Map<string, boolean>();
+
+/**
+ * Whether a column of the model accepts NULL. Prisma 7 no longer gives this at run time
+ * (its data model has only name, kind and type), so ask Prisma itself: it refuses
+ * { column: null } on a required column, before reaching the database.
+ */
+async function isNullableColumn(delegate: any, field: string): Promise<boolean> {
+  const key = `${String(delegate?.$name ?? delegate?.name ?? '')}.${field}`;
+  const known = nullableColumns.get(key);
+  if (known !== undefined) return known;
+  let nullable: boolean;
+  try {
+    await delegate.findFirst({ where: { [field]: null }, select: { [field]: true } });
+    nullable = true;
+  }
+  catch (error: unknown) {
+    if ((error as { name?: string })?.name !== 'PrismaClientValidationError') throw error;
+    nullable = false;
+  }
+  nullableColumns.set(key, nullable);
+  return nullable;
 }
 
 /**
@@ -334,7 +362,11 @@ export async function navigateId<T extends object>(
     });
     if (!current) return null;
   }
-  const { where, orderBy } = navigationQuery(state, typeSource, quickSearchColumns, idField, current, dir);
+  // Only prev / next compare with the current value (and may need an "IS NULL" branch)
+  const sortNullable = current && sortField && sortField !== idName
+    ? await isNullableColumn(delegate, sortField)
+    : true;
+  const { where, orderBy } = navigationQuery(state, typeSource, quickSearchColumns, idField, current, dir, sortNullable);
   const row = await delegate.findFirst({ where, orderBy, select: { [idName]: true } });
   return row ? row[idName] : null;
 }
