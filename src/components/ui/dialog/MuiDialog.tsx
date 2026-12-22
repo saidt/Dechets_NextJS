@@ -2,15 +2,21 @@ import Dialog, { DialogProps } from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
-import { IconButton } from "@mui/material";
+import { IconButton, useMediaQuery, useTheme } from "@mui/material";
 import CancelPresentationIcon from '@mui/icons-material/CancelPresentation';
 
 export interface MuiDialogProps extends DialogProps {  
   title: string, 
-  children: React.ReactNode
+  children: React.ReactNode,
+  // Full screen on phones (below md). Default: yes, except small dialogs (maxWidth "xs": date, période)
+  fullScreenOnMobile?: boolean,
 }
 
 export default function MuiDialog(props: MuiDialogProps) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
+  const maxWidth = props.maxWidth ? props.maxWidth : "lg";
+  const fullScreen = isMobile && (props.fullScreenOnMobile ?? maxWidth !== "xs");
   
   const handleClose = () => {
     props.onClose ? props.onClose({}, "backdropClick") : null;
@@ -25,7 +31,8 @@ export default function MuiDialog(props: MuiDialogProps) {
        handleClose();
       }}      
       fullWidth
-      maxWidth={props.maxWidth ? props.maxWidth : "lg"}
+      maxWidth={maxWidth}
+      fullScreen={fullScreen}
     >
       <DialogTitle sx={{ m: 0, p: 2, whiteSpace: 'pre-line' }}>
         {props.title}

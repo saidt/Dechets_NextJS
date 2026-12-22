@@ -9,6 +9,8 @@ import {
   DialogActions,
   Button,
   DialogProps,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -21,6 +23,8 @@ export interface DataGridMenuProps<T extends Record<string, any>> extends Dialog
 }
 
 export default function UserTableFilterSaveDialog<T extends Record<string, any>>(props: DataGridMenuProps<T>) {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
   const [filterName, setFilterName] = useState<string>("");
 
   const handleSaveFilter = () => {
@@ -36,7 +40,7 @@ export default function UserTableFilterSaveDialog<T extends Record<string, any>>
   const textFilter = JSON.stringify(filledFilter(props.filter))
 
   return (
-    <Dialog open={props.open}>
+    <Dialog open={props.open} fullScreen={isMobile}>
       <DialogTitle>Save Filter</DialogTitle>
       <DialogContent>
         <TextField

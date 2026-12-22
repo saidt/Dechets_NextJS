@@ -11,6 +11,8 @@ import {
   Typography,
   TextField,
   ListItemButton,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { IconX } from '@tabler/icons-react';
 import Menuitems, { filterMenuByRole } from '../sidebar/MenuItems';
@@ -28,6 +30,9 @@ interface menuType {
 }
 
 const Search = () => {
+  const theme = useTheme();
+  // Phones: the search fills the screen
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
 
   const { data: session} = useSession()
 
@@ -80,7 +85,8 @@ const Search = () => {
       maxWidth={'sm'}
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
-      slotProps={{ paper: { sx: { position: 'fixed', top: 30, m: 0 } } }}
+      fullScreen={isMobile}
+      slotProps={{ paper: { sx: isMobile ? {} : { position: 'fixed', top: 30, m: 0 } } }}
     >
       <DialogContent className="testdialog">
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
@@ -99,7 +105,7 @@ const Search = () => {
         </Stack>
       </DialogContent>
       <Divider />
-      <Box sx={{ p: 2, maxHeight: '60vh', overflow: 'auto' }}>
+      <Box sx={{ p: 2, maxHeight: isMobile ? undefined : '60vh', overflow: 'auto' }}>
         <Typography variant="h5" sx={{ p: 1 }}>
           Quick Page Links
         </Typography>

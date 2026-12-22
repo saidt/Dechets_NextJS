@@ -230,6 +230,7 @@ export function ReactCardList<T extends Record<string, any>>({
         onClose={() => setFiltersOpen(false)}
         fullWidth
         maxWidth="sm"
+        fullScreen
         scroll="paper"
       >
         <DialogTitle sx={{ display: "flex", alignItems: "center", pr: 1 }}>
