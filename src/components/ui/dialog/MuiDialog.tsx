@@ -34,7 +34,9 @@ export default function MuiDialog(props: MuiDialogProps) {
       maxWidth={maxWidth}
       fullScreen={fullScreen}
     >
-      <DialogTitle sx={{ m: 0, p: 2, whiteSpace: 'pre-line' }}>
+      {/* Phones: less padding; pr keeps the title off the close button, also for a long
+          name without spaces (SP_..._CLIENT), which breaks anywhere */}
+      <DialogTitle sx={{ m: 0, p: { xs: 1.5, md: 2 }, pr: { xs: 6, md: 7 }, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
         {props.title}
         <IconButton
           aria-label="close"
@@ -42,7 +44,7 @@ export default function MuiDialog(props: MuiDialogProps) {
           sx={{
             position: "absolute",
             right: 8,
-            top: 8,
+            top: { xs: 4, md: 8 },
             color: (theme) => theme.palette.grey[500]
           }}
         >

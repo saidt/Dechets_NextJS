@@ -575,6 +575,8 @@ const components: any = (theme: Theme) => {
       styleOverrides: {
         root: {
           fontSize: '1.25rem',
+          // Phones: one size below (stored procedure lists, pick lists... showed a 20 px title)
+          [mobile]: { fontSize: '1rem', fontWeight: 600 },
         },
       },
     },

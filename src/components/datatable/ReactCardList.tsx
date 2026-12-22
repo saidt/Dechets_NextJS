@@ -34,10 +34,12 @@ export interface ReactCardListProps<T extends Record<string, any>> extends React
   rowMenuItems?: (row: T) => RowMenuItem[];
 }
 
-function cellText<T extends Record<string, any>>(col: Column<T>, row: T): { text: string; align?: string } {
+// The card shows "Label: value": values are left-aligned, numbers too (right-aligned, an id
+// like 120 ended far from its label)
+function cellText<T extends Record<string, any>>(col: Column<T>, row: T): string {
   const raw = col.accessorFn ? col.accessorFn(row) : row[col.accessor];
-  const { formatted, align } = formatValue(raw, col.meta?.decimals);
-  return { text: formatted === '' || formatted == null ? '' : String(formatted), align: col.meta?.align ?? align };
+  const { formatted } = formatValue(raw, col.meta?.decimals);
+  return formatted === '' || formatted == null ? '' : String(formatted);
 }
 
 /**
@@ -160,14 +162,13 @@ export function ReactCardList<T extends Record<string, any>>({
               {/* One line per column: label, then value */}
               <Box sx={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 1.5, rowGap: 0.25, alignItems: "baseline" }}>
                 {columns.map((col) => {
-                  const { text, align } = cellText(col, row);
+                  const text = cellText(col, row);
                   return (
                     <React.Fragment key={String(col.accessor)}>
                       <Typography variant="caption" sx={{ color: "text.secondary" }}>{col.header}:</Typography>
                       <Typography
                         variant="body2"
                         sx={{
-                          textAlign: align === 'right' ? 'right' : 'left',
                           fontWeight: col.meta?.isPrimaryKey ? "bold" : "normal",
                           overflowWrap: "anywhere",
                         }}
