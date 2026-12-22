@@ -9,12 +9,12 @@ import {
   List,
   ListItemText,
   Typography,
-  TextField,
   ListItemButton,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
 import { IconX } from '@tabler/icons-react';
+import { MuiTextField } from '@/components/form-show/Inputs';
 import Menuitems, { filterMenuByRole } from '../sidebar/MenuItems';
 import useAuth from '@/app/context/UseAuth';
 import Link from 'next/link';
@@ -90,11 +90,15 @@ const Search = () => {
     >
       <DialogContent className="testdialog">
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-          <TextField
+          <MuiTextField
+            mode="Create"
             id="tb-search"
             placeholder="Search here"
             fullWidth
+            autoFocus
+            value={search}
             onChange={(e) => setSerach(e.target.value)}
+            onClear={() => setSerach('')}
             slotProps={{
               htmlInput: { 'aria-label': 'Search here' }
             }}
