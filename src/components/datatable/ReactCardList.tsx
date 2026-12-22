@@ -41,8 +41,8 @@ function cellText<T extends Record<string, any>>(col: Column<T>, row: T): { text
 
 /**
  * Mobile version of ReactTable: same props, one card per row (server lists: rows are one page).
- * columns are the card's (the list's *_Mobile_Columns): the first is the title, the second
- * the subtitle, the others the detail lines; sort and filters offer the same columns.
+ * columns are the card's (the list's *_Mobile_Columns): one "Label: value" line each, the key
+ * column (meta.isPrimaryKey) in bold, as in ReactTable; sort and filters offer the same columns.
  */
 export function ReactCardList<T extends Record<string, any>>({
   columns,
@@ -60,7 +60,6 @@ export function ReactCardList<T extends Record<string, any>>({
 
   // One ⋮ menu for the whole list, opened on the tapped card's row
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: RowMenuItem[] } | null>(null);
-  const [titleCol, subtitleCol, ...detailCols] = columns;
 
   // ----- Filters: same debounce as ReactTable -----
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -149,58 +148,54 @@ export function ReactCardList<T extends Record<string, any>>({
         {rows.length === 0 && !loading && (
           <Typography align="center" color="text.secondary" sx={{ py: 3 }}>Aucun résultat</Typography>
         )}
-        {rows.map((row, i) => {
-          const title = titleCol ? cellText(titleCol, row).text : '';
-          const subtitle = subtitleCol ? cellText(subtitleCol, row).text : '';
-          return (
-            <Card
-              key={i}
-              variant="outlined"
-              onClick={() => onRowClick?.(row)}
-              sx={{ p: 1.5, cursor: onRowClick ? "pointer" : "default", "&:active": onRowClick ? { bgcolor: "action.selected" } : {} }}
-            >
-              <Stack direction="row" sx={{ alignItems: "flex-start", gap: 1 }}>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: "bold", overflowWrap: "anywhere" }}>{title}</Typography>
-                  {subtitle && (
-                    <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{subtitle}</Typography>
-                  )}
-                </Box>
-                {rowMenuItems ? (() => {
-                  const items = rowMenuItems(row);
-                  return items.length > 0 && (
-                    <IconButton
-                      size="small"
-                      aria-label="Actions"
-                      // The ⋮ click must not open the card too
-                      onClick={(e) => { e.stopPropagation(); setMenu({ anchor: e.currentTarget, items }); }}
-                    >
-                      <MoreVertIcon />
-                    </IconButton>
+        {rows.map((row, i) => (
+          <Card
+            key={i}
+            variant="outlined"
+            onClick={() => onRowClick?.(row)}
+            sx={{ p: 1.5, cursor: onRowClick ? "pointer" : "default", "&:active": onRowClick ? { bgcolor: "action.selected" } : {} }}
+          >
+            <Stack direction="row" sx={{ alignItems: "flex-start", gap: 1 }}>
+              {/* One line per column: label, then value */}
+              <Box sx={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 1.5, rowGap: 0.25, alignItems: "baseline" }}>
+                {columns.map((col) => {
+                  const { text, align } = cellText(col, row);
+                  return (
+                    <React.Fragment key={String(col.accessor)}>
+                      <Typography variant="caption" color="text.secondary">{col.header}:</Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          textAlign: align === 'right' ? 'right' : 'left',
+                          fontWeight: col.meta?.isPrimaryKey ? "bold" : "normal",
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {text}
+                      </Typography>
+                    </React.Fragment>
                   );
-                })() : renderRowActions && (
-                  // Buttons of the row: their click must not open the card too
-                  <Box onClick={(e) => e.stopPropagation()}>{renderRowActions(row)}</Box>
-                )}
-              </Stack>
-              {detailCols.length > 0 && (
-                <Box sx={{ mt: 1, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 1.5, rowGap: 0.25 }}>
-                  {detailCols.map((col) => {
-                    const { text, align } = cellText(col, row);
-                    return (
-                      <React.Fragment key={String(col.accessor)}>
-                        <Typography variant="caption" color="text.secondary">{col.header}</Typography>
-                        <Typography variant="body2" sx={{ textAlign: align === 'right' ? 'right' : 'left', overflowWrap: "anywhere" }}>
-                          {text}
-                        </Typography>
-                      </React.Fragment>
-                    );
-                  })}
-                </Box>
+                })}
+              </Box>
+              {rowMenuItems ? (() => {
+                const items = rowMenuItems(row);
+                return items.length > 0 && (
+                  <IconButton
+                    size="small"
+                    aria-label="Actions"
+                    // The ⋮ click must not open the card too
+                    onClick={(e) => { e.stopPropagation(); setMenu({ anchor: e.currentTarget, items }); }}
+                  >
+                    <MoreVertIcon />
+                  </IconButton>
+                );
+              })() : renderRowActions && (
+                // Buttons of the row: their click must not open the card too
+                <Box onClick={(e) => e.stopPropagation()}>{renderRowActions(row)}</Box>
               )}
-            </Card>
-          );
-        })}
+            </Stack>
+          </Card>
+        ))}
       </Stack>
 
       <Menu anchorEl={menu?.anchor} open={menu !== null} onClose={() => setMenu(null)}>
