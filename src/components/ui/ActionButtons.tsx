@@ -187,12 +187,15 @@ export const ExportButton: React.FC<ButtonProps> = (props) => {
   );
 };
 
-export const OptionsButton: React.FC<ButtonProps> = (props) => {
+// Icon only: without MUI's 64 px minimum and the space after the icon (meant for a label),
+// the icon sits in the middle of the button instead of on its left
+export const OptionsButton: React.FC<ButtonProps> = ({ sx, ...props }) => {
   return (
     <TipButton {...props}
       color="inherit"  
       startIcon={<MenuIcon />}
       tip="Options"
+      sx={[{ minWidth: 0, px: 1, "& .MuiButton-startIcon": { mx: 0 } }, ...(Array.isArray(sx) ? sx : [sx])]}
     />
   );
 };

@@ -128,7 +128,6 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
             <FormShowMenu
               optionsMenu={menu}
               tip="Options"
-              sx={{ minWidth: 0, px: 1, "& .MuiButton-startIcon": { mx: 0 } }}
             />
           )}
         </>
