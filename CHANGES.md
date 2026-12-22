@@ -230,6 +230,23 @@ About 40 commits, 105 files changed.
 - **Admin › "Log (DB)"** (roles `dbo.LOG.LIST`, `dbo.LOG.SHOW`): list of the `LOG` table, from the first day of the previous month by default, and the show page of one entry, with record navigation.
 - **Admin › "Log (fichiers)"** (role `LOG_FILE`): pick a day in the list (days that have a winston file, newest first), then **Voir** shows that day's log in console colours (dark background, grey timestamp, level in colour: info green, debug purple, warn yellow, error red; context in teal). A day split over several files (`client-YYYY-MM-DD.log`, `.log.1`…) is shown in order; above 5 MB, only the end of the day. Files read by `src/lib/logFiles.ts` (`/api/protected/log-file`, `/api/protected/log-file/<date>`), which also gives winston its folder and file name. With `LOG_FORMAT=json` (the cluster), winston writes no file, so the list is empty there; each server or pod only sees its own files.
 
+
+## 13. Since 22e3f2c (2026-12-18 → 2026-12-22), not deployed yet
+
+### Profile: current and previous login
+- **Profile › Utilisateur** shows **Current login** (this session's login) and **Previous login** (the one before it, "Aucune" the first time), instead of "Last connected".
+- Both come from the `LOG` table's "User logged in" rows: the `jwt` callback (`src/lib/auth.ts`) reads the previous row at login, before the `signIn` event writes the new one, and keeps both times in the token (`loginAt`, `previousLoginAt`). Each session shows its own login, even after a later login on another device.
+- **`USER_.LAST_CONNECT` removed** from the schema, `sql/Tables.sql`, `dbLogin` and the session; `updateUserLastConnected` deleted. Sessions opened before the deploy show a blank "Current login" until the next login.
+- `auth.prisma`: `super_user` and `Session` lost their `@map` / `@@map`; SQL Server names are case-insensitive (database collation), so `SUPER_USER` and `SESSION` still match.
+
+### Menu
+- **Drill-down sidebar:** the menu groups (Base, Mouvements, Finance, Paramètres, Admin) are level-1 entries; a sub-menu (›) opens its own level, the first row (‹) goes back up, at any depth. The level shown is kept in `sessionStorage` (`sidebar/menuPath.ts`), so the panel reopens on it. `NavCollapse.tsx` removed.
+- **Page search** (header): also on phones (after the back button), matches the page name as well as its address, searches pages at any menu depth, and closes after a pick.
+
+### Documentation
+- `Features.docx`: every feature, for non-developer users.
+- `RAPPORT_TECHNIQUE.docx`: log renames (log DB / log file), login events without `LAST_CONNECT`.
+
 ---
 
 ## Production checklist
@@ -258,6 +275,10 @@ About 40 commits, 105 files changed.
 5. **Procedures and functions changed since ec9868a:** `TARIF_DECHET_A_DATE` (new), `d_DateDeb` / `d_DateFin` (fixed), and the triggers / procedures of `sql/Triggers.sql` and `sql/Stored Procs.sql` (`set nocount on`, `throw`). Add the role `dbo.TARIF_DECHET_A_DATE.EXEC` and give it to the users who need it.
 6. **Check that every user has the `.LIST`, `.SHOW`, `.ADD`, `.UPDATE`, `.DELETE` (and `.EXEC`) roles they need.** Without them they get 401s and their menus disappear.
 7. **Regenerate every user's `PSW_HASH` with bcrypt**, using the production `NEXTAUTH_SECRET`.
+8. **After deploying 2b9f354 or later**, drop the old last-connection column (the code no longer reads it):
+   ```sql
+   ALTER TABLE dbo.USER_ DROP COLUMN LAST_CONNECT;
+   ```
 
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
