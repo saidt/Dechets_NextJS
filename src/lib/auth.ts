@@ -3,7 +3,6 @@ import { v4 as uuid } from "uuid"
 import CredentialsProvider  from 'next-auth/providers/credentials';
 import { credentials_Schema } from '@/types/credentials';
 import { prisma } from './prisma';
-import { updateUserLastConnected } from '@/app/db-data/user';
 import { Log_Type } from '@/types/log-db';
 import { create_Log } from '@/app/db-data/log';
 import { dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOGIN_BLOCKED_MESSAGE, LOGIN_FAILED_MESSAGE, LOGIN_SUCCESS_MESSAGE } from '@/app/db-data/auth';
@@ -131,7 +130,9 @@ export const authOptions: AuthOptions = {
             ? await prisma.session.findUnique({ where: { sessionToken: hashSessionToken(token.sessionUuid as string) } })
             : null;
           session.expiresAt = dbSession?.expires ?? token.expiresAt
-          session.user.lastConnect = token.lastConnect
+          // This session's login and the one before (from LOG, read once at login)
+          session.user.loginAt = token.loginAt
+          session.user.previousLoginAt = token.previousLoginAt
         }
         return session;
       }
@@ -167,15 +168,16 @@ export const authOptions: AuthOptions = {
           }
         })
 
-        const dbUser = await prisma.user.findUnique({
-          where: { 
-            id: user.id
-          }
+        // This login, and the previous one from LOG. The jwt callback runs before the
+        // signIn event, so this login's "User logged in" row isn't written yet.
+        const loginAt = new Date()
+        const previousLogin = await prisma.log.findFirst({
+          where: { user_id: user.id, message: LOGIN_SUCCESS_MESSAGE, date_oper: { lt: loginAt } },
+          orderBy: { date_oper: 'desc' },
+          select: { date_oper: true },
         })
-
-        if (dbUser?.last_connect) {
-          token.lastConnect = dbUser.last_connect
-        }
+        token.loginAt = loginAt
+        token.previousLoginAt = previousLogin?.date_oper
 
         if (!createdSession) {
           throw new Error("Failed to create session")
@@ -194,8 +196,6 @@ export const authOptions: AuthOptions = {
   events: {
     async signIn({ user }) {
       //consoleInfo("User signed in:", user.id);
-      await updateUserLastConnected(user.id);
-
       const log : Log_Type = {
         id: 0,
         date_oper: new Date(),

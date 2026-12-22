@@ -25,15 +25,6 @@ export async function userByEmail(email: string) {
   return trimStrings(user);
 }
 
-export async function updateUserLastConnected(id: string) {
-  return await prisma.user.update({
-    where: { id: id },
-    data: {
-      last_connect: new Date(),
-    },
-    omit: OMIT_PASSWORD,
-  });
-}
 /** The stored password hash, for the user's own password change only (never sent to the browser). */
 export async function read_User_Password_Hash(id: string): Promise<string | null> {
   const user = await prisma.user.findUnique({

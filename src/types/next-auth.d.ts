@@ -10,7 +10,8 @@ declare module "next-auth" {
       id: string;
       name: string;
       email: string;
-      lastConnect?: Date;
+      loginAt?: Date;          // this session's login
+      previousLoginAt?: Date;  // the login before it (LOG)
     };
   }
 }
@@ -20,6 +21,7 @@ declare module "next-auth/jwt" {
     sessionUuid: string;
     userId: string;
     expiresAt: Date;
-    lastConnect?: Date;
+    loginAt?: Date;
+    previousLoginAt?: Date;
   }
 }

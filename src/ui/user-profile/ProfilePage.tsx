@@ -30,14 +30,15 @@ const TAB_STORAGE_KEY = "PROFILE_TAB";
 
 type UserData_Props = {
   user: Session['user'] | undefined;
-  lastConnected: string;
+  loginAt: string;
+  previousLoginAt: string;
   formattedExpiresAt: string;
   isSuperUser: boolean;
 };
 
 // Module level: declared inside its parent it was a new component type on every
 // re-render, so React remounted it each time.
-const UserData = ({ user, lastConnected, formattedExpiresAt, isSuperUser }: UserData_Props) => (
+const UserData = ({ user, loginAt, previousLoginAt, formattedExpiresAt, isSuperUser }: UserData_Props) => (
     <BlankCard>
       <Grid sx={{ m: 3 }}>
         {isSuperUser && (
@@ -69,13 +70,22 @@ const UserData = ({ user, lastConnected, formattedExpiresAt, isSuperUser }: User
         /> 
 
         <TextField
-          label="Last connected"
-          value={lastConnected}
+          label="Current login"
+          value={loginAt}
           slotProps={{ input: { readOnly: true } }}
           variant="outlined"
           fullWidth
           sx={{ m: 1 }}
-        /> 
+        />
+
+        <TextField
+          label="Previous login"
+          value={previousLoginAt}
+          slotProps={{ input: { readOnly: true } }}
+          variant="outlined"
+          fullWidth
+          sx={{ m: 1 }}
+        />
 
         <TextField
           label="Session expires"
@@ -93,7 +103,6 @@ const UserData = ({ user, lastConnected, formattedExpiresAt, isSuperUser }: User
 const ProfilePage = () => {
   const [value, setValue] = useSessionStorageState(TAB_STORAGE_KEY, "1");
   const [formattedExpiresAt, setFormattedExpiresAt] = useState<string>('');
-  const [lastConnected, setLastConnected] = useState<string>('');
 
   const { data: session, status } = useSession();
   const { user: authUser, authLoading, refreshAuth } = useAuth();
@@ -144,14 +153,9 @@ const ProfilePage = () => {
     }
   }, [session, session?.expiresAt]);
 
-  useEffect(() => {
-    if (user?.lastConnect) {
-    setLastConnected(formatDateTime(new Date(user.lastConnect)))
-  }
-  else {
-    setLastConnected('')
-  }
-  }, [user, user?.lastConnect]);
+  // From LOG, through the session (see jwt callback)
+  const loginAt = user?.loginAt ? formatDateTime(new Date(user.loginAt)) : '';
+  const previousLoginAt = user?.previousLoginAt ? formatDateTime(new Date(user.previousLoginAt)) : 'Aucune';
 
   //if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
@@ -195,7 +199,12 @@ const ProfilePage = () => {
         </TabList>
         <Divider />
         <TabPanel key={"1"} value={"1"}>
-          <UserData user={user} lastConnected={lastConnected} formattedExpiresAt={formattedExpiresAt} isSuperUser={isSuperUser} />
+            <UserData
+              user={user}
+              loginAt={loginAt}
+              previousLoginAt={previousLoginAt}
+              formattedExpiresAt={formattedExpiresAt}
+              isSuperUser={isSuperUser} />
         </TabPanel>
         <TabPanel key={"2"} value={"2"}>
           <ProfileRoles />

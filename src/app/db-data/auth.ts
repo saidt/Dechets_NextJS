@@ -83,6 +83,5 @@ export async function dbLogin(credentials: Credentials) {
     id: user.id,
     name: user.name,
     email: user.email,
-    last_connect: user.last_connect,
   };
 }
