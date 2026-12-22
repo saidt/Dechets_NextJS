@@ -54,7 +54,7 @@ const Sortie_Dechet_CountCard = () => {
             />
           </Box>
           <Box>
-            <Typography color="white" variant="h5">
+            <Typography variant="h5" sx={{ color: "white" }}>
               Nombre des sorties déchets période
             </Typography>
           </Box>

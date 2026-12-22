@@ -147,7 +147,7 @@ export function ReactCardList<T extends Record<string, any>>({
       {/* Cards */}
       <Stack spacing={1} sx={{ p: 1 }}>
         {rows.length === 0 && !loading && (
-          <Typography align="center" color="text.secondary" sx={{ py: 3 }}>Aucun résultat</Typography>
+          <Typography align="center" sx={{ py: 3, color: "text.secondary" }}>Aucun résultat</Typography>
         )}
         {rows.map((row, i) => (
           <Card
@@ -163,7 +163,7 @@ export function ReactCardList<T extends Record<string, any>>({
                   const { text, align } = cellText(col, row);
                   return (
                     <React.Fragment key={String(col.accessor)}>
-                      <Typography variant="caption" color="text.secondary">{col.header}:</Typography>
+                      <Typography variant="caption" sx={{ color: "text.secondary" }}>{col.header}:</Typography>
                       <Typography
                         variant="body2"
                         sx={{

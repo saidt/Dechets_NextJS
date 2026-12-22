@@ -55,7 +55,7 @@ const RetourDechetCountCard = () => {
             />
           </Box>
           <Box>
-            <Typography color="white" variant="h5">
+            <Typography variant="h5" sx={{ color: "white" }}>
               Nombre des retours déchets période
             </Typography>
           </Box>

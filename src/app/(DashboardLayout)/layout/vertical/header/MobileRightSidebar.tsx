@@ -105,7 +105,7 @@ const MobileRightSidebar = () => {
   );
 
   return (
-    <Box color='white'>
+    <Box sx={{ color: 'white' }}>
       <IconButton
         size="large"
         color="inherit"

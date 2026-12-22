@@ -153,7 +153,7 @@ const Log_File = () => {
         </Stack>
 
         {dates.length === 0 && (
-          <Typography sx={{ mt: 2 }} color="text.secondary">
+          <Typography sx={{ mt: 2, color: "text.secondary" }}>
             Aucun fichier journal sur ce serveur.
           </Typography>
         )}

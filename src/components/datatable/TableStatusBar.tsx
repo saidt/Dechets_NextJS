@@ -13,7 +13,7 @@ export interface TableStatusBarProps<T extends Record<string, any>> {
 // Module level: a component declared inside another one is a new type on every render
 const Item = ({ label, value }: { label: string; value: string }) => (
   <Typography variant="body2" component="span" sx={{ fontWeight: 600 }}>
-    <Typography variant="body2" component="span" color="text.secondary" sx={{ fontWeight: 600 }}>{label} : </Typography>
+    <Typography variant="body2" component="span" sx={{ fontWeight: 600, color: "text.secondary" }}>{label} : </Typography>
     {value}
   </Typography>
 );

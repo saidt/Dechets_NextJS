@@ -7,7 +7,7 @@ const DarkLightMode = () => {
 
   const { activeMode, setActiveMode } = useContext(CustomizerContext);
   return (
-    <Box color="white">
+    <Box sx={{ color: "white" }}>
       <IconButton aria-label="show 4 new mails" color="inherit" size="large">
         {activeMode === "light" ? (
           <Icon
