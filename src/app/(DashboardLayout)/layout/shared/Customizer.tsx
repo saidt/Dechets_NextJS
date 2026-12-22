@@ -1,6 +1,5 @@
 import { FC, useState, useContext } from 'react';
 import {
-  Fab,
   Drawer,
   Grid,
   Slider,
@@ -13,7 +12,7 @@ import {
   Snackbar,
 } from '@mui/material';
 import Box from '@mui/material/Box';
-import { IconX, IconSettings, IconCheck } from '@tabler/icons-react';
+import { IconX, IconCheck } from '@tabler/icons-react';
 import { CustomizerContext } from "@/app/context/customizerContext";
 import Scrollbar from '@/components/custom-scroll/Scrollbar';
 import { Icon } from '@iconify/react';
@@ -40,8 +39,13 @@ const StyledBox = styled(Box)<any>(({ theme }) => ({
   },
 }));
 
-const Customizer: FC = () => {
-  const [showDrawer, setShowDrawer] = useState(false);
+// The settings panel, opened from the user menu (Profile: "Paramètres d'affichage")
+interface CustomizerProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+const Customizer: FC<CustomizerProps> = ({ open, onClose }) => {
 
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
@@ -104,23 +108,10 @@ const Customizer: FC = () => {
 
   return (
     <div>
-      {/* ------------------------------------------- */}
-      {/* --Floating Button to open customizer ------ */}
-      {/* ------------------------------------------- */}
-      <Tooltip title="Settings">
-        <Fab
-          color="primary"
-          aria-label="settings"
-          sx={{ position: 'fixed', right: '25px', bottom: '15px' }}
-          onClick={() => setShowDrawer(true)}
-        >
-          <IconSettings stroke={1.5} />
-        </Fab>
-      </Tooltip>
       <Drawer
         anchor="right"
-        open={showDrawer}
-        onClose={() => setShowDrawer(false)}
+        open={open}
+        onClose={onClose}
         slotProps={{
           paper: {
             sx: {
@@ -136,7 +127,7 @@ const Customizer: FC = () => {
           <Box sx={{ p: 2, display: "flex", justifyContent: 'space-between', alignItems: "center" }}>
             <Typography variant="h4">Settings</Typography>
 
-            <IconButton color="inherit" onClick={() => setShowDrawer(false)}>
+            <IconButton color="inherit" onClick={onClose}>
               <IconX size="1rem" />
             </IconButton>
           </Box>

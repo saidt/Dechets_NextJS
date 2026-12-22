@@ -11,28 +11,34 @@ import { signOutTo } from '@/lib/signOutTo'
 import LoadingCircle from '@/components/ui/LoadingCircle';
 import { ROLES_CACHE_KEY } from '@/lib/consts';
 import type { Session } from "next-auth";
+import Customizer from '../../shared/Customizer';
 
 type LoggedIn_Props = {
   session: Session | null;
   activeMode: string;
   setActiveMode: (mode: string) => void;
   handleLogout: () => void;
+  onOpenSettings: () => void;
 };
+
+// MUI 9's Typography ignores color="text.primary" (only palette names such as "primary" or
+// "textSecondary"): inside a <Link>, the text took the browser's link colour (purple once visited)
+const menuTextSx = { width: '240px', fontWeight: 500, color: 'text.primary' };
 
 // Module level: declared inside its parent it was a new component type on every
 // re-render, so React remounted it each time.
-const LoggedIn = ({ session, activeMode, setActiveMode, handleLogout }: LoggedIn_Props) => (
+const LoggedIn = ({ session, activeMode, setActiveMode, handleLogout, onOpenSettings }: LoggedIn_Props) => (
   <>
     <Stack direction="row" sx={{ p: 2, alignItems: 'center' }} spacing={2}>
       <AccountCircleIcon />
         <Box>
-          <Typography variant="h6" color="text.primary" sx={{ fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
             {session?.user.id} ({session?.user.name})
           </Typography>
           <Typography
             variant="subtitle2"
-            color="text.secondary"
             sx={{
+              color: 'text.secondary',
               display: 'flex',
               alignItems: 'center',
               gap: 1,
@@ -62,13 +68,9 @@ const LoggedIn = ({ session, activeMode, setActiveMode, handleLogout }: LoggedIn
                 <Box>
                   <Typography
                     variant="subtitle2"
-                    color="text.primary"
                     className="text-hover"
                     noWrap
-                    sx={{
-                      width: '240px',
-                      fontWeight: 500,
-                    }}
+                    sx={menuTextSx}
                   >
                     {profile.title}
                   </Typography>
@@ -91,41 +93,54 @@ const LoggedIn = ({ session, activeMode, setActiveMode, handleLogout }: LoggedIn
         }}
         className="hover-text-primary"
       >
-        <Link href="/">
-          <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box onClick={() => {
-              setActiveMode(activeMode === 'light' ? 'dark' : 'light');
-            }}>
+        {/* No <Link href="/"> any more: switching the mode also opened the home page */}
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
+          onClick={() => setActiveMode(activeMode === 'light' ? 'dark' : 'light')}
+        >
+            <Box>
               <Typography
                 variant="subtitle2"
-                color="text.primary"
                 className="text-hover"
                 noWrap
-                sx={{
-                  width: '240px',
-                  fontWeight: 500,
-                }}
+                sx={menuTextSx}
               >
                 Mode
               </Typography>
             </Box>
             <IconButton color="primary" size="small">
-              {activeMode === 'light' ? (
-                <Icon
-                  icon="solar:moon-line-duotone"
-                  height={18}
-                  onClick={() => setActiveMode('dark')}
-                />
-              ) : (
-                <Icon
-                  icon="solar:sun-2-line-duotone"
-                  height={18}
-                  onClick={() => setActiveMode('light')}
-                />
-              )}
+              <Icon icon={activeMode === 'light' ? "solar:moon-line-duotone" : "solar:sun-2-line-duotone"} height={18} />
             </IconButton>
-          </Stack>
-        </Link>
+        </Stack>
+      </Box>
+      {/* The settings panel (theme colour, layout, card shadow, border radius...): was a floating button */}
+      <Box
+        sx={{
+          px: 2,
+          py: '10px',
+          '&:hover': {
+            backgroundColor: 'primary.light',
+          },
+        }}
+        className="hover-text-primary"
+      >
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
+          onClick={onOpenSettings}
+        >
+          <Box>
+            <Typography variant="subtitle2" className="text-hover" noWrap sx={menuTextSx}>
+              Paramètres d&apos;affichage
+            </Typography>
+          </Box>
+          <IconButton color="primary" size="small">
+            <Icon icon="solar:settings-linear" height={18} />
+          </IconButton>
+        </Stack>
       </Box>
       <Box
         sx={{
@@ -141,13 +156,9 @@ const LoggedIn = ({ session, activeMode, setActiveMode, handleLogout }: LoggedIn
           <Box onClick={handleLogout} sx={{ cursor: "pointer" }} >
             <Typography
               variant="subtitle2"
-              color="text.primary"
               className="text-hover"
               noWrap
-              sx={{
-                width: '240px',
-                fontWeight: 500,
-              }}
+              sx={menuTextSx}
             >
               Logout
             </Typography>
@@ -179,13 +190,9 @@ const NotLoggedIn = ({ handleLogin }: NotLoggedIn_Props) => (
       <Box onClick={handleLogin} sx={{ cursor: "pointer" }} >
         <Typography
           variant="subtitle2"
-          color="text.primary"
           className="text-hover"
           noWrap
-          sx={{
-            width: '240px',
-            fontWeight: 500,
-          }}
+          sx={menuTextSx}
         >
           Login
         </Typography>
@@ -196,6 +203,7 @@ const NotLoggedIn = ({ handleLogin }: NotLoggedIn_Props) => (
 
 const Profile = () => {
   const [anchorEl2, setAnchorEl2] = useState<HTMLElement | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { activeMode, setActiveMode } = useContext(CustomizerContext);
 
   const handleClick2 = (event: { currentTarget: SetStateAction<HTMLElement | null>; }) => {
@@ -248,8 +256,17 @@ const Profile = () => {
           },
         }}
       >
-        {session ? (<LoggedIn session={session} activeMode={activeMode} setActiveMode={setActiveMode} handleLogout={handleLogout} />) : (<NotLoggedIn handleLogin={handleLogin} />)}
+        {session ? (
+          <LoggedIn
+            session={session}
+            activeMode={activeMode}
+            setActiveMode={setActiveMode}
+            handleLogout={handleLogout}
+            onOpenSettings={() => { handleClose2(); setSettingsOpen(true); }}
+          />
+        ) : (<NotLoggedIn handleLogin={handleLogin} />)}
       </Menu>
+      <Customizer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </Box>
   );
 };

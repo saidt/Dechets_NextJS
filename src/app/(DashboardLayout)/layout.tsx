@@ -4,7 +4,6 @@ import { styled, Container, Box, useTheme } from "@mui/material";
 import React, { useContext } from "react";
 import Header from "./layout/vertical/header/Header";
 import Sidebar from "./layout/vertical/sidebar/Sidebar";
-import Customizer from "./layout/shared/Customizer";
 import { CustomizerContext } from "@/app/context/customizerContext";
 import AlertManager from "@/components/ui/AlertManager";
 
@@ -80,7 +79,6 @@ export default function RootLayout({
           {/* End Page */}
           {/* ------------------------------------------- */}
         </Container>
-        <Customizer />
       </PageWrapper>
     </MainWrapper>
   );
