@@ -589,6 +589,13 @@ const components: any = (theme: Theme) => {
       },
     },
     MuiTabs: {
+      // Tabs that don't fit scroll sideways (arrows shown only when needed, also on phones),
+      // instead of overflowing. When they fit, they look as before.
+      defaultProps: {
+        variant: 'scrollable',
+        scrollButtons: 'auto',
+        allowScrollButtonsMobile: true,
+      },
       styleOverrides: {
         root: {
           '& .MuiTabs-indicator': {
@@ -600,6 +607,8 @@ const components: any = (theme: Theme) => {
     MuiTab: {
       styleOverrides: {
         root: ({ theme }: { theme: Theme }) => ({
+          // Phones: narrower tabs (MUI's minimum is 90 px), so more of them fit
+          [theme.breakpoints.down('md')]: { minWidth: 0, paddingLeft: 12, paddingRight: 12 },
           '&.Mui-selected': {
             color: theme.palette.primary.contrastText,   // readable text on primary
             backgroundColor: theme.palette.primary.main, // ✅ primary color
