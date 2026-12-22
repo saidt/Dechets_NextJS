@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, useMediaQuery, useTheme } from "@mui/material";
 import DashboardCard from "@/components/shared/DashboardCard";
 import { useEffect, useState } from "react";
 import { getResponseData } from "@/lib/html";
@@ -10,6 +10,8 @@ import { ReactMemTable } from "@/components/datatable/ReactMemTable";
 import { Column, TableState } from "@/lib/types";
 import { Sortie_Dechet_Dernier_Type } from "@/types/retour-dechet";
 import { fetch_Sortie_Dechet_Dernier_DataSet } from "@/fetch/sortie-dechet";
+import { ReactCardMemList } from "@/components/datatable/ReactCardMemList";
+import { pickColumns } from "@/lib/columns";
 
 const columns: Column<Sortie_Dechet_Dernier_Type>[] = [
   { accessor: "NUMERO", header: "Numéro", width: 100, meta: { isPrimaryKey: true, printed: true, printWidth: 100 } },
@@ -20,7 +22,14 @@ const columns: Column<Sortie_Dechet_Dernier_Type>[] = [
   { accessor: "QUANTITE", header: "Quantité", width: 100, meta: { printed: true, printWidth: 100 } },
 ];
 
+// Phones: one card per sortie line (title: numéro, subtitle: client)
+const mobileColumns = pickColumns(columns, ["NUMERO", "CLIENT_CODE", "DATE_PIECE", "ARTICLE_DESIGNATION", "QUANTITE"]);
+
 const Sortie_Dechet_Dernier_Table = () => {
+  const theme = useTheme();
+  // Not noSsr: the dashboard is drawn on the server too, where the screen size is unknown;
+  // the first client render must match it (table), the cards follow right after
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -68,6 +77,14 @@ const Sortie_Dechet_Dernier_Table = () => {
               <>
                 {error ? (
                   <ErrorMsg error={error} />
+                ) : isMobile ? (
+                  <ReactCardMemList<Sortie_Dechet_Dernier_Type>
+                    columns={mobileColumns}
+                    allData={data}
+                    tableState={tableState}
+                    loading={loading}
+                    onTableStateChange={setTableState}
+                  />
                 ) : (
                   <ReactMemTable<Sortie_Dechet_Dernier_Type>
                     columns={columns}

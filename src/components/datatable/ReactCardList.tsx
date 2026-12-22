@@ -29,8 +29,6 @@ export type RowMenuItem = {
 };
 
 export interface ReactCardListProps<T extends Record<string, any>> extends ReactTableProps<T> {
-  // Card content (pickColumns in the type file); default: the first 3 columns
-  mobileColumns?: Column<T>[];
   // The card's ⋮ menu; when given, used instead of renderRowActions
   rowMenuItems?: (row: T) => RowMenuItem[];
 }
@@ -42,12 +40,12 @@ function cellText<T extends Record<string, any>>(col: Column<T>, row: T): { text
 }
 
 /**
- * Mobile version of ReactTable: same props, one card per row.
- * Sort and filters on all the desktop columns; the cards show mobileColumns.
+ * Mobile version of ReactTable: same props, one card per row (server lists: rows are one page).
+ * columns are the card's (the list's *_Mobile_Columns): the first is the title, the second
+ * the subtitle, the others the detail lines; sort and filters offer the same columns.
  */
 export function ReactCardList<T extends Record<string, any>>({
   columns,
-  mobileColumns,
   rows,
   total,
   tableState,
@@ -59,11 +57,10 @@ export function ReactCardList<T extends Record<string, any>>({
   permanentFilter,
 }: ReactCardListProps<T>) {
   const { page, pageSize, sort, filter } = tableState;
-  const cardColumns = mobileColumns && mobileColumns.length > 0 ? mobileColumns : columns.slice(0, 3);
 
   // One ⋮ menu for the whole list, opened on the tapped card's row
   const [menu, setMenu] = useState<{ anchor: HTMLElement; items: RowMenuItem[] } | null>(null);
-  const [titleCol, subtitleCol, ...detailCols] = cardColumns;
+  const [titleCol, subtitleCol, ...detailCols] = columns;
 
   // ----- Filters: same debounce as ReactTable -----
   const [filtersOpen, setFiltersOpen] = useState(false);

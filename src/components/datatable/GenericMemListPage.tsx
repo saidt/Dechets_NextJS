@@ -15,13 +15,10 @@ import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { exportToExcel } from "@/lib/excel";
 import useAuth from "@/app/context/UseAuth";
-import { useMemo } from "react";
 import { useMediaQuery, useTheme } from "@mui/material";
 import MobileToolBarMemList from "./MobileToolBarMemList";
-import { ReactCardList } from "./ReactCardList";
-import { applyFilter, applyPagination, applySort } from "@/lib/localData";
-import { removeEmptyValues } from "@/lib/lib";
-import { usePaginationMenu } from "./PaginationMenu";
+import { ReactCardMemList } from "./ReactCardMemList";
+import { applyFilter } from "@/lib/localData";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;
@@ -204,18 +201,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
     fetchAllDataCallback();
   }, [fetchAllDataCallback]);
 
-  const { mobileRows, mobileTotal } = useMemo(() => {
-    if (!isMobile) return { mobileRows: [] as T[], mobileTotal: 0 };
-    const filtered = applyFilter(localAllData, removeEmptyValues(tableState.filter), tableState.quickSearch, columns);
-    const sorted = applySort(filtered, tableState.sort);
-    return {
-      mobileRows: applyPagination(sorted, tableState.page, tableState.pageSize),
-      mobileTotal: filtered.length,
-    };
-  }, [isMobile, localAllData, tableState, columns]);
-
   const MemToolbar = isMobile ? MobileToolBarMemList : ToolbarMemList;
-  const pagination = usePaginationMenu(tableState, setTableState, mobileTotal);
 
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
@@ -236,11 +222,10 @@ export function GenericMemListPage<T extends Record<string, any>>({
         optionsMenu={optionsMenu}
       />
       {isMobile ? (
-        <ReactCardList<T>
-          columns={columns}
-          mobileColumns={mobileColumns}
-          rows={mobileRows}
-          total={mobileTotal}
+        <ReactCardMemList<T>
+          // The card's columns; without mobileColumns, the first 3
+          columns={mobileColumns ?? columns.slice(0, 3)}
+          allData={localAllData}
           tableState={tableState}
           loading={localLoading || (loading ?? false)}
           onTableStateChange={setTableState}
@@ -260,7 +245,6 @@ export function GenericMemListPage<T extends Record<string, any>>({
         onRowClick={onRowClick}
       />
       )}
-      {isMobile && pagination.dialog}
     </Box>
   );
 }

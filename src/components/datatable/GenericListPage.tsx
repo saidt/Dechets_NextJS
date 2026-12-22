@@ -467,8 +467,8 @@ export function GenericListPage<T extends Record<string, any>>({
       />
       {isMobile ? (
         <ReactCardList<T>
-          columns={columns}
-          mobileColumns={mobileColumns}
+          // The card's columns; without mobileColumns, the first 3
+          columns={mobileColumns ?? columns.slice(0, 3)}
           rows={data}
           total={totalRows}
           tableState={tableState}
