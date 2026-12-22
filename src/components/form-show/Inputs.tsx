@@ -115,6 +115,7 @@ export const MuiPKTextField = ({
   onClear,
   formatter,
   value,
+  slotProps,
   ...restProps
 }: MuiTextFieldProps) => {
   const displayValue =
@@ -128,6 +129,7 @@ export const MuiPKTextField = ({
       value={displayValue}
       disabled={mode === "Browse" || mode === "Edit"}
       slotProps={{
+        ...slotProps,
         input: {
           endAdornment: (
             <>
@@ -142,7 +144,7 @@ export const MuiPKTextField = ({
   );
 };
 
-export const MuiTextField = ({ mode, onClear, formatter, value, ...restProps }: MuiTextFieldProps) => {
+export const MuiTextField = ({ mode, onClear, formatter, value, slotProps, ...restProps }: MuiTextFieldProps) => {
   const displayValue =
     formatter && (mode === "Browse")
       ? formatter(value)
@@ -153,6 +155,7 @@ export const MuiTextField = ({ mode, onClear, formatter, value, ...restProps }: 
       value={displayValue ?? ''}
       disabled={mode==="Browse"}
       slotProps={{
+        ...slotProps,
         input: {
           endAdornment: (
             <>
@@ -174,14 +177,29 @@ export interface MuiNumberFieldProps extends MuiTextFieldProps {
   fractionDigits?: number;
 }
 
+/**
+ * Phones show their numeric keyboard (inputMode "decimal": digits and a decimal separator).
+ * French keyboards type a comma, which the forms' number parsing (z.coerce.number) refuses:
+ * it is turned into a dot as it is typed.
+ */
+const numberInputProps = ({ slotProps, onChange }: MuiNumberFieldProps): Pick<MuiNumberFieldProps, 'slotProps' | 'onChange'> => ({
+  slotProps: { ...slotProps, htmlInput: { ...(slotProps?.htmlInput as object), inputMode: "decimal" } },
+  onChange: onChange && ((e) => {
+    if (e.target.value.includes(',')) e.target.value = e.target.value.replace(/,/g, '.');
+    onChange(e);
+  }),
+});
+
 export const MuiPKNumberField = ({ fractionDigits = 0, ...restProps }: MuiNumberFieldProps) => (
   <MuiPKTextField {...restProps}
+    {...numberInputProps(restProps)}
     formatter={numberFormatter(fractionDigits)}
   />
 );
 
 export const MuiNumberField = ({ fractionDigits = 0, ...restProps }: MuiNumberFieldProps) => (
   <MuiTextField {...restProps}
+    {...numberInputProps(restProps)}
     formatter={numberFormatter(fractionDigits)}
   />
 );

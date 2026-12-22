@@ -225,7 +225,6 @@ const Pesee_Show = () => {
           <MuiNumberField
             name="tare"
             label="Tare"
-            type="number"
             value={ pesee.tare }
             fullWidth
             onChange={handleChange}

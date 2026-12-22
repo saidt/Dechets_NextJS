@@ -11,7 +11,7 @@ import {
 import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
-import { MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
+import { MuiNumberField, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
 import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
@@ -233,7 +233,7 @@ const Retour_Dechet_Ligne_Show = () => {
       validate={validate}
       children={
         <>            
-          <MuiPKTextField
+          <MuiPKNumberField
             name="id"
             label="Id"
             value={ retour_Dechet_Ligne.id }
@@ -244,20 +244,18 @@ const Retour_Dechet_Ligne_Show = () => {
             onChange={handleChange}
             onClear={() => set_Retour_Dechet_Ligne_Value("id", "")} 
           />
-          <MuiTextField
+          <MuiNumberField
             name="retour_dechet_numero"
             label="N° retour déchets"
-            type="number"
             value={ retour_Dechet_Ligne.retour_dechet_numero }
             fullWidth
             error={!!errors.ligne_numero }
             helperText={errors.ligne_numero }
             mode={"Browse"}
           />
-          <MuiTextField
+          <MuiNumberField
             name="ligne_numero"
             label="N° ligne"
-            type="number"
             value={ retour_Dechet_Ligne.ligne_numero }
             fullWidth
             onChange={handleChange}
@@ -319,10 +317,9 @@ const Retour_Dechet_Ligne_Show = () => {
             followUrl={`${ UNITE_URL}/${idToUrl(retour_Dechet_Ligne.unite)}`}
             forceOpen={ unite_forceOpen }
           />
-          <MuiTextField
+          <MuiNumberField
             name="quantite"
             label="Quantité"
-            type="number"
             value={ retour_Dechet_Ligne.quantite }
             fullWidth
             onChange={handleChange}
@@ -331,10 +328,10 @@ const Retour_Dechet_Ligne_Show = () => {
             mode={mode}
             onClear={() => set_Retour_Dechet_Ligne_Value('quantite', '')}
           />
-          <MuiTextField
+          <MuiNumberField
             name="prix_vente"
             label="P.U. Vente"
-            type="number"
+            fractionDigits={2}
             value={ retour_Dechet_Ligne.prix_vente }
             fullWidth
             onChange={handleChange}
@@ -343,10 +340,10 @@ const Retour_Dechet_Ligne_Show = () => {
             mode={mode}
             onClear={() => set_Retour_Dechet_Ligne_Value('prix_vente', '')}
           />
-          <MuiTextField
+          <MuiNumberField
             name="montant"
             label="Montant"
-            type="number"
+            fractionDigits={2}
             value={ retour_Dechet_Ligne.montant }
             fullWidth
             error={!!errors.montant }

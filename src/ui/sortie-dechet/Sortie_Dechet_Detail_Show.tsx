@@ -11,7 +11,7 @@ import {
 import { GenericShowPage } from "@/components/form-show/GenericShowPage";
 import { CmListProps, Filter, Mode } from "@/lib/types";
 import { useState } from "react";
-import { MuiNumberField, MuiPKTextField, MuiTextField } from "@/components/form-show/Inputs";
+import { MuiNumberField, MuiPKNumberField, MuiTextField } from "@/components/form-show/Inputs";
 import { ReferenceField } from "@/components/form-show/ReferenceField";
 import { useSearchParams } from "next/navigation";
 import { getResponseData } from "@/lib/html";
@@ -175,7 +175,7 @@ const Sortie_Dechet_Detail_Show = () => {
       validate={validate}
       children={
         <>
-          <MuiPKTextField
+          <MuiPKNumberField
             name="id"
             label="Id"
             value={ sortie_Dechet_Detail.id }
