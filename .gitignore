@@ -46,3 +46,6 @@ next-env.d.ts
 .svn
 
 /logs
+
+# Word / Office lock files (created while a document is open)
+~$*
