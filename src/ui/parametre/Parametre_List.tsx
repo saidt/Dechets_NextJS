@@ -6,6 +6,7 @@ import {
   PARAMETRE_TABLE_NAME,
   Parametre_Type,
   PARAMETRE_DEFAULT_SORT,
+  parametre_Mobile_Columns,
 } from "@/types/parametre";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
@@ -32,6 +33,7 @@ const Parametre_List = (props: CmListProps<Parametre_Type>) => {
         tableName={ PARAMETRE_TABLE_NAME }
         title={ PARAMETRE_LIST_TITLE }
         columns={parametre_Columns}
+        mobileColumns={parametre_Mobile_Columns}
         initialSort={PARAMETRE_DEFAULT_SORT}
         fetchData={fetchRows}
         fetchAllData={fetchAllRows}

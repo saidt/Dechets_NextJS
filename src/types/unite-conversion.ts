@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const UNITE_CONVERSION_TABLE_NAME : string = 'dbo.UNITE_CONVERSION'
 
@@ -62,3 +63,6 @@ export const unite_Conversion_Columns: Column<Unite_Conversion_Type>[] = [
     meta: { align: "right", decimals: 6, printed: true, printWidth: 100 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const unite_Conversion_Mobile_Columns = pickColumns(unite_Conversion_Columns, ['unite_source', 'unite_destination', 'coeff']);

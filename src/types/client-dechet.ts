@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const CLIENT_DECHET_TABLE_NAME : string = 'dbo.CLIENT_DECHET'
 export const CLIENT_DECHET_FETCH_URL : string = "/api/protected/client-dechet"
@@ -42,3 +43,6 @@ export const client_Dechet_Columns: Column<Client_Dechet_Type>[] = [
     meta: { printed: true, printWidth: 300 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const client_Dechet_Mobile_Columns = pickColumns(client_Dechet_Columns, ['code', 'raison_sociale']);

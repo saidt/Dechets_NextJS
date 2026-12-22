@@ -6,6 +6,7 @@ import {
   RETOUR_DECHET_TABLE_NAME,
   Retour_Dechet_Type,
   RETOUR_DECHET_DEFAULT_SORT,
+  retour_Dechet_Mobile_Columns,
 } from "@/types/retour-dechet";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, Filter, TableState } from "@/lib/types";
@@ -70,6 +71,7 @@ const Retour_Dechet_List = (props: CmListProps<Retour_Dechet_Type>) => {
         tableName={ RETOUR_DECHET_TABLE_NAME }
         title={ RETOUR_DECHET_LIST_TITLE }
         columns={retour_Dechet_Columns}
+        mobileColumns={retour_Dechet_Mobile_Columns}
         initialSort={RETOUR_DECHET_DEFAULT_SORT}
         initialFilter={initialFilter}
         fetchData={fetchRows}

@@ -1,5 +1,6 @@
 import { Column, Sort } from "@/lib/types";
 import { z } from "zod";
+import { pickColumns } from "@/lib/columns";
 
 export const UNITE_TABLE_NAME: string = "dbo.UNITE";
 export const UNITE_FETCH_URL: string = "/api/protected/unite";
@@ -45,3 +46,6 @@ export const unite_Columns: Column<Unite_Type>[] = [
     meta: { printed: true, printWidth: 300 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const unite_Mobile_Columns = pickColumns(unite_Columns, ['code', 'designation']);

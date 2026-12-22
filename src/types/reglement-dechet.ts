@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const REGLEMENT_DECHET_TABLE_NAME : string = 'dbo.REGLEMENT_DECHET'
 export const REGLEMENT_DECHET_FETCH_URL : string = "/api/protected/reglement-dechet"
@@ -96,3 +97,6 @@ export const reglement_Dechet_Columns: Column<Reglement_Dechet_Type>[] = [
     meta: { printed: true, printWidth: 50 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const reglement_Dechet_Mobile_Columns = pickColumns(reglement_Dechet_Columns, ['numero', 'client_raison_sociale', 'date_piece', 'montant', 'montant_regle', 'valide']);

@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const CLIENT_DECHET_SLD_INI_TABLE_NAME : string = 'dbo.CLIENT_DECHET_SLD_INI'
 
@@ -80,3 +81,6 @@ export const client_Dechet_Sld_Ini_Columns: Column<Client_Dechet_Sld_Ini_Type>[]
     meta: { align: 'center', printed: true, printWidth: 100 }
   }
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const client_Dechet_Sld_Ini_Mobile_Columns = pickColumns(client_Dechet_Sld_Ini_Columns, ['client_code', 'article_code', 'date_debut', 'quantite', 'valide']);

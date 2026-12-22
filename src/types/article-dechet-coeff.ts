@@ -1,6 +1,7 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
 import { Article_Type } from './article';
+import { pickColumns } from "@/lib/columns";
 
 export const ARTICLE_DECHET_COEFF_TABLE_NAME : string = 'dbo.ARTICLE_DECHET_COEFF'
 export const ARTICLE_DECHET_COEFF_FETCH_URL : string = "/api/protected/article-dechet-coeff"
@@ -51,4 +52,7 @@ export const article_Dechet_Coeff_Columns: Column<Article_Dechet_Coeff_Type>[] =
     meta: { align: 'right', decimals: 2, printed: true, printWidth: 100 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const article_Dechet_Coeff_Mobile_Columns = pickColumns(article_Dechet_Coeff_Columns, ['article_code', 'article.designation' as keyof Article_Dechet_Coeff_Type, 'coeff']);
 

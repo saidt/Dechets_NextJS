@@ -1,6 +1,7 @@
 import { formatDateTime } from "@/lib/date-utils";
 import { Column, Sort } from "@/lib/types";
 import { z } from "zod";
+import { pickColumns } from "@/lib/columns";
 
 export const PERIODE_TABLE_NAME: string = "dbo.PERIODE";
 export const PERIODE_FETCH_URL: string = "/api/protected/periode";
@@ -57,3 +58,6 @@ export const periode_Columns: Column<Periode_Type>[] = [
     accessorFn: (row: Periode_Type) => formatDateTime(new Date(row.date_fin)),
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const periode_Mobile_Columns = pickColumns(periode_Columns, ['code', 'date_deb', 'date_fin']);

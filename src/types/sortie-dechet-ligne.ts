@@ -1,5 +1,6 @@
 import { Column, Filter, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const SORTIE_DECHET_LIGNE_TABLE_NAME : string = 'dbo.SORTIE_DECHET_LIGNE'
 export const SORTIE_DECHET_LIGNE_CHILD_URL : string = "ligne"
@@ -106,3 +107,6 @@ export const sortie_Dechet_Ligne_Columns: Column<Sortie_Dechet_Ligne_Type>[] = [
     meta: { printed: true, printWidth: 100 },
   }
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const sortie_Dechet_Ligne_Mobile_Columns = pickColumns(sortie_Dechet_Ligne_Columns, ['article_code', 'article_designation', 'quantite', 'montant', 'pesee_numero']);

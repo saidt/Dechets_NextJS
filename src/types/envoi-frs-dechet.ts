@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const ENVOI_FRS_DECHET_TABLE_NAME : string = 'dbo.ENVOI_FRS_DECHET'
 
@@ -98,3 +99,6 @@ export const envoi_Frs_Dechet_Columns: Column<Envoi_Frs_Dechet_Type>[] = [
     meta: { align: 'center', printed: true, printWidth: 60 }
   }
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const envoi_Frs_Dechet_Mobile_Columns = pickColumns(envoi_Frs_Dechet_Columns, ['no_dos_exp', 'article_code', 'date_cmd', 'quantite', 'valide']);

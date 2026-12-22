@@ -2,7 +2,7 @@
 
 import BlankCard from "../../components/shared/BlankCard";
 import { GenericMemListPage } from "@/components/datatable/GenericMemListPage";
-import { admin_Session_Columns, Admin_Session_Type, ADMIN_SESSIONS_FETCH_URL, SESSION_ADMIN_ROLE, ADMIN_SESSION_DEFAULT_SORT } from "@/types/admin-session";
+import { admin_Session_Columns, Admin_Session_Type, ADMIN_SESSIONS_FETCH_URL, SESSION_ADMIN_ROLE, ADMIN_SESSION_DEFAULT_SORT, admin_Session_Mobile_Columns } from "@/types/admin-session";
 import { useSession } from "next-auth/react";
 import { signOutTo } from "@/lib/signOutTo";
 import { apiFetch } from "@/lib/apiFetch";
@@ -97,6 +97,7 @@ const Admin_Sessions = () => {
         key={reloadKey}
         title="Sessions actives"
         columns={admin_Session_Columns}
+        mobileColumns={admin_Session_Mobile_Columns}
         initialSort={ADMIN_SESSION_DEFAULT_SORT}
         isModalList={false}
         fetchAllData={fetchAllRows}

@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const RETOUR_DECHET_TABLE_NAME : string = 'dbo.RETOUR_DECHET'
 export const RETOUR_DECHET_FETCH_URL : string = "/api/protected/retour-dechet"
@@ -106,6 +107,9 @@ export const retour_Dechet_Columns: Column<Retour_Dechet_Type>[] = [
     meta: { printed: true, printWidth: 50 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const retour_Dechet_Mobile_Columns = pickColumns(retour_Dechet_Columns, ['numero', 'client_raison_sociale', 'date_piece', 'montant', 'valide']);
 
 export type Sortie_Dechet_Dernier_Type = {
   NUMERO: number;

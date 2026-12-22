@@ -1,6 +1,7 @@
 import { Column, Sort } from "@/lib/types";
 import { formatDateTime } from "@/lib/date-utils";
 import { describeBrowser } from "@/lib/user-agent";
+import { pickColumns } from "@/lib/columns";
 
 export const USER_SESSION_CHILD_URL : string = "session"
 
@@ -54,3 +55,6 @@ export const user_Session_Columns: Column<User_Session_Type>[] = [
     accessorFn: (row: User_Session_Type) => (row.current ? "Oui" : ""),
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const user_Session_Mobile_Columns = pickColumns(user_Session_Columns, ['started', 'ipAddress', 'expires', 'current']);

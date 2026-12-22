@@ -6,6 +6,7 @@ import {
   VERSEMENT_DECHET_TABLE_NAME,
   Versement_Dechet_Type,
   VERSEMENT_DECHET_DEFAULT_SORT,
+  versement_Dechet_Mobile_Columns,
 } from "@/types/versement-dechet";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, Filter, TableState } from "@/lib/types";
@@ -68,6 +69,7 @@ const Versement_Dechet_List = (props: CmListProps<Versement_Dechet_Type>) => {
         tableName={ VERSEMENT_DECHET_TABLE_NAME }
         title={ VERSEMENT_DECHET_LIST_TITLE }
         columns={versement_Dechet_Columns}
+        mobileColumns={versement_Dechet_Mobile_Columns}
         initialSort={VERSEMENT_DECHET_DEFAULT_SORT}
         initialFilter={initialFilter}
         fetchData={fetchRows}

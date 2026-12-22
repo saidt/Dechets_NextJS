@@ -6,6 +6,7 @@ import {
   SORTIE_DECHET_LIST_TITLE,
   SORTIE_DECHET_TABLE_NAME,
   Sortie_Dechet_Type,
+  sortie_Dechet_Mobile_Columns,
 } from "@/types/sortie-dechet";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, Filter, TableState } from "@/lib/types";
@@ -94,6 +95,7 @@ const Sortie_Dechet_List = (props: CmListProps<Sortie_Dechet_Type>) => {
         tableName={ SORTIE_DECHET_TABLE_NAME }
         title={ SORTIE_DECHET_LIST_TITLE }
         columns={sortie_Dechet_Columns}
+        mobileColumns={sortie_Dechet_Mobile_Columns}
         initialSort={SORTIE_DECHET_DEFAULT_SORT}
         initialFilter={initialFilter}
         fetchData={fetchRows}

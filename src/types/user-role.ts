@@ -1,4 +1,5 @@
-import { Column, Sort } from "@/lib/types"
+
+import { pickColumns } from "@/lib/columns";import { Column, Sort } from "@/lib/types"
 import { Role_Type } from "./role"
 
 export const USER_ROLE_TABLE_NAME: string = 'dbo.USER_ROLE'
@@ -36,3 +37,6 @@ export const user_Role_Columns: Column<User_Role_Type>[] = [
     accessorFn: (row: User_Role_Type) => row?.role?.description || "",
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const user_Role_Mobile_Columns = pickColumns(user_Role_Columns, ['role_id', 'role.description' as keyof User_Role_Type]);

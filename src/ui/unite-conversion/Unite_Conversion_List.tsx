@@ -6,6 +6,7 @@ import {
   UNITE_CONVERSION_TABLE_NAME,
   Unite_Conversion_Type,
   UNITE_CONVERSION_DEFAULT_SORT,
+  unite_Conversion_Mobile_Columns,
 } from "@/types/unite-conversion";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
@@ -58,6 +59,7 @@ const Unite_Conversion_List = (props: CmListProps<Unite_Conversion_Type>) => {
         tableName={ UNITE_CONVERSION_TABLE_NAME }
         title={ UNITE_CONVERSION_LIST_TITLE }
         columns={unite_Conversion_Columns}
+        mobileColumns={unite_Conversion_Mobile_Columns}
         initialSort={UNITE_CONVERSION_DEFAULT_SORT}
         fetchData={fetchRows}
         fetchAllData={fetchAllRows}

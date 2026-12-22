@@ -1,5 +1,6 @@
 import { Column, Sort } from "@/lib/types";
 import { z } from "zod";
+import { pickColumns } from "@/lib/columns";
 
 export const VERSEMENT_DECHET_TABLE_NAME: string = "dbo.VERSEMENT_DECHET";
 
@@ -57,3 +58,6 @@ export const versement_Dechet_Columns: Column<Versement_Dechet_Type>[] = [
     meta: { printed: true, printWidth: 100 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const versement_Dechet_Mobile_Columns = pickColumns(versement_Dechet_Columns, ['numero', 'date_piece', 'valide']);

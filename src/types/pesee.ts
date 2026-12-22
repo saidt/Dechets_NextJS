@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const PESEE_TABLE_NAME : string = 'dbo.PESEE'
 
@@ -152,3 +153,6 @@ export const pesee_Columns: Column<Pesee_Type>[] = [
     meta: { printed: true, printWidth: 50 }, 
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const pesee_Mobile_Columns = pickColumns(pesee_Columns, ['numero_1', 'client_raison_sociale', 'date_1', 'article_designation', 'immatriculation', 'poids_net']);

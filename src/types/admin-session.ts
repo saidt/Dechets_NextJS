@@ -1,5 +1,6 @@
 import { Column, Sort } from "@/lib/types";
 import { User_Session_Type, user_Session_Columns } from "./user-session";
+import { pickColumns } from "@/lib/columns";
 
 export const SESSION_ADMIN_ROLE : string = "dbo.SESSION.ADMIN"
 export const ADMIN_SESSIONS_URL : string = "/protected/admin/sessions"
@@ -30,3 +31,6 @@ export const admin_Session_Columns: Column<Admin_Session_Type>[] = [
   },
   ...(user_Session_Columns as unknown as Column<Admin_Session_Type>[]),
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const admin_Session_Mobile_Columns = pickColumns(admin_Session_Columns, ['userId', 'userName', 'started', 'ipAddress']);

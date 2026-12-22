@@ -6,6 +6,7 @@ import {
   PARAMETRE_LIGNE_TABLE_NAME,
   Parametre_Ligne_Type,
   PARAMETRE_LIGNE_DEFAULT_SORT,
+  parametre_Ligne_Mobile_Columns,
 } from "@/types/parametre-ligne";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
@@ -34,6 +35,7 @@ const Parametre_Ligne_List = (props: CmListProps<Parametre_Ligne_Type>) => {
       tableName={ PARAMETRE_LIGNE_TABLE_NAME }
       title={ PARAMETRE_LIGNE_LIST_TITLE }
       columns={parametre_Ligne_Columns}
+      mobileColumns={parametre_Ligne_Mobile_Columns}
       initialSort={PARAMETRE_LIGNE_DEFAULT_SORT}
       fetchData={fetchRows}
       fetchAllData={fetchAllRows}

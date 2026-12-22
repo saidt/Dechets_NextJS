@@ -1,5 +1,6 @@
 import { Column, Sort } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const LOG_TABLE_NAME : string = 'dbo.LOG'
 export const LOG_FETCH_URL : string = "/api/protected/log-db"
@@ -78,3 +79,6 @@ export const log_Columns: Column<Log_Type>[] = [
 	  meta: { printed: true, printWidth: 200 }
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const log_Mobile_Columns = pickColumns(log_Columns, ['date_oper', 'message', 'user_id', 'severite']);

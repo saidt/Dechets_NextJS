@@ -6,6 +6,7 @@ import {
   PERIODE_TABLE_NAME,
   Periode_Type,
   PERIODE_DEFAULT_SORT,
+  periode_Mobile_Columns,
 } from "@/types/periode";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, TableState } from "@/lib/types";
@@ -32,6 +33,7 @@ const Periode_List = (props: CmListProps<Periode_Type>) => {
         tableName={ PERIODE_TABLE_NAME }
         title={ PERIODE_LIST_TITLE }
         columns={periode_Columns}
+        mobileColumns={periode_Mobile_Columns}
         initialSort={PERIODE_DEFAULT_SORT}
         fetchData={fetchRows}
         fetchAllData={fetchAllRows}

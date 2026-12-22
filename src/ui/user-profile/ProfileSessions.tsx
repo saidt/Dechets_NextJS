@@ -2,7 +2,7 @@
 
 import BlankCard from "../../components/shared/BlankCard";
 import { GenericMemListPage } from "@/components/datatable/GenericMemListPage";
-import { USER_SESSION_CHILD_URL, user_Session_Columns, User_Session_Type, USER_SESSION_DEFAULT_SORT } from "@/types/user-session";
+import { USER_SESSION_CHILD_URL, user_Session_Columns, User_Session_Type, USER_SESSION_DEFAULT_SORT, user_Session_Mobile_Columns } from "@/types/user-session";
 import { useSession } from "next-auth/react";
 import { signOutTo } from "@/lib/signOutTo";
 import { USER_FETCH_URL } from "@/types/user";
@@ -124,6 +124,7 @@ const ProfileSessions = () => {
         key={reloadKey}
         title="Sessions de l'utilisateur"
         columns={user_Session_Columns}
+        mobileColumns={user_Session_Mobile_Columns}
         initialSort={USER_SESSION_DEFAULT_SORT}
         isModalList={false}
         fetchAllData={fetchAllRows}

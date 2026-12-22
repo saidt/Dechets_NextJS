@@ -1,6 +1,7 @@
 import { Column, Sort, Filter } from '@/lib/types';
 import { z } from 'zod';
 import { Reglement_Dechet_Type } from './reglement-dechet';
+import { pickColumns } from "@/lib/columns";
 
 export const VERSEMENT_DECHET_LIGNE_TABLE_NAME : string = 'dbo.VERSEMENT_DECHET_LIGNE'
 export const VERSEMENT_DECHET_LIGNE_CHILD_URL : string = "ligne"
@@ -79,3 +80,6 @@ export const versement_Dechet_Ligne_Columns: Column<Versement_Dechet_Ligne_Type>
     meta: { align: "right", decimals: 2, printed: true, printWidth: 100 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const versement_Dechet_Ligne_Mobile_Columns = pickColumns(versement_Dechet_Ligne_Columns, ['reglement_dechet_numero', 'reglement_dechet.client_raison_sociale' as keyof Versement_Dechet_Ligne_Type, 'reglement_dechet.date_piece' as keyof Versement_Dechet_Ligne_Type, 'montant']);

@@ -1,5 +1,6 @@
 import { Column, Sort, Filter } from '@/lib/types';
 import { z } from 'zod';
+import { pickColumns } from "@/lib/columns";
 
 export const PARAMETRE_LIGNE_TABLE_NAME : string = 'dbo.PARAMETRE_LIGNE'
 export const PARAMETRE_LIGNE_CHILD_URL : string = "ligne"
@@ -57,4 +58,7 @@ export const parametre_Ligne_Columns: Column<Parametre_Ligne_Type>[] = [
     meta: { printed: true, printWidth: 300 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const parametre_Ligne_Mobile_Columns = pickColumns(parametre_Ligne_Columns, ['code', 'designation']);
 

@@ -1,5 +1,6 @@
 import { Column, Sort } from "@/lib/types";
 import { z } from "zod";
+import { pickColumns } from "@/lib/columns";
 
 export const PARAMETRE_TABLE_NAME: string = "dbo.PARAMETRE";
 export const PARAMETRE_FETCH_URL: string = "/api/protected/parametre";
@@ -45,3 +46,6 @@ export const parametre_Columns: Column<Parametre_Type>[] = [
     meta: { printed: true, printWidth: 300 },
   },
 ];
+
+// Phone cards: title, subtitle, then detail lines (pickColumns)
+export const parametre_Mobile_Columns = pickColumns(parametre_Columns, ['rubrique', 'designation']);

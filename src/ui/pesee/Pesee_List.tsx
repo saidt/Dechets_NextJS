@@ -6,6 +6,7 @@ import {
   PESEE_TABLE_NAME,
   Pesee_Type,
   PESEE_DEFAULT_SORT,
+  pesee_Mobile_Columns,
 } from "@/types/pesee";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, Filter, TableState } from "@/lib/types";
@@ -40,6 +41,7 @@ const Pesee_List = (props: CmListProps<Pesee_Type>) => {
         tableName={ PESEE_TABLE_NAME }
         title={ PESEE_LIST_TITLE }
         columns={ pesee_Columns }
+        mobileColumns={pesee_Mobile_Columns}
         initialSort={PESEE_DEFAULT_SORT}
         initialFilter={initialFilter}
         fetchData={fetchRows}

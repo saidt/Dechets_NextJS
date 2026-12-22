@@ -6,6 +6,7 @@ import {
   LOG_TABLE_NAME,
   LOG_DEFAULT_SORT,
   Log_Type,
+  log_Mobile_Columns,
 } from "@/types/log-db";
 import { GenericListPage } from "@/components/datatable/GenericListPage";
 import { CmListProps, Filter, TableState } from "@/lib/types";
@@ -41,6 +42,7 @@ const Log_Db_List = (props: CmListProps<Log_Type>) => {
         tableName={ LOG_TABLE_NAME }
         title={ LOG_LIST_TITLE }
         columns={ log_Columns }
+        mobileColumns={log_Mobile_Columns}
 		    initialSort={ LOG_DEFAULT_SORT }
         initialFilter={initialFilter}
         fetchData={fetchRows}
