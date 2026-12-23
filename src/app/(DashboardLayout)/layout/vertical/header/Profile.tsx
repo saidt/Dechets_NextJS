@@ -1,7 +1,5 @@
 import { useState, useContext, SetStateAction } from 'react';
-import Link from "next/link";
 import { Box, Menu, Typography, Divider, IconButton } from '@mui/material';
-import * as dropdownData from './data';
 import { CustomizerContext } from '@/app/context/customizerContext'
 import { Stack } from '@mui/material';
 import { Icon } from '@iconify/react';
@@ -50,37 +48,6 @@ const LoggedIn = ({ session, activeMode, setActiveMode, handleLogout, onOpenSett
         </Box>
     </Stack>
     <Divider />
-    <Box sx={{ p: 2 }}>
-      {dropdownData.profile.map((profile) => (
-        <Box key={profile.title}>
-          <Box
-            sx={{
-              px: 2,
-              py: '10px',
-              '&:hover': {
-                backgroundColor: 'primary.light',
-              },
-            }}
-            className="hover-text-primary"
-          >
-            <Link href={profile.href}>
-              <Stack direction="row" spacing={2}>
-                <Box>
-                  <Typography
-                    variant="subtitle2"
-                    className="text-hover"
-                    noWrap
-                    sx={menuTextSx}
-                  >
-                    {profile.title}
-                  </Typography>
-                </Box>
-              </Stack>
-            </Link>
-          </Box>
-        </Box>
-      ))}
-    </Box>
     <Divider />
     <Box sx={{ p: 2 }}>
       <Box

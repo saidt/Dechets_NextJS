@@ -13,7 +13,6 @@ import Profile from "./Profile";
 import Search from "./Search";
 import GoBack from "./GoBack";
 
-import MobileRightSidebar from "./MobileRightSidebar";
 import Logo from "../../shared/logo/Logo";
 import DarkLightMode from "./DarkLightMode";
 import { useContext, useEffect, useState } from "react";
@@ -134,10 +133,6 @@ const Header = () => {
                 {/* DarkLightMode */}
                 {/* ------------------------------------------- */}
                 <DarkLightMode />
-                {/* ------------------------------------------- */}
-                {/* Toggle Right Sidebar for mobile */}
-                {/* ------------------------------------------- */}
-                {lgDown ? <MobileRightSidebar /> : null}
                 <Profile />
               </Stack>
             </>
@@ -182,25 +177,14 @@ const Header = () => {
           <Stack
             direction="row"
             spacing={2}
-            sx={{ justifyContent: "space-between", alignItems: 'center', paddingX: 3 }}
+            sx={{
+              justifyContent: "flex-end",
+              alignItems: "center",
+              px: 3,
+            }}
           >
-            <Stack spacing={2} direction="row" sx={{ alignItems: 'center' }}>
-              {/* ------------------------------------------- */}
-              {/* Toggle Right Sidebar for mobile */}
-              {/* ------------------------------------------- */}
-              {lgDown ? <MobileRightSidebar /> : null}
-            </Stack>
-            <Stack spacing={2} direction="row" sx={{ alignItems: 'center' }}>
-              {/* ------------------------------------------- */}
-              {/* DarkLightMode */}
-              {/* ------------------------------------------- */}
-              <DarkLightMode />
-              {/* ------------------------------------------- */}
-              {/* Profile */}
-              {/* ------------------------------------------- */}
-              <Profile />
-
-            </Stack>
+            <DarkLightMode />
+            <Profile />
           </Stack>
         </Box>
       </AppBarStyled >
@@ -209,5 +193,3 @@ const Header = () => {
 };
 
 export default Header;
-
-
