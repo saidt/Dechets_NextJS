@@ -22,6 +22,7 @@ import LoadingCircle from "../ui/LoadingCircle";
 import { serializeDates } from "@/lib/date-utils";
 import { useMediaQuery, useTheme } from "@mui/material";
 import MobileToolBarEdit from "./MobileToolBarEdit";
+import { ShortcutsScope, useShortcuts } from "@/lib/useShortcuts";
 
 interface GenericShowPageProps<T extends Record<string, any>> {
   tableName: string;
@@ -458,6 +459,27 @@ export function GenericShowPage<T extends Record<string, any>>({
 
   const EditToolbar = isMobile ? MobileToolBarEdit : ToolBarEdit;
 
+  // Keyboard: the toolbar's buttons (same conditions as the buttons shown)
+  const hasPrevious = neighbours !== undefined && neighbours.prev !== null;
+  const hasNext = neighbours !== undefined && neighbours.next !== null;
+  useShortcuts(mode !== "Browse"
+    ? {
+      enter: isSaving ? undefined : handleSaveClick,
+      escape: isSaving ? undefined : handleCancelClick,
+    }
+    : {
+      "ctrl+left": canNavigate && hasPrevious ? () => handleNavigate('first') : undefined,
+      left: canNavigate && hasPrevious ? () => handleNavigate('prev') : undefined,
+      right: canNavigate && hasNext ? () => handleNavigate('next') : undefined,
+      "ctrl+right": canNavigate && hasNext ? () => handleNavigate('last') : undefined,
+      "ctrl+r": handleRefreshClick,
+      "ctrl+i": !readOnly && hasRole(canAdd) ? handleNewClick : undefined,
+      "ctrl+e": !readOnly && hasRole(canUpdate) ? handleUpdateClick : undefined,
+      "ctrl+delete": !readOnly && hasRole(canDelete) ? handleDeleteClick : undefined,
+      "ctrl+p": hasRole(canPrint) ? handleDefaultPrint : undefined,
+    },
+    !!session && !!user && authorized);
+
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
   if (!authorized) return null;
@@ -479,11 +501,12 @@ export function GenericShowPage<T extends Record<string, any>>({
           onCancel={handleCancelClick}
           onPrint={mode==="Browse" && canPrint ? handleDefaultPrint : undefined}
           onNavigate={canNavigate ? handleNavigate : undefined}
-          hasPrevious={neighbours !== undefined && neighbours.prev !== null}
-          hasNext={neighbours !== undefined && neighbours.next !== null}
+          hasPrevious={hasPrevious}
+          hasNext={hasNext}
           optionsMenu={optionsMenu}
         />
-        {children}
+        {/* The lists in the record's tabs: no shortcuts of their own, the keys go to the record */}
+        <ShortcutsScope disabled>{children}</ShortcutsScope>
       </TitleCard>
 
       <ConfirmationDialog

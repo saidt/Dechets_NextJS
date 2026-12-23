@@ -26,6 +26,7 @@ import { USER_FETCH_URL } from "@/types/user";
 import { useMediaQuery, useTheme } from "@mui/material";
 import { ReactCardList, RowMenuItem } from "./ReactCardList";
 import MobileToolBarList from "./MobileToolBarList";
+import { useShortcuts } from "@/lib/useShortcuts";
 import { usePaginationMenu } from "./PaginationMenu";
 //import { consoleError } from "@/lib/consoleLog";
 
@@ -432,6 +433,15 @@ export function GenericListPage<T extends Record<string, any>>({
 
   const ListToolbar = isMobile ? MobileToolBarList : ToolbarList;
   const pagination = usePaginationMenu(tableState, setTableState, totalRows);
+
+  // Keyboard: the toolbar's buttons (same conditions as the buttons shown); none for
+  // pick-lists, nor for the lists in a record page's tabs (ShortcutsScope)
+  useShortcuts({
+    "ctrl+r": handleResfresh,
+    "ctrl+e": hasRole(`${tableName}.EXPORT`) ? handleExportXls : undefined,
+    "ctrl+p": hasRole(`${tableName}.PRINT`) ? handleDefaultPrint : undefined,
+    "ctrl+i": !readOnly && hasRole(`${tableName}.ADD`) ? handleAdd : undefined,
+  }, !isModalList && !!session && !!user && authorized);
 
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;

@@ -21,6 +21,7 @@ import { ReactCardMemList } from "./ReactCardMemList";
 import { applyFilter } from "@/lib/localData";
 import { removeEmptyValues } from "@/lib/lib";
 import { usePaginationMenu } from "./PaginationMenu";
+import { useShortcuts } from "@/lib/useShortcuts";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;
@@ -216,6 +217,13 @@ export function GenericMemListPage<T extends Record<string, any>>({
     [isMobile, localAllData, tableState.filter, tableState.quickSearch, cardColumns]
   );
   const pagination = usePaginationMenu(tableState, setTableState, mobileTotal);
+
+  // Keyboard: the toolbar's buttons; none for pick-lists, nor in a record page's tabs
+  useShortcuts({
+    "ctrl+r": handleResfresh,
+    "ctrl+e": handleExportXls,
+    "ctrl+p": handleDefaultPrint,
+  }, !isModalList && !!session && !!user);
 
   if (status === "loading" || authLoading) return <LoadingCircle />;
   if (!session || !user) return null;
