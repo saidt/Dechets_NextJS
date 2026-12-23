@@ -13,6 +13,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { MobileDateTimePicker, MobileDateTimePickerProps } from '@mui/x-date-pickers/MobileDateTimePicker';
 import { MobileDatePicker, MobileDatePickerProps } from '@mui/x-date-pickers/MobileDatePicker';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { useState } from "react";
 import { PickerValue } from "@mui/x-date-pickers/internals";
 import { Switch, FormControlLabel } from '@mui/material'
@@ -161,6 +163,41 @@ export const MuiTextField = ({ mode, onClear, formatter, value, slotProps, ...re
             <>
               {renderLockEndAdornment(mode, ["Browse"])}
               {typeof onClear === "function" && renderClearEndAdornment(mode, ["Create", "Edit"], onClear)}
+            </>
+          ),
+        },
+      }}
+    />
+  );
+};
+
+export type MuiPasswordInputProps = Omit<MuiTextFieldProps, 'formatter' | 'onClear' | 'type'>;
+
+/** MuiTextField for a password: masked, with a show / hide button (eye). */
+export const MuiPasswordInput = ({ mode, value, slotProps, ...restProps }: MuiPasswordInputProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+  return (
+    <BasicTextField {...restProps}
+      type={showPassword ? "text" : "password"}
+      value={value ?? ''}
+      disabled={mode === "Browse"}
+      slotProps={{
+        ...slotProps,
+        input: {
+          endAdornment: (
+            <>
+              {renderLockEndAdornment(mode, ["Browse"])}
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  onClick={() => setShowPassword((v) => !v)}
+                  onMouseDown={(e) => e.preventDefault()}   // keep the focus in the field
+                  edge="end"
+                  size="small"
+                >
+                  {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                </IconButton>
+              </InputAdornment>
             </>
           ),
         },

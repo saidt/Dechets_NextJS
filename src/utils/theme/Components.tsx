@@ -549,6 +549,14 @@ const components: any = (theme: Theme) => {
         input: {
           padding: '9px 9px',
           [mobile]: { padding: '7px 8px' },
+          // Fields filled in by the browser (login...): no coloured background (MUI paints
+          // #266798 in dark mode, Chrome a light blue), which hid half of the label
+          '&:-webkit-autofill': {
+            WebkitBoxShadow: 'none',
+            WebkitTextFillColor: theme.palette.text.primary,
+            caretColor: theme.palette.text.primary,
+            transition: 'background-color 600000s 0s, color 600000s 0s',
+          },
         },
         inputSizeSmall: {
           padding: '9px 9px',

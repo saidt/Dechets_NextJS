@@ -1,11 +1,10 @@
 "use client"; 
 
-import { Box, TextField, Button, Typography, Divider, IconButton, InputAdornment } from '@mui/material'
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import { Box, Button, Typography, Divider } from '@mui/material'
+import { MuiPasswordInput, MuiTextField } from '@/components/form-show/Inputs';
 import { useState } from 'react'
 import { useSearchParams } from "next/navigation";
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { credentials_Schema, Credentials_Form_Data, Credentials } from '../../types/credentials';
 import { signIn } from 'next-auth/react';
@@ -37,7 +36,7 @@ function sameSitePath(callbackUrl: string | null): string {
 export default function LoginForm({ 
   credentials, errorMsg }: {credentials: Credentials, errorMsg: string | null}) {
   const { 
-    register, 
+    control,
     handleSubmit, 
     formState: { errors },
   } = useForm<Credentials_Form_Data>({
@@ -49,7 +48,6 @@ export default function LoginForm({
   const searchParams = useSearchParams();
   const callbackUrl = sameSitePath(searchParams.get("callbackUrl"));
   const [error, setError] = useState(errorMsg)
-  const [showPassword, setShowPassword] = useState(false)
 
   //consoleInfo('LoginForm callbackUrl: ', callbackUrl)
 
@@ -101,42 +99,41 @@ export default function LoginForm({
         Connexion
       </Typography>
       <Divider sx={{ mb: 3 }} />
-      <TextField
-        label="User id"        
-        {...register("userId")}
-        id="userId"
-        autoComplete="username"   // lets password managers recognise the login form
-        error={!!errors.userId}
-        helperText={errors.userId?.message}
-        fullWidth
-        variant="outlined"
+      {/* Controlled (MuiTextField / MuiPasswordInput take a value): the browser's autofill
+          still reaches react-hook-form through onChange */}
+      <Controller
+        name="userId"
+        control={control}
+        render={({ field: { ref, ...field } }) => (
+          <MuiTextField
+            {...field}
+            inputRef={ref}   // on the <input>: react-hook-form focuses it on an error
+            mode="Create"
+            label="User id"
+            id="userId"
+            autoComplete="username"   // lets password managers recognise the login form
+            error={!!errors.userId}
+            helperText={errors.userId?.message}
+            fullWidth
+          />
+        )}
       />
-      <TextField
-        label="Password"
-        type={showPassword ? "text" : "password"}
-        {...register("password")}
-        id="password"
-        autoComplete="current-password"
-        slotProps={{
-          input: {
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton
-                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                  onClick={() => setShowPassword((v) => !v)}
-                  onMouseDown={(e) => e.preventDefault()}   // keep the focus in the password field
-                  edge="end"
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            ),
-          },
-        }}
-        error={!!errors.password}
-        helperText={errors.password?.message}
-        fullWidth
-        variant="outlined"
+      <Controller
+        name="password"
+        control={control}
+        render={({ field: { ref, ...field } }) => (
+          <MuiPasswordInput
+            {...field}
+            inputRef={ref}
+            mode="Create"
+            label="Password"
+            id="password"
+            autoComplete="current-password"
+            error={!!errors.password}
+            helperText={errors.password?.message}
+            fullWidth
+          />
+        )}
       />
       <Button
         type="submit"
