@@ -27,7 +27,7 @@ export const user_Role_Columns: Column<User_Role_Type>[] = [
     accessor: "role_id" as keyof User_Role_Type,
     header: "Rôle",
     width: 150,
-    meta: { printed: true, printWidth: 150 },
+    meta: { isUniqueKey: true, printed: true, printWidth: 150 },
   },
   {
     accessor: "role.description" as keyof User_Role_Type,

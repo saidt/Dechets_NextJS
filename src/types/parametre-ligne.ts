@@ -49,7 +49,7 @@ export const parametre_Ligne_Columns: Column<Parametre_Ligne_Type>[] = [
     accessor: "code" as keyof Parametre_Ligne_Type,
     header: "Code",
     width: 100,
-    meta: { printed: true, printWidth: 100 },
+    meta: { isUniqueKey: true, printed: true, printWidth: 100 },
   },
   {
     accessor: "designation" as keyof Parametre_Ligne_Type,

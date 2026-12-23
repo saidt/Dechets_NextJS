@@ -110,6 +110,9 @@ export interface Column<T extends object> {
   accessorFn?: (row: T) => string | number | Date;
   meta: {
     isPrimaryKey?: true | false;
+    // Unique within the list (Prisma @@unique, e.g. a line's code within its parent): bold on
+    // phone cards when the primary key isn't one of the card's fields
+    isUniqueKey?: true;
     align?: 'left' | 'right' | 'center' | 'justify';
     decimals?: number; 
     // Reports (PDF), required on every column: printed = false leaves the column

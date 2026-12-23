@@ -45,7 +45,8 @@ function cellText<T extends Record<string, any>>(col: Column<T>, row: T): string
 /**
  * Mobile version of ReactTable: same props, one card per row (server lists: rows are one page).
  * columns are the card's (the list's *_Mobile_Columns): one "Label: value" line each, the key
- * column (meta.isPrimaryKey) in bold, as in ReactTable; sort and filters offer the same columns.
+ * column (meta.isPrimaryKey) in bold, as in ReactTable, or, when the key isn't among them, the
+ * unique one(s) (meta.isUniqueKey); sort and filters offer the same columns.
  */
 export function ReactCardList<T extends Record<string, any>>({
   columns,
@@ -59,6 +60,8 @@ export function ReactCardList<T extends Record<string, any>>({
   onTableStateChange,
   permanentFilter,
 }: ReactCardListProps<T>) {
+  // Bold line: the primary key, or the unique column(s) when the key isn't a card field
+  const hasPrimaryKey = columns.some((col) => col.meta?.isPrimaryKey);
   const { page, pageSize, sort, filter } = tableState;
 
   // One ⋮ menu for the whole list, opened on the tapped card's row
@@ -169,7 +172,7 @@ export function ReactCardList<T extends Record<string, any>>({
                       <Typography
                         variant="body2"
                         sx={{
-                          fontWeight: col.meta?.isPrimaryKey ? "bold" : "normal",
+                          fontWeight: col.meta?.isPrimaryKey || (!hasPrimaryKey && col.meta?.isUniqueKey) ? "bold" : "normal",
                           overflowWrap: "anywhere",
                         }}
                       >

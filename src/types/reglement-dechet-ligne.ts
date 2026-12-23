@@ -57,7 +57,7 @@ export const reglement_Dechet_Ligne_Columns: Column<Reglement_Dechet_Ligne_Type>
     accessor: "sortie_dechet_numero" as keyof Reglement_Dechet_Ligne_Type,
     header: "N° sortie",
     width: 150,
-    meta: { align: 'right', printed: true, printWidth: 80 }
+    meta: { isUniqueKey: true, align: 'right', printed: true, printWidth: 80 }
   },
   {
     accessor: "sortie_dechet.client_code" as keyof Reglement_Dechet_Ligne_Type,

@@ -48,13 +48,13 @@ export const unite_Conversion_Columns: Column<Unite_Conversion_Type>[] = [
     accessor: "unite_source" as keyof Unite_Conversion_Type,
     header: "Unité source",
     width: 150,
-    meta: { printed: true, printWidth: 150 },
+    meta: { isUniqueKey: true, printed: true, printWidth: 150 },
   },
   {
     accessor: "unite_destination" as keyof Unite_Conversion_Type,
     header: "Unité destination",
     width: 200,
-    meta: { printed: true, printWidth: 200 },
+    meta: { isUniqueKey: true, printed: true, printWidth: 200 },
   },
   {
     accessor: "coeff" as keyof Unite_Conversion_Type,

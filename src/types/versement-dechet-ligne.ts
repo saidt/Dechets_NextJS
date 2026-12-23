@@ -46,7 +46,7 @@ export const versement_Dechet_Ligne_Columns: Column<Versement_Dechet_Ligne_Type>
     accessor: "reglement_dechet_numero" as keyof Versement_Dechet_Ligne_Type,
     header: "Réglement",
     width: 100,
-    meta: { align: "right", printed: true, printWidth: 80 },
+    meta: { isUniqueKey: true, align: "right", printed: true, printWidth: 80 },
   },
   {
     accessor:
