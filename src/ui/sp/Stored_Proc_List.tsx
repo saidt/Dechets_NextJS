@@ -200,6 +200,9 @@ const Stored_Proc_List = ({ spName, open, progress, params, onClose, ...restProp
         <GenericMemListPage<Record<string, any>>
           title={spName}
           columns={columns}
+          // Phones: every result column on the cards (the columns come from the procedure's
+          // result, so there is no chosen subset as for the other lists)
+          mobileColumns={columns}
           isModalList={false}
           fetchAllData={fetchAllData}
           optionsMenu={optionsMenu}
