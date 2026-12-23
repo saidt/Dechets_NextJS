@@ -17,7 +17,7 @@ export default function Login() {
   const error = searchParams.get("error");
   const { status } = useSession();
 
-  // Arriving here because the session ended (row deleted, expired, browser or IP changed):
+  // Arriving here because the session ended (row deleted or expired):
   // its NextAuth cookie still reads as "authenticated", and anything that calls a protected
   // API from this page would be sent back here again and again. Sign out without leaving
   // the page, which clears the cookie.
@@ -45,8 +45,6 @@ export default function Login() {
         return "Db session not found !";
       case "SessionExpired":
         return "Session expired !";
-      case "SessionClientChanged":
-        return "Session closed: used from another browser or network !";
       case "PasswordChanged":
         return "Mot de passe changé : reconnectez-vous avec le nouveau mot de passe.";
       default:

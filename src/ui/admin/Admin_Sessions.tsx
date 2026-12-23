@@ -17,7 +17,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import ConfirmationDialog from "@/components/ui/dialog/ConfirmationDialog";
 import LoadingCircle from "@/components/ui/LoadingCircle";
 import { ROLES_CACHE_KEY } from "@/lib/consts";
-import { describeBrowser } from "@/lib/user-agent";
+import { formatDateTime } from "@/lib/date-utils";
 
 // Same as the profile "Sessions" tab, for the sessions of all users (role dbo.SESSION.ADMIN)
 const Admin_Sessions = () => {
@@ -112,7 +112,7 @@ const Admin_Sessions = () => {
         description={
           toTerminate?.current
             ? "C'est votre session dans ce navigateur : vous serez déconnecté. Continuer ?"
-            : `Terminer la session de ${toTerminate?.userId} : ${describeBrowser(toTerminate?.userAgent)} (${toTerminate?.ipAddress || "IP inconnue"}) ?`
+            : `Terminer la session de ${toTerminate?.userId} ouverte le ${toTerminate ? formatDateTime(new Date(toTerminate.started)) : ""} ?`
         }
       />
     </BlankCard>

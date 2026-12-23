@@ -10,7 +10,7 @@ export async function list_User_Sessions(userId: string, currentSessionId: strin
   const rows = await prisma.session.findMany({
     where: { userId, expires: { gt: new Date() } },
     orderBy: { expires: "desc" },
-    select: { id: true, sessionToken: true, expires: true, userAgent: true, ipAddress: true },
+    select: { id: true, sessionToken: true, expires: true },
   });
 
   return rows.map((row) => ({
@@ -18,8 +18,6 @@ export async function list_User_Sessions(userId: string, currentSessionId: strin
     // Sessions have a fixed lifetime, so the login time is expires - SESSION_MAX_AGE_HOURS
     started: new Date(row.expires.getTime() - SESSION_MAX_AGE_HOURS * 60 * 60 * 1000).toISOString(),
     expires: row.expires.toISOString(),
-    userAgent: row.userAgent,
-    ipAddress: row.ipAddress,
     current: row.sessionToken === currentSessionToken,
   }));
 }
@@ -39,7 +37,7 @@ export async function list_All_Sessions(currentSessionId: string): Promise<Admin
     where: { expires: { gt: new Date() } },
     orderBy: { expires: "desc" },
     select: {
-      id: true, sessionToken: true, userId: true, expires: true, userAgent: true, ipAddress: true,
+      id: true, sessionToken: true, userId: true, expires: true,
       user: { select: { name: true } },
     },
   });
@@ -50,8 +48,6 @@ export async function list_All_Sessions(currentSessionId: string): Promise<Admin
     userName: row.user?.name?.trim() ?? null,
     started: new Date(row.expires.getTime() - SESSION_MAX_AGE_HOURS * 60 * 60 * 1000).toISOString(),
     expires: row.expires.toISOString(),
-    userAgent: row.userAgent,
-    ipAddress: row.ipAddress,
     current: row.sessionToken === currentSessionToken,
   }));
 }

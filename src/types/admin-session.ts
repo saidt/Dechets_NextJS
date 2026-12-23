@@ -33,4 +33,4 @@ export const admin_Session_Columns: Column<Admin_Session_Type>[] = [
 ];
 
 // Phone cards: title, subtitle, then detail lines (pickColumns)
-export const admin_Session_Mobile_Columns = pickColumns(admin_Session_Columns, ['userId', 'userName', 'started', 'ipAddress']);
+export const admin_Session_Mobile_Columns = pickColumns(admin_Session_Columns, ['userId', 'userName', 'started', 'expires']);

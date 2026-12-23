@@ -9,7 +9,6 @@ import { dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOG
 import { ZodError } from 'zod';
 import { logError, logWarn } from './serverFileLog';
 import { LOGIN_MAX_FAILURES, SESSION_MAX_AGE_HOURS } from './authSettings';
-import { getClientInfo } from './client-info';
 import { hashSessionToken } from './crypt';
 import { consoleDebug, consoleError, consoleWarn } from './consoleLog';
 
@@ -154,17 +153,12 @@ export const authOptions: AuthOptions = {
         const sessionUuid = uuid()
         const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_HOURS * 60 * 60 * 1000) // SESSION_MAX_AGE_HOURS after login
 
-        // Bind the session to the browser and IP address it is created from
-        const { userAgent, ip } = await getClientInfo()
-
         const createdSession = await prisma.session.create({
           data: { 
             // Only the hash is stored; the clear id goes into the encrypted cookie (token.sessionUuid)
             sessionToken : hashSessionToken(sessionUuid),
             userId: user.id,
             expires: expiresAt,
-            userAgent,
-            ipAddress: ip,
           }
         })
 

@@ -17,7 +17,7 @@ import { IconButton, Tooltip } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import ConfirmationDialog from "@/components/ui/dialog/ConfirmationDialog";
 import { ROLES_CACHE_KEY } from "@/lib/consts";
-import { describeBrowser } from "@/lib/user-agent";
+import { formatDateTime } from "@/lib/date-utils";
 import { TerminateOtherSessionsMenu } from "@/components/ui/menu/Menus";
 
 const ProfileSessions = () => {
@@ -147,7 +147,7 @@ const ProfileSessions = () => {
         description={
           toTerminate?.current
             ? "C'est la session de ce navigateur : vous serez déconnecté. Continuer ?"
-            : `Terminer la session ${describeBrowser(toTerminate?.userAgent)} (${toTerminate?.ipAddress || "IP inconnue"}) ?`
+            : `Terminer la session ouverte le ${toTerminate ? formatDateTime(new Date(toTerminate.started)) : ""} ?`
         }
       />
     </BlankCard>

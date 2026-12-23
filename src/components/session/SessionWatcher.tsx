@@ -22,7 +22,7 @@ function goToLogin(reason: string) {
  * the next click:
  * - at the session's end time (expiresAt, from the Session row);
  * - when the server says the session has ended early (terminated in "Sessions",
- *   "Terminer les autres sessions", browser or IP changed): checked every
+ *   "Terminer les autres sessions"): checked every
  *   SESSION_CHECK_INTERVAL_SECONDS and as soon as the tab becomes visible again.
  * A network error doesn't log the user out: the next check tries again.
  * Only on protected pages (/protected/...): after a session ends, its NextAuth cookie still

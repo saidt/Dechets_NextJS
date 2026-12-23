@@ -243,6 +243,10 @@ About 40 commits, 105 files changed.
 - **Drill-down sidebar:** the menu groups (Base, Mouvements, Finance, Paramètres, Admin) are level-1 entries; a sub-menu (›) opens its own level, the first row (‹) goes back up, at any depth. The level shown is kept in `sessionStorage` (`sidebar/menuPath.ts`), so the panel reopens on it. `NavCollapse.tsx` removed.
 - **Page search** (header): also on phones (after the back button), matches the page name as well as its address, searches pages at any menu depth, and closes after a pick.
 
+### Sessions
+- **No more browser / IP binding:** a session is no longer ended when its browser (User-Agent) or IP address changes, so a phone moving between Wi-Fi and 4G stays logged in. `checkSession()` (`src/lib/auth-lib.ts`) checks the Session row and its expiry only; the "Session revoked: … changed" `LOG` entries and the `SessionClientChanged` error are gone.
+- **`SESSION.USER_AGENT` and `SESSION.IP_ADDRESS` removed** from `auth.prisma`, `sql/Tables.sql` and the login; the "Navigateur" and "Adresse IP" columns are gone from Profil › Sessions and Admin › Sessions actives (the confirmation names the login time instead). `src/lib/client-info.ts` and `src/lib/user-agent.ts` deleted. Drop the columns in the database: see the production checklist.
+
 ### Documentation
 - `Features.docx`: every feature, for non-developer users.
 - `RAPPORT_TECHNIQUE.docx`: log renames (log DB / log file), login events without `LAST_CONNECT`.
@@ -256,9 +260,8 @@ About 40 commits, 105 files changed.
    ```sql
    ALTER TABLE dbo.USER_ ALTER COLUMN PSW_HASH nvarchar(255) NULL;
    ```
-2. Session table: add the columns, rename the existing ones, and add the indexes:
+2. Session table: rename the columns and add the indexes:
    ```sql
-   ALTER TABLE dbo.Session ADD USER_AGENT nvarchar(500) NULL, IP_ADDRESS nvarchar(45) NULL;
    EXEC sp_rename 'dbo.Session.sessionToken', 'SESSION_TOKEN', 'COLUMN';
    EXEC sp_rename 'dbo.Session.userId', 'USER_ID', 'COLUMN';
    CREATE INDEX IDX_SESSION_USER_ID ON dbo.SESSION (USER_ID);
@@ -279,11 +282,16 @@ About 40 commits, 105 files changed.
    ```sql
    ALTER TABLE dbo.USER_ DROP COLUMN LAST_CONNECT;
    ```
+9. **After deploying section 13**, drop the session's browser and IP columns if they exist (the code no longer reads them):
+   ```sql
+   IF COL_LENGTH('dbo.SESSION', 'USER_AGENT') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN USER_AGENT;
+   IF COL_LENGTH('dbo.SESSION', 'IP_ADDRESS') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN IP_ADDRESS;
+   ```
 
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
 - **`NEXTAUTH_SECRET`** must be the same as the one used for the hashes. Changing it invalidates every password.
-- **Client IP behind proxies:** the app reads the last entry of `X-Forwarded-For`, so it expects at most one reverse proxy (for example a Kubernetes Ingress); behind two or more, it would read a proxy's address. Behind Kubernetes, also set `externalTrafficPolicy: Local` on the Ingress controller's Service, or IP changes will log users out.
+- **Client IP behind proxies:** nothing to set since section 13: the app no longer reads the client IP (`X-Forwarded-For`), so `externalTrafficPolicy: Local` is no longer needed for it.
 - **`NEXTAUTH_URL`:** set it to the public HTTPS address (for example `https://<production host>`). Logout no longer depends on it, but NextAuth still uses it for its own addresses and to mark the session cookie `Secure`; once set, the cookie name changes and everyone logs in once again.
 - **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build (the `Dockerfile` passes them as build arguments: leave them empty): their values end up in the JavaScript sent to browsers.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
@@ -296,7 +304,7 @@ About 40 commits, 105 files changed.
 - Lists come back as they left them in the same browser tab (page, sort, filters); a new tab starts from their saved context, or from the defaults on the last page.
 - Everyone logs in once again.
 - Sessions end exactly 1 day after login.
-- A user whose browser or IP changes is logged out.
+- A change of browser or IP address no longer logs users out (section 13).
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
 - Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
 - Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
