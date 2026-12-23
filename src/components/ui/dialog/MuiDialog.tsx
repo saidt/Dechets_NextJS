@@ -48,7 +48,7 @@ export default function MuiDialog(props: MuiDialogProps) {
             color: (theme) => theme.palette.grey[500]
           }}
         >
-          <CancelPresentationIcon />
+          <CancelPresentationIcon color="secondary"/>
         </IconButton>
       </DialogTitle>
       <DialogContent>

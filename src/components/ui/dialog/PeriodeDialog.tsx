@@ -53,10 +53,17 @@ const PeriodeForm = ({ dateDeb, dateFin, setDateDeb, setDateFin, onExecuteClick 
 const PeriodeDialog = ({dateDeb, dateFin, setDateDeb, setDateFin, onExecuteClick, ...restProps}: CmsDialogProps) => {
 
   return (
-    <MuiDialog {...restProps}
+    <MuiDialog
+      {...restProps}
       title="Période"
       children={
-        <PeriodeForm dateDeb={dateDeb} dateFin={dateFin} setDateDeb={setDateDeb} setDateFin={setDateFin} onExecuteClick={onExecuteClick} />
+        <PeriodeForm
+          dateDeb={dateDeb}
+          dateFin={dateFin}
+          setDateDeb={setDateDeb}
+          setDateFin={setDateFin}
+          onExecuteClick={onExecuteClick}
+        />
       }
       maxWidth={"xs"}
     />

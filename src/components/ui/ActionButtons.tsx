@@ -222,7 +222,7 @@ export const LogoutButton: React.FC<ButtonProps> = (props) => {
 export const ExecuteButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
-      color="secondary"  
+      color="primary"  
       startIcon={<PlayArrowIcon />}
       tip="Exécuter"
     />
