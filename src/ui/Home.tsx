@@ -31,12 +31,27 @@ export default function Home() {
           >
             Page d'accueil
           </Typography>
-          <Box sx={{ textAlign: "center" }}>
+          {/* Desktop: the landscape image, at most 950 px wide. Phones: the portrait one
+              (540 x 720, 3:4), as wide as the screen. Chosen by CSS (display), so the server
+              render and the first client render match. */}
+          <Box sx={{ textAlign: "center", display: { xs: "none", md: "block" } }}>
             <Image
               src="/images/cables.png"
               alt="Câbles déchets"
               width={950}
               height={600}
+              sizes="950px"
+              style={{ maxWidth: "100%", height: "auto" }}
+            />
+          </Box>
+          <Box sx={{ textAlign: "center", display: { xs: "block", md: "none" } }}>
+            <Image
+              src="/images/cables-mobile.png"
+              alt="Câbles déchets"
+              width={540}
+              height={720}
+              sizes="100vw"
+              style={{ width: "100%", maxWidth: 540, height: "auto" }}
             />
           </Box>
         </>
