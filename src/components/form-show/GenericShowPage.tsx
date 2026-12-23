@@ -20,8 +20,8 @@ import { getResponseData } from "@/lib/html";
 import { useSession } from "next-auth/react";
 import LoadingCircle from "../ui/LoadingCircle";
 import { serializeDates } from "@/lib/date-utils";
-import { Box, useMediaQuery, useTheme } from "@mui/material";
-import MobileToolBarEdit, { MOBILE_TOOLBAR_HEIGHT } from "./MobileToolBarEdit";
+import { useMediaQuery, useTheme } from "@mui/material";
+import MobileToolBarEdit from "./MobileToolBarEdit";
 
 interface GenericShowPageProps<T extends Record<string, any>> {
   tableName: string;
@@ -484,8 +484,6 @@ export function GenericShowPage<T extends Record<string, any>>({
           optionsMenu={optionsMenu}
         />
         {children}
-        {/* Room so the fixed bottom bar never hides the last field */}
-        {isMobile && <Box sx={{ height: MOBILE_TOOLBAR_HEIGHT + 16 }} />}
       </TitleCard>
 
       <ConfirmationDialog

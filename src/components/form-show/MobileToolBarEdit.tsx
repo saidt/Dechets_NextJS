@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Box, ListItemIcon, ListItemText, MenuItem, Paper, Divider } from "@mui/material";
+import { Box, ListItemIcon, ListItemText, MenuItem, Divider } from "@mui/material";
 import {
   CancelButton, FirstButton, LastButton, NewButton, NextButton, PreviousButton, RefreshButton, SaveButton, UpdateButton,
 } from "@/components/ui/ActionButtons";
@@ -12,8 +12,6 @@ import useAuth from "@/app/context/UseAuth";
 import FormShowMenu from "./FormShowMenu";
 import { ToolBarEditProps } from "./ToolBarEdit";
 
-// Height of the bar: GenericShowPage leaves this much space under the form
-export const MOBILE_TOOLBAR_HEIGHT = 64;
 
 const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
   isEditing,
@@ -60,17 +58,8 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
   ];
 
   return (
-    <Paper
-      elevation={8}
-      square
-      sx={{
-        position: "fixed", left: 0, right: 0, bottom: 0,
-        height: MOBILE_TOOLBAR_HEIGHT,
-        zIndex: (theme) => theme.zIndex.appBar,
-        display: "flex", alignItems: "center", gap: 0.5, px: 1,
-        pb: "env(safe-area-inset-bottom)",   // above the iPhone home bar
-      }}
-    >
+    // At the top of the page, in the flow, like the phone list toolbar (MobileToolBarList)
+    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, px: 1, py: 0.5 }}>
       {/* The desktop toolbar's buttons (ToolBarEdit): outlined, icon only, the tooltip names each one */}
       {isEditing ? (
         <>
@@ -100,7 +89,7 @@ const MobileToolBarEdit: React.FC<ToolBarEditProps> = ({
           )}
         </>
       )}
-    </Paper>
+    </Box>
   );
 };
 
