@@ -185,7 +185,7 @@ create table USER_TABLE_PARAM (
    ID                   int                  identity,
    USER_ID              T_CODE20             not null,
    TABLE_NAME           T_DESIGNATION        not null,
-   TABLE_ID             varchar(64)          null,
+   LAST_ACCESSED_ID     varchar(64)          null,
    SORT                 varchar(max)         null,
    FILTER               varchar(max)         null,
    PAGE_SIZE            int                  null,

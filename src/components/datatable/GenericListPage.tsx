@@ -7,7 +7,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { Column, Filter, Sort, TableState, filledFilter, normalizeFilter } from "@/lib/types";
 import ToolbarList from "./ToolBarList";
 import { useAppContext } from "@/app/context/AppContext";
-import { deleteSessionTableState, deleteTableState, loadLastViewedId, loadSessionTableState, loadTableState, saveSessionTableState, saveTableState } from "@/services/userSettingsService";
+import { deleteSessionTableState, loadSessionTableState, saveSessionTableState } from "@/services/userSettingsService";
+import { deleteTableState, loadLastAccessedId, loadTableState, saveTableState } from "@/services/userSettingsService";
 import { idToUrl } from "@/lib/urlId";
 import { ReactTable } from "./ReactTable";
 import EditIcon from '@mui/icons-material/Edit';
@@ -73,7 +74,7 @@ export function GenericListPage<T extends Record<string, any>>({
   mobileColumns,
 }: GenericListPageProps<T>) {
 
-  const [lastViewedId, setLastViewedId] = useState<string | number | null>(null);
+  const [lastAccessedId, setLastAccessedId] = useState<string | number | null>(null);
   const [data, setData] = useState<T[]>([]);
   const [totalRows, setTotalRows] = useState(0);
   const [localLoading, setLocalLoading] = useState(false);
@@ -103,11 +104,9 @@ export function GenericListPage<T extends Record<string, any>>({
 
     // Pick-lists (isModalList) always start from their caller's initialFilter
     if (user && !isModalList) {
-      // 1. This tab's last state of the list (sessionStorage), 2. the saved context (localStorage)
+      // This tab's last state of the list (sessionStorage); the saved context (database) is read below
       const sessionState = loadSessionTableState<T>(user.id, tableName, pathname);
       if (sessionState) return { state: sessionState, fromDefaults: false };
-      const savedState = loadTableState<T>(user.id, tableName);
-      if (savedState) return { state: savedState, fromDefaults: false };
     }
 
     if (initialFilter) {
@@ -140,14 +139,31 @@ export function GenericListPage<T extends Record<string, any>>({
   // opens on its last page, once the first answer gives the total (not pick-lists)
   const goToLastPage = useRef(start.fromDefaults && !isModalList);
 
+  // No state for this tab: the saved context (database) is read before the first fetch
+  const [contextReady, setContextReady] = useState<boolean>(() => !(start.fromDefaults && user && !isModalList));
+
+  useEffect(() => {
+    if (contextReady || !user) return;
+    let cancelled = false;
+    loadTableState<T>(user.id, tableName).then((saved) => {
+      if (cancelled) return;
+      if (saved) {
+        setTableState(saved);
+        goToLastPage.current = false;   // a saved context keeps its page
+      }
+      setContextReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [contextReady, user, tableName]);
+
   // Every change of the list's state is kept for this browser tab (not for pick-lists).
   // The fixed filter is saved with it so the show pages navigate with the same filters
   // (the list itself always sends the screen's own permanentFilter, never a saved one).
   useEffect(() => {
-    if (user && !isModalList) {
+    if (user && !isModalList && contextReady) {
       saveSessionTableState(user.id, tableName, pathname, { ...tableState, permanentFilter });
     }
-  }, [user, isModalList, tableName, pathname, tableState, permanentFilter]);
+  }, [user, isModalList, contextReady, tableName, pathname, tableState, permanentFilter]);
 
   useEffect(() => {
     if (status !== "loading" && !session) {
@@ -172,39 +188,41 @@ export function GenericListPage<T extends Record<string, any>>({
     }
   }, [authorized, status, authLoading, tableName, curUrl, router]);
 
-  const handleSaveContext = () => {
-    if (user) {
-      saveTableState(user.id, tableName, tableState);
+    const handleSaveContext = async () => {
+    if (!user) return;
+    try {
+      await saveTableState(user.id, tableName, tableState);
       addNotification("Contexte sauvegardé", "success");
     }
-  };
-
-  const handleReadContext = () => {
-    if (user) {
-      const savedState = loadTableState<T>(user.id, tableName);
-      if (savedState) {
-        setTableState(savedState);
-        addNotification("Contexte chargé", "success");
-      }
-      else {
-        addNotification("Aucun contexte sauvegardé", "warning");
-      }
+    catch (err: unknown) {
+      addNotification(err instanceof Error ? err.message : String(err), "error");
     }
   };
 
-  const handleDeleteContext = () => {
-    if (user) {
-      // The saved context (localStorage) and this tab's state of the list (sessionStorage)
-      const savedState = deleteTableState<T>(user.id, tableName);
+  const handleReadContext = async () => {
+    if (!user) return;
+    const savedState = await loadTableState<T>(user.id, tableName);
+    if (savedState) {
+      setTableState(savedState);
+      addNotification("Contexte chargé", "success");
+    }
+    else {
+      addNotification("Aucun contexte sauvegardé", "warning");
+    }
+  };
+
+  const handleDeleteContext = async () => {
+    if (!user) return;
+    try {
+      // The saved context (database) and this tab's state of the list (sessionStorage)
+      const deleted = await deleteTableState(user.id, tableName);
       deleteSessionTableState(user.id, tableName, pathname);
-      if (savedState) {
-        addNotification("Contexte supprimé", "success");
-      }
-      else {
-        addNotification("Aucun contexte sauvegardé", "warning");
-      }
+      addNotification(deleted ? "Contexte supprimé" : "Aucun contexte sauvegardé", deleted ? "success" : "warning");
     }
-  };  
+    catch (err: unknown) {
+      addNotification(err instanceof Error ? err.message : String(err), "error");
+    }
+  };
 
   const handleLoadFilter = (filter: Filter<T>) => {
     //consoleInfo('GenericListPage handleLoadFilter filter: ', filter)
@@ -321,6 +339,7 @@ export function GenericListPage<T extends Record<string, any>>({
   const { page, pageSize, sort, filter,  quickSearch } = tableState;
 
   const fetchDataCallback = useCallback(async () => {
+    if (!contextReady) return;
     setLocalLoading(true);
     try {
       //await new Promise((resolve) => setTimeout(resolve, 100));
@@ -359,7 +378,7 @@ export function GenericListPage<T extends Record<string, any>>({
     finally {
       setLocalLoading(false);
     }
-  }, [page, pageSize, sort, filter, quickSearch]);
+  }, [contextReady, page, pageSize, sort, filter, quickSearch]);
 
   //const pathname = usePathname();
 
@@ -391,7 +410,7 @@ export function GenericListPage<T extends Record<string, any>>({
   // Phone: the same two actions, in the card's ⋮ menu
   const rowMenuItems = (item: T): RowMenuItem[] => [
     ...(hasShowRole ? [{ label: 'Afficher', icon: <VisibilityIcon fontSize="small" />, onClick: () => handleShow(item) }] : []),
-    ...(hasEditRole ? [{ label: 'Modifier', icon: <EditIcon fontSize="small" />, onClick: () => handleEdit(item) }] : []),
+    ...(hasEditRole ? [{ label: 'Modifier', icon: <EditIcon fontSize="small" color="primary"/>, onClick: () => handleEdit(item) }] : []),
   ];
 
   const renderActions = (item: T) => {
@@ -416,16 +435,14 @@ export function GenericListPage<T extends Record<string, any>>({
     }
   };
 
-  //consoleInfo('GenericListPage lastViewedPath: ', `${url}/${lastViewedId}`)
+  //consoleInfo('GenericListPage lastViewedPath: ', `${url}/${lastAccessedId}`)
 
   useEffect(() => {
-    if (user) {
-      const lvi = loadLastViewedId(user.id, tableName)
-      //consoleInfo('GenericListPage ========1')
-      //consoleInfo('GenericListPage lvi: ', lvi)
-      setLastViewedId(lvi);
-    }
-    }, []);
+    if (!user) return;
+    let cancelled = false;
+    loadLastAccessedId(user.id, tableName).then((lvi) => { if (!cancelled) setLastAccessedId(lvi); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     fetchDataCallback();
@@ -464,8 +481,8 @@ export function GenericListPage<T extends Record<string, any>>({
         onExport={handleExportXls}
         onPrint={handleDefaultPrint}
         onNew={readOnly ? undefined : handleAdd}
-        lastViewedId={lastViewedId}
-        lastViewedPath={idToUrl(lastViewedId)}
+        lastAccessedId={lastAccessedId}
+        lastViewedPath={idToUrl(lastAccessedId)}
         isModalList={isModalList}
         tableName={tableName}
         filter={tableState.filter}

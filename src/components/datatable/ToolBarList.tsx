@@ -13,7 +13,7 @@ import useAuth from "@/app/context/UseAuth";
 export interface ToolbarListProps<T extends Record<string, any>> {
   quickSearch: string;
   isModalList: boolean;
-  lastViewedId: string | number | null;
+  lastAccessedId: string | number | null;
   lastViewedPath: string;
   tableName: string;
   filter: Filter<T>;
@@ -34,7 +34,7 @@ export interface ToolbarListProps<T extends Record<string, any>> {
 function ToolbarList<T extends Record<string, any>>({
   quickSearch,
   isModalList,
-  lastViewedId,
+  lastAccessedId,
   lastViewedPath,
   tableName,
   filter,
@@ -78,7 +78,7 @@ function ToolbarList<T extends Record<string, any>>({
         <Divider />
 
         <DataTableMenu
-          lastViewedId={lastViewedId}
+          lastAccessedId={lastAccessedId}
           lastViewedPath={lastViewedPath}
           isModalList={isModalList}
           onSaveContext={onSaveContext}

@@ -14,7 +14,7 @@ import { ToolbarListProps } from "./ToolBarList";
 const MobileToolBarList = <T extends Record<string, any>>({
   quickSearch,
   isModalList,
-  lastViewedId,
+  lastAccessedId,
   lastViewedPath,
   tableName,
   filter,
@@ -70,7 +70,7 @@ const MobileToolBarList = <T extends Record<string, any>>({
         {/* As on desktop (ToolBarList): the outlined "Ajouter" button, in the toolbar */}
         {!isModalList && onNew && canAdd && <NewButton onClick={onNew} />}
         <DataTableMenu
-          lastViewedId={lastViewedId}
+          lastAccessedId={lastAccessedId}
           lastViewedPath={lastViewedPath}
           isModalList={isModalList}
           onSaveContext={onSaveContext}

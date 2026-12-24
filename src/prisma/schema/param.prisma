@@ -1,12 +1,12 @@
 model User_Table_Param {
-  id          Int     @id @default(autoincrement())
-  user_id     String
-  table_name  String
-  table_id    String?
-  sort        String?
-  filter      String?
-  page_size   Int?
-  page_number Int?
+  id                Int @id @default(autoincrement())
+  user_id           String
+  table_name        String
+  last_accessed_id  String?
+  sort              String?
+  filter            String?
+  page_size         Int?
+  page_number       Int?
 
   user User @relation(fields: [user_id], references: [id])
 

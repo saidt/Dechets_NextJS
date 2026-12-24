@@ -20,7 +20,7 @@ import useAuth from "@/app/context/UseAuth";
 import { useAppContext } from "@/app/context/AppContext";
 
 interface DataTableMenuProps<T extends Record<string, any>> extends IconButtonProps {
-  lastViewedId: string | number | null;
+  lastAccessedId: string | number | null;
   lastViewedPath: string;
   isModalList: boolean;
   tableName: string;
@@ -110,7 +110,7 @@ export default function DataTableMenu<T extends Record<string, any>>(props: Data
         onClose={handleCloseMenu}
       >
         {!props.isModalList &&
-          <LastAccessedMenu lastAccessed={props.lastViewedId} onClick={handleLastViewed} />
+          <LastAccessedMenu lastAccessed={props.lastAccessedId} onClick={handleLastViewed} />
         }
         <Divider />
         <SaveContextMenu onClick={handleSaveContext} />

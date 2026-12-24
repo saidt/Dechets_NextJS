@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/apiFetch";
 import { usePathname, useRouter } from "next/navigation";
 import { idToUrl } from "@/lib/urlId";
 import { useAppContext } from "@/app/context/AppContext";
-import { loadSessionTableState, saveLastViewedId } from "@/services/userSettingsService";
+import { loadSessionTableState, saveLastAccessedId } from "@/services/userSettingsService";
 import ToolBarEdit from "./ToolBarEdit";
 import ConfirmationDialog from "../ui/dialog/ConfirmationDialog";
 import { Column, Mode, NavDirection } from "@/lib/types";
@@ -287,7 +287,7 @@ export function GenericShowPage<T extends Record<string, any>>({
         resetEditedEntity(trimmedData);
         //consoleInfo('loadData trimmedData: ', trimmedData)
         if (user) {
-          saveLastViewedId(user.id, tableName, getId(trimmedData));
+          saveLastAccessedId(user.id, tableName, getId(trimmedData));
         }
       }
       else {
