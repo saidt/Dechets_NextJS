@@ -21,7 +21,7 @@ import { ReactCardMemList } from "./ReactCardMemList";
 import { applyFilter } from "@/lib/localData";
 import { removeEmptyValues } from "@/lib/lib";
 import { usePaginationMenu } from "./PaginationMenu";
-import { useShortcuts } from "@/lib/useShortcuts";
+import { ShortcutsProvider, useShortcuts } from "@/lib/useShortcuts";
 
 export interface GenericMemListPageProps<T extends Record<string, any>> {
   title: string;
@@ -219,7 +219,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
   const pagination = usePaginationMenu(tableState, setTableState, mobileTotal);
 
   // Keyboard: the toolbar's buttons; none for pick-lists, nor in a record page's tabs
-  useShortcuts({
+  const shortcutKeys = useShortcuts({
     "ctrl+r": handleResfresh,
     "ctrl+e": handleExportXls,
     "ctrl+p": handleDefaultPrint,
@@ -229,6 +229,7 @@ export function GenericMemListPage<T extends Record<string, any>>({
   if (!session || !user) return null;
 
   return (
+    <ShortcutsProvider keys={shortcutKeys}>
     <Box>
       <MemToolbar
         quickSearch={tableState.quickSearch}
@@ -269,5 +270,6 @@ export function GenericMemListPage<T extends Record<string, any>>({
       )}
       {isMobile && pagination.dialog}
     </Box>
+    </ShortcutsProvider>
   );
 }

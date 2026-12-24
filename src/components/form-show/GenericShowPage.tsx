@@ -22,7 +22,7 @@ import LoadingCircle from "../ui/LoadingCircle";
 import { serializeDates } from "@/lib/date-utils";
 import { useMediaQuery, useTheme } from "@mui/material";
 import MobileToolBarEdit from "./MobileToolBarEdit";
-import { ShortcutsScope, useShortcuts } from "@/lib/useShortcuts";
+import { ShortcutsProvider, ShortcutsScope, useShortcuts } from "@/lib/useShortcuts";
 
 interface GenericShowPageProps<T extends Record<string, any>> {
   tableName: string;
@@ -462,7 +462,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   // Keyboard: the toolbar's buttons (same conditions as the buttons shown)
   const hasPrevious = neighbours !== undefined && neighbours.prev !== null;
   const hasNext = neighbours !== undefined && neighbours.next !== null;
-  useShortcuts(mode !== "Browse"
+  const shortcutKeys = useShortcuts(mode !== "Browse"
     ? {
       enter: isSaving ? undefined : handleSaveClick,
       escape: isSaving ? undefined : handleCancelClick,
@@ -485,6 +485,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   if (!authorized) return null;
 
   return (
+    <ShortcutsProvider keys={shortcutKeys}>
     <>
       <TitleCard title={getDisplayName(entity)}>
         <LoadingBar loading={localLoading || (loading ?? false)} />
@@ -517,5 +518,6 @@ export function GenericShowPage<T extends Record<string, any>>({
         description="Confirmer la suppression description"
       />
     </>
+    </ShortcutsProvider>
   );
 }

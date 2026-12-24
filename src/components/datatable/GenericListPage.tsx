@@ -26,7 +26,7 @@ import { USER_FETCH_URL } from "@/types/user";
 import { useMediaQuery, useTheme } from "@mui/material";
 import { ReactCardList, RowMenuItem } from "./ReactCardList";
 import MobileToolBarList from "./MobileToolBarList";
-import { useShortcuts } from "@/lib/useShortcuts";
+import { ShortcutsProvider, useShortcuts } from "@/lib/useShortcuts";
 import { usePaginationMenu } from "./PaginationMenu";
 //import { consoleError } from "@/lib/consoleLog";
 
@@ -436,7 +436,7 @@ export function GenericListPage<T extends Record<string, any>>({
 
   // Keyboard: the toolbar's buttons (same conditions as the buttons shown); none for
   // pick-lists, nor for the lists in a record page's tabs (ShortcutsScope)
-  useShortcuts({
+  const shortcutKeys = useShortcuts({
     "ctrl+r": handleResfresh,
     "ctrl+e": hasRole(`${tableName}.EXPORT`) ? handleExportXls : undefined,
     "ctrl+p": hasRole(`${tableName}.PRINT`) ? handleDefaultPrint : undefined,
@@ -448,6 +448,7 @@ export function GenericListPage<T extends Record<string, any>>({
   if (!authorized) return null;
 
   return (
+    <ShortcutsProvider keys={shortcutKeys}>
     <Box>
       <ListToolbar
         quickSearch={tableState.quickSearch}
@@ -503,5 +504,6 @@ export function GenericListPage<T extends Record<string, any>>({
       )}
       {isMobile && pagination.dialog}
     </Box>
+    </ShortcutsProvider>
   );
 }

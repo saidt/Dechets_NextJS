@@ -4,6 +4,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import { IconButton, useMediaQuery, useTheme } from "@mui/material";
 import CancelPresentationIcon from '@mui/icons-material/CancelPresentation';
+import { ShortcutsScope } from "@/lib/useShortcuts";
 
 export interface MuiDialogProps extends DialogProps {  
   title: string, 
@@ -34,6 +35,8 @@ export default function MuiDialog(props: MuiDialogProps) {
       maxWidth={maxWidth}
       fullScreen={fullScreen}
     >
+      {/* Keyboard shortcuts are off in dialogs: no key in their buttons' tooltips */}
+      <ShortcutsScope disabled>
       {/* Phones: less padding; pr keeps the title off the close button, also for a long
           name without spaces (SP_..._CLIENT), which breaks anywhere */}
       <DialogTitle sx={{ m: 0, p: { xs: 1.5, md: 2 }, pr: { xs: 6, md: 7 }, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
@@ -55,6 +58,7 @@ export default function MuiDialog(props: MuiDialogProps) {
         <DialogContentText sx={{ m: 1 }}>{props.content}</DialogContentText>
         {props.children}
       </DialogContent>
+      </ShortcutsScope>
     </Dialog>
   );
 }

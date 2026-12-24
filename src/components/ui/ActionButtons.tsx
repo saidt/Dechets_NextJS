@@ -16,6 +16,7 @@ import FirstPageIcon from '@mui/icons-material/FirstPage';
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import LastPageIcon from '@mui/icons-material/LastPage';
+import { useShortcutHint } from "@/lib/useShortcuts";
 
 export interface TipButtonProps extends ButtonProps {
   tip: string;
@@ -55,7 +56,7 @@ export const NewButton: React.FC<ButtonProps> = (props)  => {
     <TipButton {...props}
       color="warning"
       startIcon={<AddIcon />}
-      tip="Ajouter"
+      tip={useShortcutHint("Ajouter", "ctrl+i")}
     />
   );
 };
@@ -77,7 +78,7 @@ export const UpdateButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       color="primary"
       startIcon={<EditIcon />}
-      tip="Modifier"
+      tip={useShortcutHint("Modifier", "ctrl+e")}
     />
   );
 };
@@ -87,7 +88,7 @@ export const DeleteButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       color="error"
       startIcon={<DeleteIcon />}
-      tip="Supprimer"
+      tip={useShortcutHint("Supprimer", "ctrl+delete")}
     />
   );
 };
@@ -105,7 +106,7 @@ export const SaveButton: React.FC<SaveButtonProps> = ({
       color="success"
       startIcon={<SaveIcon />}
       disabled={isSaving}
-      tip="Enregister"
+      tip={useShortcutHint("Enregister", "enter")}
     >
       {/*{isSaving ? "Sauvegarde..." : "Enregister"}*/}
     </TipButton>
@@ -117,7 +118,7 @@ export const CancelButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       color="error"
       startIcon={<CancelIcon />}
-      tip="Annuler"
+      tip={useShortcutHint("Annuler", "escape")}
     />
   );
 };
@@ -127,7 +128,7 @@ export const PrintButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       color="secondary"
       startIcon={<PrintIcon />}
-      tip="Imprimer"
+      tip={useShortcutHint("Imprimer", "ctrl+p")}
     />
   );
 };
@@ -137,7 +138,7 @@ export const RefreshButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       color="success"
       startIcon={<RefreshIcon />}
-      tip="Rafraîchir"
+      tip={useShortcutHint("Rafraîchir", "ctrl+r")}
     />
   );
 };
@@ -155,7 +156,7 @@ export const FirstButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       sx={navButtonSx}
       startIcon={<FirstPageIcon />}
-      tip="Premier"
+      tip={useShortcutHint("Premier", "ctrl+left")}
     />
   );
 };
@@ -165,7 +166,7 @@ export const PreviousButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       sx={navButtonSx}
       startIcon={<NavigateBeforeIcon />}
-      tip="Précédent"
+      tip={useShortcutHint("Précédent", "left")}
     />
   );
 };
@@ -175,7 +176,7 @@ export const NextButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       sx={navButtonSx}
       startIcon={<NavigateNextIcon />}
-      tip="Suivant"
+      tip={useShortcutHint("Suivant", "right")}
     />
   );
 };
@@ -185,7 +186,7 @@ export const LastButton: React.FC<ButtonProps> = (props) => {
     <TipButton {...props}
       sx={navButtonSx}
       startIcon={<LastPageIcon />}
-      tip="Dernier"
+      tip={useShortcutHint("Dernier", "ctrl+right")}
     />
   );
 };
@@ -194,7 +195,7 @@ export const ExportButton: React.FC<ButtonProps> = (props) => {
   return (
     <TipButton {...props}
       startIcon={<FileDownloadIcon />}
-      tip="Exporter"
+      tip={useShortcutHint("Exporter", "ctrl+e")}
     />
   );
 };
