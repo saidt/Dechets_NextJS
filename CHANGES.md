@@ -265,6 +265,12 @@ About 40 commits, 105 files changed.
 - **Shortcuts** (`src/lib/useShortcuts.tsx`). Lists: Ctrl+R refresh, Ctrl+E export, Ctrl+P print, Ctrl+I add. Record pages: Ctrl+← / ← / → / Ctrl+→ first / previous / next / last, Ctrl+I add, Ctrl+E edit, Ctrl+Suppr delete, Ctrl+P print, Ctrl+R refresh; while editing, Entrée saves and Échap cancels. Each key only when its button is shown; off in dialogs, pick-lists and the lists of a record's tabs.
 - **Tooltips** show the key ("Rafraîchir (Ctrl+R)"), only where it works.
 
+### Lists: saved context in the database (SaidT)
+- **"Enregistrer / Charger / Supprimer contexte" and "Last accessed"** are kept in `USER_TABLE_PARAM` (one row per user and table) instead of the browser's `localStorage`: the user finds them on any computer or browser. New route `GET / PUT / DELETE /api/protected/user/[id]/table-param/[tableName]` (only the session user's own rows), data module `src/app/db-data/user-table-param.ts`, client functions in `src/services/userSettingsService.ts`.
+- Columns: `SORT` (JSON), `FILTER` (JSON `{ filter, quickSearch }`), `PAGE_SIZE`, `PAGE_NUMBER`, and `LAST_ACCESSED_ID` (renamed from `TABLE_ID`), written each time a record page is opened. "Supprimer contexte" clears the context and keeps the last accessed id.
+- A list with no state for its browser tab (new tab, other computer) reads the saved context before its first fetch, so it loads once, directly with the context. The state of each browser tab stays in `sessionStorage`, read first.
+- Contexts saved in the browsers before the deploy are not carried over: users save them once again.
+
 ### Forms
 - **Unsaved changes:** leaving a record page being edited (app links, Annuler / Échap, closing or reloading the tab) asks "Des modifications ne sont pas enregistrées. Les abandonner ?" (`GenericShowPage.tsx`). The browser's Back button isn't caught.
 - **Fields:** every text field and drop-down goes through `MuiTextField` / `MuiNumberField` / `MuiSelect`; new `MuiPasswordInput` (show / hide eye) for the login page. `CustomTextField` and `CustomSelect` removed.
@@ -281,7 +287,7 @@ About 40 commits, 105 files changed.
 - `.gitignore`: Office lock files (`~$*`).
 
 ### Documentation
-- `Features.docx`, `RAPPORT_TECHNIQUE.docx`: phone interface, keyboard shortcuts, unsaved changes, sessions without browser / IP binding.
+- `Features.docx`, `RAPPORT_TECHNIQUE.docx`: phone interface, keyboard shortcuts, unsaved changes, sessions without browser / IP binding, saved context in the database.
 
 ---
 
@@ -319,6 +325,12 @@ About 40 commits, 105 files changed.
    IF COL_LENGTH('dbo.SESSION', 'USER_AGENT') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN USER_AGENT;
    IF COL_LENGTH('dbo.SESSION', 'IP_ADDRESS') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN IP_ADDRESS;
    ```
+10. **Before deploying section 14**, rename the last-accessed column (the code reads `LAST_ACCESSED_ID`), and check the unique index on `(USER_ID, TABLE_NAME)` exists (`is_unique = 1`):
+   ```sql
+   IF COL_LENGTH('dbo.USER_TABLE_PARAM', 'TABLE_ID') IS NOT NULL
+     EXEC sp_rename 'dbo.USER_TABLE_PARAM.TABLE_ID', 'LAST_ACCESSED_ID', 'COLUMN';
+   SELECT name, is_unique FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.USER_TABLE_PARAM');
+   ```
 
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
@@ -340,6 +352,7 @@ About 40 commits, 105 files changed.
 - Phones: lists as cards, round buttons, toolbars at the top, notifications at the bottom, full-screen dialogs.
 - Keyboard shortcuts on lists and record pages, shown in the button tooltips.
 - Leaving a record being edited asks before losing the changes.
+- Saved contexts (Enregistrer contexte) and "Last accessed" follow the user to any computer; those saved in the browser before are gone, save them once again.
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
 - Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
 - Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
