@@ -177,7 +177,7 @@ About 40 commits, 105 files changed.
 - **`hasLigneRole`** declared before its first use in `Sortie_Dechet_Show.tsx`.
 - **A pesée can be used by one sortie line only:** unique index `IDX_SORTIE_DECHET_LIGNE_PESEE_NUMERO` on `SORTIE_DECHET_LIGNE (PESEE_NUMERO) WHERE PESEE_NUMERO IS NOT NULL` (`sql/Tables.sql`). Already applied in production.
 
-## 12. Since production ec9868a (2026-12-02 → 2026-12-10), not deployed yet
+## 12. Since production ec9868a (2026-12-02 → 2026-12-10), deployed with 39da50a
 
 ### Excel export
 - **Styled sheets** (`src/lib/excel.ts`, with `exceljs`, loaded on the first export only): header row bold, centred, light blue background (`DDEBF7`); a thin grey border on every cell, empty ones included; numbers right-aligned.
@@ -231,7 +231,7 @@ About 40 commits, 105 files changed.
 - **Admin › "Log (fichiers)"** (role `LOG_FILE`): pick a day in the list (days that have a winston file, newest first), then **Voir** shows that day's log in console colours (dark background, grey timestamp, level in colour: info green, debug purple, warn yellow, error red; context in teal). A day split over several files (`client-YYYY-MM-DD.log`, `.log.1`…) is shown in order; above 5 MB, only the end of the day. Files read by `src/lib/logFiles.ts` (`/api/protected/log-file`, `/api/protected/log-file/<date>`), which also gives winston its folder and file name. With `LOG_FORMAT=json` (the cluster), winston writes no file, so the list is empty there; each server or pod only sees its own files.
 
 
-## 13. Since 22e3f2c (2026-12-18 → 2026-12-22), not deployed yet
+## 13. Since 22e3f2c (2026-12-18 → 2026-12-22), deployed with 39da50a
 
 ### Profile: current and previous login
 - **Profile › Utilisateur** shows **Current login** (this session's login) and **Previous login** (the one before it, "Aucune" the first time), instead of "Last connected".
@@ -243,13 +243,45 @@ About 40 commits, 105 files changed.
 - **Drill-down sidebar:** the menu groups (Base, Mouvements, Finance, Paramètres, Admin) are level-1 entries; a sub-menu (›) opens its own level, the first row (‹) goes back up, at any depth. The level shown is kept in `sessionStorage` (`sidebar/menuPath.ts`), so the panel reopens on it. `NavCollapse.tsx` removed.
 - **Page search** (header): also on phones (after the back button), matches the page name as well as its address, searches pages at any menu depth, and closes after a pick.
 
+### Documentation
+- `Features.docx`: every feature, for non-developer users.
+- `RAPPORT_TECHNIQUE.docx`: log renames (log DB / log file), login events without `LAST_CONNECT`.
+
+---
+
+## 14. Since production 39da50a (2026-12-22 → 2026-12-24), not deployed yet
+
+### Phone interface
+- **Lists as cards:** below the `md` breakpoint, one card per row with one "Label: value" line per field (labels grey, values left-aligned); the key field in bold, or, when the key isn't on the card, the field(s) unique in the list (`meta.isUniqueKey`, from the Prisma `@@unique` indexes). Each list has its card fields (`*_Mobile_Columns`, `pickColumns()` in `src/lib/columns.ts`); stored-procedure lists show every result column.
+- **`ReactCardList` / `ReactCardMemList`:** same props as `ReactTable` / `ReactMemTable` (server and in-memory lists); sort, filters and pagination on the card's fields. In-memory lists have "Aller à la page" and "Lignes par page" in their ☰ menu, as server lists.
+- **Dashboard:** "Dix dernières sorties" shown as cards on phones.
+- **Buttons:** same look and colours as on desktop, round (40 px) on phones; the ☰ menu entries in the colour of their desktop button. The record page toolbar is at the top of the page, like the list toolbar.
+- **Dialogs** full screen on phones, with a smaller title; **tabs** scroll sideways; **number fields** open the numeric keyboard and turn a typed comma into a dot.
+- **Notifications** at the bottom of the screen, full width, solid colour with black or white text (`AlertManager.tsx`).
+- **Home page:** a portrait image on phones (`public/images/cables-mobile.png`, 540 × 720), no sideways scroll.
+- **Settings** ("Paramètres d'affichage") in the user menu; the floating button and the phone's right menu are removed (SaidT).
+
+### Keyboard (desktop)
+- **Shortcuts** (`src/lib/useShortcuts.tsx`). Lists: Ctrl+R refresh, Ctrl+E export, Ctrl+P print, Ctrl+I add. Record pages: Ctrl+← / ← / → / Ctrl+→ first / previous / next / last, Ctrl+I add, Ctrl+E edit, Ctrl+Suppr delete, Ctrl+P print, Ctrl+R refresh; while editing, Entrée saves and Échap cancels. Each key only when its button is shown; off in dialogs, pick-lists and the lists of a record's tabs.
+- **Tooltips** show the key ("Rafraîchir (Ctrl+R)"), only where it works.
+
+### Forms
+- **Unsaved changes:** leaving a record page being edited (app links, Annuler / Échap, closing or reloading the tab) asks "Des modifications ne sont pas enregistrées. Les abandonner ?" (`GenericShowPage.tsx`). The browser's Back button isn't caught.
+- **Fields:** every text field and drop-down goes through `MuiTextField` / `MuiNumberField` / `MuiSelect`; new `MuiPasswordInput` (show / hide eye) for the login page. `CustomTextField` and `CustomSelect` removed.
+- **Login page:** labels above the fields; no coloured background on fields filled in by the browser (theme).
+- **Record navigation:** fixed "Argument `raison_sociale` is missing" when the list is sorted on a required column (`prismaUtils.ts`: no `IS NULL` branch on a required column).
+
 ### Sessions
 - **No more browser / IP binding:** a session is no longer ended when its browser (User-Agent) or IP address changes, so a phone moving between Wi-Fi and 4G stays logged in. `checkSession()` (`src/lib/auth-lib.ts`) checks the Session row and its expiry only; the "Session revoked: … changed" `LOG` entries and the `SessionClientChanged` error are gone.
 - **`SESSION.USER_AGENT` and `SESSION.IP_ADDRESS` removed** from `auth.prisma`, `sql/Tables.sql` and the login; the "Navigateur" and "Adresse IP" columns are gone from Profil › Sessions and Admin › Sessions actives (the confirmation names the login time instead). `src/lib/client-info.ts` and `src/lib/user-agent.ts` deleted. Drop the columns in the database: see the production checklist.
 
+### Other
+- **Internationalisation removed** (i18next, react-i18next, language files and selector; `<html lang="fr">`) (SaidT).
+- **Colours:** MUI 9 ignores colours given as a direct prop (`color="text.secondary"`): set with `sx`.
+- `.gitignore`: Office lock files (`~$*`).
+
 ### Documentation
-- `Features.docx`: every feature, for non-developer users.
-- `RAPPORT_TECHNIQUE.docx`: log renames (log DB / log file), login events without `LAST_CONNECT`.
+- `Features.docx`, `RAPPORT_TECHNIQUE.docx`: phone interface, keyboard shortcuts, unsaved changes, sessions without browser / IP binding.
 
 ---
 
@@ -282,7 +314,7 @@ About 40 commits, 105 files changed.
    ```sql
    ALTER TABLE dbo.USER_ DROP COLUMN LAST_CONNECT;
    ```
-9. **After deploying section 13**, drop the session's browser and IP columns if they exist (the code no longer reads them):
+9. **After deploying section 14**, drop the session's browser and IP columns if they exist (the code no longer reads them):
    ```sql
    IF COL_LENGTH('dbo.SESSION', 'USER_AGENT') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN USER_AGENT;
    IF COL_LENGTH('dbo.SESSION', 'IP_ADDRESS') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN IP_ADDRESS;
@@ -291,20 +323,23 @@ About 40 commits, 105 files changed.
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
 - **`NEXTAUTH_SECRET`** must be the same as the one used for the hashes. Changing it invalidates every password.
-- **Client IP behind proxies:** nothing to set since section 13: the app no longer reads the client IP (`X-Forwarded-For`), so `externalTrafficPolicy: Local` is no longer needed for it.
+- **Client IP behind proxies:** nothing to set since section 14: the app no longer reads the client IP (`X-Forwarded-For`), so `externalTrafficPolicy: Local` is no longer needed for it.
 - **`NEXTAUTH_URL`:** set it to the public HTTPS address (for example `https://<production host>`). Logout no longer depends on it, but NextAuth still uses it for its own addresses and to mark the session cookie `Secure`; once set, the cookie name changes and everyone logs in once again.
 - **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build (the `Dockerfile` passes them as build arguments: leave them empty): their values end up in the JavaScript sent to browsers.
 - **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
 ### Build
-- `npm install`, then `npx prisma generate`, then rebuild. The Excel export needs the new `exceljs` package (installed by `npm install` / `npm ci`).
+- `npm install`, then `npx prisma generate`, then rebuild (section 14 removes i18next and react-i18next, and changes the Prisma schema). The Excel export needs the new `exceljs` package (installed by `npm install` / `npm ci`).
 - Approve npm 12's install scripts for Prisma: `npm install-scripts approve prisma @prisma/engines`.
 
 ### What users will notice
 - Lists come back as they left them in the same browser tab (page, sort, filters); a new tab starts from their saved context, or from the defaults on the last page.
 - Everyone logs in once again.
 - Sessions end exactly 1 day after login.
-- A change of browser or IP address no longer logs users out (section 13).
+- A change of browser or IP address no longer logs users out (section 14).
+- Phones: lists as cards, round buttons, toolbars at the top, notifications at the bottom, full-screen dialogs.
+- Keyboard shortcuts on lists and record pages, shown in the button tooltips.
+- Leaving a record being edited asks before losing the changes.
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
 - Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
 - Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
