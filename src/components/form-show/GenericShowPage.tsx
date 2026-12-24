@@ -52,6 +52,25 @@ interface GenericShowPageProps<T extends Record<string, any>> {
   readOnly?: boolean;
 }
 
+/** A record as compared for unsaved changes: empty = null = undefined, text trimmed,
+ *  numbers and texts alike ("12" = 12), dates as ISO strings, keys in order. */
+function comparable(value: unknown): unknown {
+  if (value == null) return '';
+  if (typeof value === 'object' && typeof (value as { toISOString?: unknown }).toISOString === 'function') {
+    return (value as { toISOString: () => string }).toISOString();
+  }
+  if (Array.isArray(value)) return value.map(comparable);
+  if (typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value as object).sort()
+      .map((k) => [k, comparable((value as Record<string, unknown>)[k])])
+      .filter(([, v]) => v !== ''));
+  }
+  return String(value).trim();
+}
+const snapshot = (entity: unknown) => JSON.stringify(comparable(entity));
+
+const UNSAVED_CHANGES_MESSAGE = "Des modifications ne sont pas enregistrées. Les abandonner ?";
+
 export function GenericShowPage<T extends Record<string, any>>({
   tableName,
   columns,
@@ -96,8 +115,46 @@ export function GenericShowPage<T extends Record<string, any>>({
 
   const [mode, setMode] = useState<Mode>(startMode); 
   const [entity, setEntity] = useState<T>(getNewEntity());
+
+  // Unsaved changes: the edited record as this page last set it (load, new, duplicate,
+  // cancel, save) is the reference; the form's current values differ from it once typed in
+  const [savedSnapshot, setSavedSnapshot] = useState<string>('');
+  const resetEditedEntity = (value: T) => {
+    setEditedEntity(value);
+    setSavedSnapshot(snapshot(value));
+  };
   const [localLoading, setLocalLoading] = useState(mode!=="Create");
   const [isSaving, setIsSaving] = useState(false);
+
+  // Leaving the page with unsaved changes asks first: closing or reloading the tab (the
+  // browser's own question), and the app's links (menu, breadcrumb, page search...).
+  // Not caught: the browser's Back button.
+  const isDirty = mode !== "Browse" && !isSaving && snapshot(getEditedEntity()) !== savedSnapshot;
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";   // older browsers need it set to show their question
+    };
+    // Capture phase on document: runs before the link's own (Next.js) click handler
+    const onLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href]");
+      if (!link || link.getAttribute("target") === "_blank") return;
+      const href = link.getAttribute("href") ?? "";
+      if (href === "" || href.startsWith("#")) return;
+      if (!window.confirm(UNSAVED_CHANGES_MESSAGE)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onLinkClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onLinkClick, true);
+    };
+  }, [isDirty]);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   const { data: session, status } = useSession()
@@ -227,7 +284,7 @@ export function GenericShowPage<T extends Record<string, any>>({
       if (data) {
         const trimmedData = trimStrings(data)
         setEntity(trimmedData);
-        setEditedEntity(trimmedData);
+        resetEditedEntity(trimmedData);
         //consoleInfo('loadData trimmedData: ', trimmedData)
         if (user) {
           saveLastViewedId(user.id, tableName, getId(trimmedData));
@@ -251,6 +308,7 @@ export function GenericShowPage<T extends Record<string, any>>({
   }
 
   const handleCancelClick = () => {
+    if (isDirty && !window.confirm(UNSAVED_CHANGES_MESSAGE)) return;
     //consoleInfo('handleCancelClick mode==="Create": ', mode==="Create")
     //consoleInfo('handleCancelClick entity: ', entity)
     if (mode==="Create") {
@@ -258,7 +316,7 @@ export function GenericShowPage<T extends Record<string, any>>({
         router.back();
       }
     }
-    setEditedEntity(entity); 
+    resetEditedEntity(entity); 
     setMode("Browse");
     setRemoteMode("Browse");
   };
@@ -346,14 +404,14 @@ export function GenericShowPage<T extends Record<string, any>>({
 
   const handleNewClick = () => {
     const entity = getNewEntity()
-    setEditedEntity(entity);
+    resetEditedEntity(entity);
     setMode("Create")
     setRemoteMode("Create");
   }
 
   const handleDuplicateClick = () => {
     const dupEntity : T = getDuplicateEntity();
-    setEditedEntity(dupEntity)
+    resetEditedEntity(dupEntity)
     setMode("Create");
     setRemoteMode("Create");
   }
@@ -382,7 +440,7 @@ export function GenericShowPage<T extends Record<string, any>>({
       else if (entityId) {
         const updatedEntity = updateData ? await updateData(entity, convertedEntity) : await internalUpdateData(entity, convertedEntity);
         setEntity(updatedEntity);
-        setEditedEntity(updatedEntity);
+        resetEditedEntity(updatedEntity);
         setMode("Browse");
         setRemoteMode("Browse");
         addNotification("Entity updated", "success");
@@ -449,7 +507,7 @@ export function GenericShowPage<T extends Record<string, any>>({
       else {
         const newEntity = getNewEntity();
         setEntity(newEntity);
-        setEditedEntity(newEntity);
+        resetEditedEntity(newEntity);
       }
     }
     else {
