@@ -421,6 +421,8 @@ const components: any = (theme: Theme) => {
       styleOverrides: {
         root: {
           padding: '30px',
+          // Phones: 30 px on each side left a 360 px screen's cards 268 px of content
+          [mobile]: { padding: '16px', '&:last-child': { paddingBottom: '16px' } },
         },
       },
     },

@@ -41,7 +41,7 @@ type UserData_Props = {
 // re-render, so React remounted it each time.
 const UserData = ({ user, loginAt, previousLoginAt, formattedExpiresAt, isSuperUser }: UserData_Props) => (
     <BlankCard>
-      <Grid sx={{ m: 3 }}>
+      <Grid sx={{ m: { xs: 0.5, md: 3 } }}>
         {isSuperUser && (
           // USER_.SUPER_USER = 'O': passes every role check
           <Chip
@@ -193,7 +193,7 @@ const ProfilePage = () => {
           <Tab key={"4"} label='Mot de passe' value={"4"} />
         </TabList>
         <Divider />
-        <TabPanel key={"1"} value={"1"}>
+        <TabPanel key={"1"} value={"1"} sx={{ p: { xs: 1, md: 3 } }}>
             <UserData
               user={user}
               loginAt={loginAt}
@@ -201,13 +201,13 @@ const ProfilePage = () => {
               formattedExpiresAt={formattedExpiresAt}
               isSuperUser={isSuperUser} />
         </TabPanel>
-        <TabPanel key={"2"} value={"2"}>
+        <TabPanel key={"2"} value={"2"} sx={{ p: { xs: 1, md: 3 } }}>
           <ProfileRoles />
         </TabPanel>
-        <TabPanel key={"3"} value={"3"}>
+        <TabPanel key={"3"} value={"3"} sx={{ p: { xs: 1, md: 3 } }}>
           <ProfileSessions />
         </TabPanel>
-        <TabPanel key={"4"} value={"4"}>
+        <TabPanel key={"4"} value={"4"} sx={{ p: { xs: 1, md: 3 } }}>
           <ProfilePassword />
         </TabPanel>
       </TabContext>

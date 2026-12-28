@@ -51,7 +51,7 @@ const DashboardCard = ({
           </Typography>
         </CardContent>
       ) : (
-        <CardContent sx={{ p: "30px" }}>
+        <CardContent sx={{ p: { xs: 2, md: "30px" } }}>
           {title ? (
             <Stack
               direction="row"
