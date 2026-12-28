@@ -32,15 +32,18 @@ export function likeToRegExp(pattern: string): RegExp {
 }
 
 /**
- * A column filter expression: terms joined by "|" (or) and "&" (and), grouped with
- * parentheses; "&" binds tighter than "|", as AND before OR in SQL.
- *   "=CM | =KM | COUR%"           one of these
- *   ">=01/10/2026 & <=31/10/2026" between two dates
- *   "(C0% | COUR%) & <>COUR100"   grouping
- *   "!(C0% | COUR%)"              not: "!" before a term or a group negates it
+ * A column filter expression, written as in SQL: terms joined by OR and AND, NOT before
+ * a term or a group, parentheses; AND binds tighter than OR. Keywords are whole words,
+ * in any case (or / Or / OR). |, & and ! are kept as short forms (filters saved with them
+ * still work).
+ *   "=CM OR =KM OR COUR%"            one of these
+ *   ">=01/10/2026 AND <=31/10/2026"  between two dates
+ *   "(C0% OR COUR%) AND <>COUR100"   grouping
+ *   "NOT (C0% OR COUR%)"             neither
  * Each term is read by parseFilterOperator; "<>" with % is "not like".
- * A literal | & ( ) ! or \ in a value is written \| \& \( \) \! \\ ("!" only needs it
- * at the start of a term: "Attention!" reads as plain text).
+ * OR / AND are keywords only after a space (or a group): "OR" or "ORANGE" alone are values,
+ * and NOT only at the start of a term. A value with the word itself is written with a
+ * backslash: "FIL \OR CUIVRE"; likewise \| \& \( \) \! \\ for those characters.
  * "(" opens a group only at the start of a term and ")" closes one only inside a group,
  * so values like "Sac (25 kg)" still read as plain text; so does "(25 kg) sac", where
  * text follows the group.
@@ -52,6 +55,9 @@ export type FilterExpr =
 
 const SPECIAL = new Set(['|', '&', '(', ')', '!', '\\']);
 
+/** OR / AND / NOT as a whole word at the start of the text (followed by a space, "(" or the end). */
+const KEYWORD = /^(or|and|not)(?=[\s(]|$)/i;
+
 /**
  * Parses a column filter text into an expression tree. Empty terms are dropped;
  * returns null when nothing is left. A missing ")" is taken as the end of the text.
@@ -60,18 +66,46 @@ export function parseFilterExpression(text: string): FilterExpr | null {
   let pos = 0;
   let depth = 0;
 
-  const skipSpaces = () => { while (pos < text.length && text[pos] === ' ') pos++; };
+  const skipSpaces = () => { while (pos < text.length && /\s/.test(text[pos])) pos++; };
+
+  /** The keyword (lower case) starting at i, or null. */
+  const keywordAt = (i: number): string | null => {
+    const m = KEYWORD.exec(text.slice(i));
+    return m ? m[1].toLowerCase() : null;
+  };
+
+  /** Moves past an OR (word or |) / AND (word or &) / NOT (word or !) at pos; false if none. */
+  const take = (word: 'or' | 'and' | 'not', symbol: string): boolean => {
+    if (text[pos] === symbol) { pos++; return true; }
+    if (keywordAt(pos) === word) { pos += word.length; return true; }
+    return false;
+  };
 
   const term = (): FilterExpr | null => {
     let raw = '';
     while (pos < text.length) {
       const c = text[pos];
-      if (c === '\\' && pos + 1 < text.length && SPECIAL.has(text[pos + 1])) {
-        raw += text[pos + 1];
-        pos += 2;
-        continue;
+      if (c === '\\' && pos + 1 < text.length) {
+        if (SPECIAL.has(text[pos + 1])) {
+          raw += text[pos + 1];
+          pos += 2;
+          continue;
+        }
+        const word = KEYWORD.exec(text.slice(pos + 1));
+        if (word) { // \OR, \AND, \NOT: the word itself
+          raw += word[1];
+          pos += 1 + word[1].length;
+          continue;
+        }
       }
       if (c === '|' || c === '&' || (c === ')' && depth > 0)) break;
+      if (/\s/.test(c)) {
+        // A space before OR / AND ends the term
+        let next = pos;
+        while (next < text.length && /\s/.test(text[next])) next++;
+        const word = keywordAt(next);
+        if (word === 'or' || word === 'and') break;
+      }
       raw += c;
       pos++;
     }
@@ -81,8 +115,7 @@ export function parseFilterExpression(text: string): FilterExpr | null {
 
   const primary = (): FilterExpr | null => {
     skipSpaces();
-    if (text[pos] === '!') {
-      pos++;
+    if (take('not', '!')) {
       const negated = primary();
       return negated === null ? null : { kind: 'not', item: negated };
     }
@@ -107,8 +140,7 @@ export function parseFilterExpression(text: string): FilterExpr | null {
   const andExpr = (): FilterExpr | null => {
     const items = [primary()];
     skipSpaces();
-    while (text[pos] === '&') {
-      pos++;
+    while (take('and', '&')) {
       items.push(primary());
       skipSpaces();
     }
@@ -118,8 +150,7 @@ export function parseFilterExpression(text: string): FilterExpr | null {
   const orExpr = (): FilterExpr | null => {
     const items = [andExpr()];
     skipSpaces();
-    while (text[pos] === '|') {
-      pos++;
+    while (take('or', '|')) {
       items.push(andExpr());
       skipSpaces();
     }
@@ -129,7 +160,7 @@ export function parseFilterExpression(text: string): FilterExpr | null {
   const result = orExpr();
   if (pos < text.length) {
     // Text after a group ("(25 kg) sac"): not an expression, the whole text is one value
-    const filter = parseFilterOperator(text.replace(/\\([|&()!\\])/g, '$1'));
+    const filter = parseFilterOperator(text.replace(/\\([|&()!\\]|(?:or|and|not)(?=[\s(]|$))/gi, '$1'));
     return filter.value === '' ? null : { kind: 'term', filter };
   }
   return result;

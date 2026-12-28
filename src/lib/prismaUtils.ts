@@ -113,7 +113,7 @@ function columnFilterClause(key: string, fieldType: PrismaFieldType | undefined,
   }
 }
 
-/** The Prisma where clause of a column filter expression (| or, & and, ! not, parentheses). */
+/** The Prisma where clause of a column filter expression (OR, AND, NOT, parentheses). */
 function expressionClause(key: string, fieldType: PrismaFieldType | undefined, expr: FilterExpr): object | null {
   if (expr.kind === 'term') return columnFilterClause(key, fieldType, expr.filter);
   if (expr.kind === 'not') {

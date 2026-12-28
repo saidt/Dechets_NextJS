@@ -70,7 +70,7 @@ function matchesFilter(raw: unknown, shown: string, { op, value }: ParsedFilter)
   return compare(text.trim(), value.toLowerCase(), op);
 }
 
-/** One column filter expression (| or, & and, ! not, parentheses) on one row. */
+/** One column filter expression (OR, AND, NOT, parentheses) on one row. */
 function matchesExpression(raw: unknown, shown: string, expr: FilterExpr): boolean {
   if (expr.kind === 'term') return matchesFilter(raw, shown, expr.filter);
   if (expr.kind === 'not') {
