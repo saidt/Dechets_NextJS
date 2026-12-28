@@ -15,6 +15,10 @@ import { getResponseData } from "@/lib/html";
 import { handleError } from "@/lib/error";
 import { USER_FETCH_URL } from "@/types/user";
 import { password_Change_Schema, Password_Change_Type } from "@/types/password-change";
+import { NEW_PASSWORD_CHECKS } from "@/types/credentials";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
+import CancelIcon from "@mui/icons-material/Cancel";
 
 type Field = keyof Password_Change_Type;
 
@@ -60,6 +64,31 @@ const PasswordField = ({ name, label, value, error, autoComplete, onChange }: Pa
         },
       }}
     />
+  );
+};
+
+/**
+ * The new password's requirements, checked while typing: green when met; grey, or red
+ * once the form was submitted with it unmet.
+ */
+const NewPasswordChecklist = ({ value, current, showErrors }: { value: string; current: string; showErrors: boolean }) => {
+  const checks = [
+    ...NEW_PASSWORD_CHECKS.map((check) => ({ label: check.label, ok: check.test(value) })),
+    { label: "Différent du mot de passe actuel", ok: value !== "" && value !== current },
+  ];
+  return (
+    <Box component="ul" aria-label="Exigences du nouveau mot de passe" sx={{ listStyle: "none", m: 0, px: 1.5, py: 0.5 }}>
+      {checks.map(({ label, ok }) => {
+        const color = ok ? "success.main" : showErrors ? "error.main" : "text.secondary";
+        const Icon = ok ? CheckCircleIcon : showErrors ? CancelIcon : RadioButtonUncheckedIcon;
+        return (
+          <Box component="li" key={label} sx={{ display: "flex", alignItems: "center", gap: 1, py: 0.25, color }}>
+            <Icon sx={{ fontSize: 18 }} />
+            <Typography variant="body2" sx={{ color }}>{label}</Typography>
+          </Box>
+        );
+      })}
+    </Box>
   );
 };
 
@@ -128,10 +157,11 @@ const ProfilePassword = () => {
           error={errors.current_password} autoComplete="current-password" onChange={handleChange} />
         <PasswordField name="new_password" label="Nouveau mot de passe" value={values.new_password}
           error={errors.new_password} autoComplete="new-password" onChange={handleChange} />
+        <NewPasswordChecklist value={values.new_password} current={values.current_password} showErrors={!!errors.new_password} />
         <PasswordField name="confirm_password" label="Confirmer le nouveau mot de passe" value={values.confirm_password}
           error={errors.confirm_password} autoComplete="new-password" onChange={handleChange} />
         <Typography variant="body2" color="warning" sx={{ px: 1 }}>
-          Au moins 6 caractères, différent de l&apos;actuel. Toutes vos sessions seront terminées : vous vous reconnecterez avec le nouveau mot de passe.
+          Toutes vos sessions seront terminées : vous vous reconnecterez avec le nouveau mot de passe.
         </Typography>
         <Box sx={{ px: 1, pt: 1 }}>
           <TipButton tip="Changer le mot de passe" type="submit" color="success" startIcon={<SaveIcon />} disabled={saving}>

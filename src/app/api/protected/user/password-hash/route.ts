@@ -3,7 +3,7 @@ import { HttpStatus } from "@/types/http";
 import { logError } from "@/lib/serverFileLog";
 import { checkRole } from "@/lib/auth-lib";
 import { getErrorMessage } from "@/lib/errorMessage";
-import { credentials_Schema } from "@/types/credentials";
+import { new_Password_Schema } from "@/types/credentials";
 import { hashPassword } from "@/lib/crypt";
 import { USER_UPDATE_PSWD_ROLE } from "@/types/user";
 
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     }
     const body = await request.json();
     // Only the password is needed: bcrypt adds its own random salt
-    const parsed = credentials_Schema.shape.password.safeParse(body?.password);
+    const parsed = new_Password_Schema.safeParse(body?.password);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues.map((issue) => issue.message).join(', ') },
