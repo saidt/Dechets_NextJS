@@ -191,7 +191,6 @@ create table USER_TABLE_PARAM (
    PAGE_SIZE            int                  null,
    PAGE_NUMBER          int                  null,
    constraint PK_USER_TABLE_PARAM primary key nonclustered (ID)
-   constraint PK_USER_TABLE_PARAM primary key nonclustered (ID)
 )
 go
 

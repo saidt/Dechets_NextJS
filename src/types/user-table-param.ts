@@ -1,5 +1,4 @@
 export const USER_TABLE_PARAM_TABLE_NAME : string = 'dbo.USER_TABLE_PARAM'
-export const USER_TABLE_PARAM_FETCH_URL : string = "/api/protected/user-table-param"
 
 export type User_Table_Param_Type = {
   id: number,

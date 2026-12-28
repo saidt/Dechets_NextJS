@@ -52,7 +52,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
     const user = await checkUser(params, 'GET');
     if ('error' in user) return user.error;
     const row = await read_User_Table_Param(user.userId, user.tableName);
-    return NextResponse.json({ state: rowToState(row), lastAccessedId: row?. last_accessed_id ?? null });
+    return NextResponse.json({ state: rowToState(row), lastAccessedId: row?.last_accessed_id ?? null });
   }
   catch (err: unknown) {
     logError(`${pathname} GET route`, err);
