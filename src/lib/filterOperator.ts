@@ -37,17 +37,20 @@ export function likeToRegExp(pattern: string): RegExp {
  *   "=CM | =KM | COUR%"           one of these
  *   ">=01/10/2026 & <=31/10/2026" between two dates
  *   "(C0% | COUR%) & <>COUR100"   grouping
+ *   "!(C0% | COUR%)"              not: "!" before a term or a group negates it
  * Each term is read by parseFilterOperator; "<>" with % is "not like".
- * A literal | & ( ) or \ in a value is written \| \& \( \) \\.
+ * A literal | & ( ) ! or \ in a value is written \| \& \( \) \! \\ ("!" only needs it
+ * at the start of a term: "Attention!" reads as plain text).
  * "(" opens a group only at the start of a term and ")" closes one only inside a group,
  * so values like "Sac (25 kg)" still read as plain text; so does "(25 kg) sac", where
  * text follows the group.
  */
 export type FilterExpr =
   | { kind: 'term'; filter: ParsedFilter }
-  | { kind: 'and' | 'or'; items: FilterExpr[] };
+  | { kind: 'and' | 'or'; items: FilterExpr[] }
+  | { kind: 'not'; item: FilterExpr };
 
-const SPECIAL = new Set(['|', '&', '(', ')', '\\']);
+const SPECIAL = new Set(['|', '&', '(', ')', '!', '\\']);
 
 /**
  * Parses a column filter text into an expression tree. Empty terms are dropped;
@@ -78,6 +81,11 @@ export function parseFilterExpression(text: string): FilterExpr | null {
 
   const primary = (): FilterExpr | null => {
     skipSpaces();
+    if (text[pos] === '!') {
+      pos++;
+      const negated = primary();
+      return negated === null ? null : { kind: 'not', item: negated };
+    }
     if (text[pos] === '(') {
       pos++;
       depth++;
@@ -121,7 +129,7 @@ export function parseFilterExpression(text: string): FilterExpr | null {
   const result = orExpr();
   if (pos < text.length) {
     // Text after a group ("(25 kg) sac"): not an expression, the whole text is one value
-    const filter = parseFilterOperator(text.replace(/\\([|&()\\])/g, '$1'));
+    const filter = parseFilterOperator(text.replace(/\\([|&()!\\])/g, '$1'));
     return filter.value === '' ? null : { kind: 'term', filter };
   }
   return result;

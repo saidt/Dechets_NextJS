@@ -70,9 +70,14 @@ function matchesFilter(raw: unknown, shown: string, { op, value }: ParsedFilter)
   return compare(text.trim(), value.toLowerCase(), op);
 }
 
-/** One column filter expression (| or, & and, parentheses) on one row. */
+/** One column filter expression (| or, & and, ! not, parentheses) on one row. */
 function matchesExpression(raw: unknown, shown: string, expr: FilterExpr): boolean {
   if (expr.kind === 'term') return matchesFilter(raw, shown, expr.filter);
+  if (expr.kind === 'not') {
+    // As in SQL (server lists): an empty value matches neither the term nor its negation
+    if (raw === null || raw === undefined || raw === '') return false;
+    return !matchesExpression(raw, shown, expr.item);
+  }
   return expr.kind === 'and'
     ? expr.items.every(item => matchesExpression(raw, shown, item))
     : expr.items.some(item => matchesExpression(raw, shown, item));

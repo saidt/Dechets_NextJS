@@ -113,9 +113,14 @@ function columnFilterClause(key: string, fieldType: PrismaFieldType | undefined,
   }
 }
 
-/** The Prisma where clause of a column filter expression (| or, & and, parentheses). */
+/** The Prisma where clause of a column filter expression (| or, & and, ! not, parentheses). */
 function expressionClause(key: string, fieldType: PrismaFieldType | undefined, expr: FilterExpr): object | null {
   if (expr.kind === 'term') return columnFilterClause(key, fieldType, expr.filter);
+  if (expr.kind === 'not') {
+    // SQL NOT: rows whose value is NULL match neither the term nor its negation
+    const negated = expressionClause(key, fieldType, expr.item);
+    return negated === null ? null : { NOT: negated };
+  }
   const clauses = expr.items
     .map(item => expressionClause(key, fieldType, item))
     .filter((c): c is object => c !== null);
