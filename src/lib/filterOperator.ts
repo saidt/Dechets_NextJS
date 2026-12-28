@@ -1,7 +1,7 @@
 /**
  * Column filter operators, shared by server lists (prismaUtils) and in-memory lists
  * (localData): "=X", "<>X", ">=X", "<=X", ">X", "<X"; no operator keeps the default
- * match (contains, equals or that day). In text, % is a wildcard (like).
+ * match (contains, equals or that day). In text, % or * is a wildcard (like).
  */
 
 /** Comparison operators a column filter value can start with. */
@@ -13,9 +13,10 @@ export type ParsedFilter = { op: FilterOperator | null; value: string };
  * Splits a column filter value into its operator and value:
  * ">=01/10/2026" → { op: '>=', value: '01/10/2026' }; "ABC" → { op: null, value: 'ABC' }.
  * Two-character operators are checked first, so ">=" is not read as ">".
+ * * is the same wildcard as % (as in Windows / Excel searches): "COUR*" = "COUR%".
  */
 export function parseFilterOperator(text: string): ParsedFilter {
-  const trimmed = text.trim();
+  const trimmed = text.trim().replace(/\*/g, '%');
   for (const op of ['>=', '<=', '<>', '>', '<', '='] as FilterOperator[]) {
     if (trimmed.startsWith(op)) {
       return { op, value: trimmed.slice(op.length).trim() };
