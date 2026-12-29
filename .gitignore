@@ -49,3 +49,5 @@ next-env.d.ts
 
 # Word / Office lock files (created while a document is open)
 ~$*
+
+*.tmp
