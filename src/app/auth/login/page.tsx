@@ -47,6 +47,10 @@ export default function Login() {
         return "Session expired !";
       case "PasswordChanged":
         return "Mot de passe changé : reconnectez-vous avec le nouveau mot de passe.";
+      case "EntraNotAllowed":
+        return "Ce compte Microsoft n'a pas accès à l'application.";
+      case "EntraUnavailable":
+        return "Connexion Microsoft indisponible, réessayez plus tard.";
       default:
         return null;
     }

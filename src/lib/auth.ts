@@ -1,11 +1,12 @@
 import NextAuth, { CredentialsSignin, type NextAuthConfig } from 'next-auth';
 import { v4 as uuid } from "uuid"
 import Credentials from 'next-auth/providers/credentials';
+import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
 import { credentials_Schema } from '@/types/credentials';
 import { prisma } from './prisma';
 import { Log_Type } from '@/types/log-db';
 import { create_Log } from '@/app/db-data/log';
-import { dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOGIN_BLOCKED_MESSAGE, LOGIN_FAILED_MESSAGE, LOGIN_SUCCESS_MESSAGE } from '@/app/db-data/auth';
+import { dbEntraLogin, dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOGIN_BLOCKED_MESSAGE, LOGIN_FAILED_MESSAGE, LOGIN_SUCCESS_MESSAGE } from '@/app/db-data/auth';
 import { ZodError } from 'zod';
 import { logError, logWarn } from './serverFileLog';
 import { LOGIN_MAX_FAILURES, SESSION_MAX_AGE_HOURS } from './authSettings';
@@ -28,6 +29,27 @@ class LoginRefused extends CredentialsSignin {
 export const LOGIN_CODE_INVALID = 'invalid';            // wrong user id or password
 export const LOGIN_CODE_UNAVAILABLE = 'unavailable';    // database or other technical error
 export const LOGIN_CODE_LOCKED = 'locked';              // followed by ":<minutes>"
+
+/**
+ * Microsoft Entra ID login, offered only when its 3 settings are present:
+ *   AUTH_MICROSOFT_ENTRA_ID_ID      application (client) id
+ *   AUTH_MICROSOFT_ENTRA_ID_SECRET  client secret
+ *   AUTH_MICROSOFT_ENTRA_ID_ISSUER  https://login.microsoftonline.com/<tenant id>/v2.0
+ * Redirect URI of the app registration: <site>/api/auth/callback/microsoft-entra-id
+ */
+const entraIssuer = process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER ?? '';
+const entraConfigured = !!(process.env.AUTH_MICROSOFT_ENTRA_ID_ID && process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET && entraIssuer);
+// Tenant id from the issuer: only accounts of this tenant may log in
+const entraTenantId = entraIssuer.match(/microsoftonline\.com\/([^/]+)\/v2\.0/)?.[1] ?? '';
+export const ENTRA_PROVIDER_ID = 'microsoft-entra-id';
+
+/** The claims of the Microsoft id token used here */
+type EntraProfile = { oid?: string; tid?: string; name?: string; email?: string; preferred_username?: string };
+
+/** Microsoft sign-in name (UPN, prenom.nom@company), matched against USER_.EMAIL */
+function entraEmail(profile: EntraProfile | undefined): string {
+  return (profile?.preferred_username ?? profile?.email ?? '').trim();
+}
 
 export const authConfig: NextAuthConfig = {
   // Behind the ingress the host comes from the proxy headers; without this Auth.js v5
@@ -104,6 +126,23 @@ export const authConfig: NextAuthConfig = {
         }
       }
     }),
+    ...(entraConfigured ? [
+      MicrosoftEntraID({
+        clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
+        clientSecret: process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
+        issuer: entraIssuer,
+        // No User.Read: the Microsoft Graph photo is not needed
+        authorization: { params: { scope: 'openid profile email' } },
+        // Replaces the default profile, which calls Graph for the photo and puts it
+        // (base64) in the session cookie. id: the Entra object id, replaced by USER_.ID
+        // in the signIn callback.
+        profile: (profile) => ({
+          id: (profile as EntraProfile).oid,
+          name: profile.name,
+          email: entraEmail(profile as EntraProfile),
+        }),
+      }),
+    ] : []),
   ],
   pages: {
     signIn: "/auth/login",
@@ -111,6 +150,54 @@ export const authConfig: NextAuthConfig = {
     error: "/error",
   },
   callbacks: {
+    /**
+     * Microsoft login: allowed only if a USER_ row has the account's UPN as EMAIL, so access and roles
+     * stay managed in the database. Credentials logins were already checked in authorize().
+     * Returning a path refuses the login and sends the browser to that page.
+     */
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== ENTRA_PROVIDER_ID) return true;
+
+      const entra = profile as EntraProfile | undefined;
+      const email = entraEmail(entra);
+      try {
+        if (!entra?.oid) {
+          throw new LoginRejectedError('no object id (oid) in the Microsoft token');
+        }
+        if (entraTenantId && entra.tid !== entraTenantId) {
+          throw new LoginRejectedError(`account of another tenant (${entra.tid})`);
+        }
+        const local = await dbEntraLogin(email);
+        if (!local) {
+          throw new LoginRejectedError('no USER_ row with this EMAIL');
+        }
+
+        // From here on user.id is USER_.ID: Auth.js passes this same object to the jwt
+        // callback and the signIn event (no adapter), so the Session row, LOG and roles
+        // work as for a password login.
+        user.id = local.id;
+        user.name = local.name;
+        user.email = local.email;
+        return true;
+      }
+      catch (err) {
+        if (!(err instanceof LoginRejectedError)) {
+          logError('signIn microsoft-entra-id', err);
+          return '/auth/login?error=EntraUnavailable';
+        }
+        logWarn(`Microsoft login refused for "${email}"`, err.reason);
+        await create_Log({
+          id: 0,
+          date_oper: new Date(),
+          user_id: null,
+          severite: 'warn',
+          message: LOGIN_FAILED_MESSAGE,
+          contexte: JSON.stringify({ provider: ENTRA_PROVIDER_ID, email }),
+        }).catch(() => undefined);
+        return '/auth/login?error=EntraNotAllowed';
+      }
+    },
+
     async redirect({ url, baseUrl }) {
       //consoleInfo('callbacks url : ', url);
       //consoleInfo('callbacks baseUrl : ', baseUrl);
@@ -144,6 +231,7 @@ export const authConfig: NextAuthConfig = {
         if (token.sub) {
           session.user.id = token.sub;
           session.sessionUuid = token.sessionUuid as string;
+          session.provider = token.provider;
           // Show the expiry from the Session row; fall back to the login-time value
           const dbSession = token.sessionUuid
             ? await prisma.session.findUnique({ where: { sessionToken: hashSessionToken(token.sessionUuid as string) } })
@@ -160,9 +248,10 @@ export const authConfig: NextAuthConfig = {
       }
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user?.id) {
         token.sub = user.id;
+        token.provider = account?.provider ?? 'credentials';   // 'credentials' or 'microsoft-entra-id'
 
         // Housekeeping: drop expired sessions (logins are rare, so this is cheap)
         await prisma.session.deleteMany({

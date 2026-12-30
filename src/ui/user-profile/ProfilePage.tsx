@@ -108,6 +108,9 @@ const ProfilePage = () => {
   const { getCurrentUrl } = useAppContext();
   const curUrl = getCurrentUrl()
   const user = session?.user;
+  // Logged in with Microsoft: no password to change here (it is managed by Microsoft)
+  const isEntra = session?.provider === 'microsoft-entra-id';
+  const tab = isEntra && value === "4" ? "1" : value;
 
   useEffect(() => {
     if (status !== "loading" && !session) {
@@ -168,7 +171,7 @@ const ProfilePage = () => {
         </LogoutButton>
       </Toolbar>
 
-      <TabContext value={value}>
+      <TabContext value={tab}>
         <MuiTextField
           mode="Browse"
           label="Id"
@@ -190,7 +193,7 @@ const ProfilePage = () => {
           <Tab key={"1"} label='Utilisateur' value={"1"} />
           <Tab key={"2"} label='Rôles' value={"2"} />
           <Tab key={"3"} label='Sessions' value={"3"} />
-          <Tab key={"4"} label='Mot de passe' value={"4"} />
+          {!isEntra && <Tab key={"4"} label='Mot de passe' value={"4"} />}
         </TabList>
         <Divider />
         <TabPanel key={"1"} value={"1"} sx={{ p: { xs: 1, md: 3 } }}>
@@ -207,9 +210,11 @@ const ProfilePage = () => {
         <TabPanel key={"3"} value={"3"} sx={{ p: { xs: 1, md: 3 } }}>
           <ProfileSessions />
         </TabPanel>
-        <TabPanel key={"4"} value={"4"} sx={{ p: { xs: 1, md: 3 } }}>
-          <ProfilePassword />
-        </TabPanel>
+        {!isEntra && (
+          <TabPanel key={"4"} value={"4"} sx={{ p: { xs: 1, md: 3 } }}>
+            <ProfilePassword />
+          </TabPanel>
+        )}
       </TabContext>
     </TitleCard>
   );

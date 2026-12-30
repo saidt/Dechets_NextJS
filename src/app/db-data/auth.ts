@@ -85,3 +85,17 @@ export async function dbLogin(credentials: Credentials) {
     email: user.email,
   };
 }
+
+/**
+ * Microsoft Entra login: the USER_ row whose EMAIL is the Microsoft account's sign-in
+ * name (UPN, prenom.nom@company), or null if there is none (login refused: access and
+ * roles stay managed in USER_). EMAIL is compared with the database collation
+ * (case-insensitive with the usual SQL Server collations).
+ */
+export async function dbEntraLogin(upn: string) {
+  if (!upn) return null;
+  const data = await prisma.user.findUnique({ where: { email: upn } });
+  if (!data) return null;
+  const user = trimStrings(data);
+  return { id: user.id, name: user.name, email: user.email };
+}

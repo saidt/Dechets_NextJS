@@ -2,12 +2,12 @@
 
 import { Box, Button, Typography, Divider } from '@mui/material'
 import { MuiPasswordInput, MuiTextField } from '@/components/form-show/Inputs';
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from "next/navigation";
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { credentials_Schema, Credentials_Form_Data, Credentials } from '../../types/credentials';
-import { signIn } from 'next-auth/react';
+import { getProviders, signIn } from 'next-auth/react';
 import LoginIcon from '@mui/icons-material/Login';
 import ErrorMsg from '@/components/ErrorMsg';
 //import { consoleError, consoleInfo } from '@/lib/consoleLog';
@@ -32,6 +32,16 @@ function sameSitePath(callbackUrl: string | null): string {
     return "/";
   }
 }
+
+/** Microsoft logo (4 squares), as Microsoft asks for its sign-in buttons */
+const MicrosoftLogo = () => (
+  <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
+    <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+    <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+    <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+    <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+  </svg>
+);
 
 /**
  * Message for a refused login. Auth.js v5 sends only a code (LoginRefused in lib/auth.ts):
@@ -65,6 +75,21 @@ export default function LoginForm({
   const searchParams = useSearchParams();
   const callbackUrl = sameSitePath(searchParams.get("callbackUrl"));
   const [error, setError] = useState(errorMsg)
+
+  // "Se connecter avec Microsoft" only when the server has the Entra settings
+  const [entraEnabled, setEntraEnabled] = useState(false);
+  useEffect(() => {
+    getProviders()
+      .then((providers) => setEntraEnabled(!!providers?.['microsoft-entra-id']))
+      .catch(() => setEntraEnabled(false));
+  }, []);
+
+  const onMicrosoftLogin = () => {
+    setSubmitting(true);
+    setError('');
+    // Full redirect to Microsoft, then back to callbackUrl
+    signIn('microsoft-entra-id', { redirectTo: callbackUrl || '/' });
+  };
 
   //consoleInfo('LoginForm callbackUrl: ', callbackUrl)
 
@@ -162,6 +187,19 @@ export default function LoginForm({
       >
         {submitting ? 'Signing In...' : 'Login'}
       </Button>
+      {entraEnabled && (
+        <>
+          <Divider sx={{ my: 2 }}>ou</Divider>
+          <Button
+            variant="outlined"
+            disabled={submitting}
+            startIcon={<MicrosoftLogo />}
+            onClick={onMicrosoftLogin}
+          >
+            Se connecter avec Microsoft
+          </Button>
+        </>
+      )}
       {error && <ErrorMsg error={error} />}
     </Box>
   )

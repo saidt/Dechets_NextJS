@@ -9,6 +9,7 @@ declare module "next-auth" {
   interface Session {
     sessionUuid: string;
     expiresAt: Date;
+    provider?: string;         // how the user logged in: 'credentials' or 'microsoft-entra-id'
     user: {
       id: string;
       name: string;
@@ -24,6 +25,7 @@ declare module "next-auth/jwt" {
     sessionUuid: string;
     userId: string;
     expiresAt: Date;
+    provider?: string;
     loginAt?: Date;
     previousLoginAt?: Date;
   }
