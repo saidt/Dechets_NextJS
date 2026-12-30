@@ -1,5 +1,5 @@
-import { getServerSession, Session } from 'next-auth';
-import { authOptions } from './auth';
+import type { Session } from 'next-auth';
+import { auth } from './auth';
 import { prisma } from './prisma';
 import { has_User_Role } from '@/app/db-data/user-role';
 import { hashSessionToken } from './crypt';
@@ -13,7 +13,7 @@ export type SessionCheck =
   | { session: null; error: SessionError };
 
 /**
- * Checks the NextAuth session (JWT cookie) and its row in the Session table:
+ * Checks the Auth.js session (JWT cookie) and its row in the Session table:
  * the row must exist, belong to the same user and not be expired. Deleting a
  * Session row therefore logs that user out on their next request.
  *
@@ -26,7 +26,7 @@ export type SessionCheck =
  * Used by proxy.ts and by API routes (so they don't rely on proxy.ts having run).
  */
 export async function checkSession(): Promise<SessionCheck> {
-  const session = await getServerSession(authOptions);
+  const session = await auth();
   const userId = session?.user?.id;
   if (!session || !userId) {
     return { session: null, error: 'SessionNotFound' };

@@ -1,6 +1,9 @@
-// The import makes this file a module, so the declarations below augment next-auth
+// The imports make this file a module, so the declarations below augment next-auth.
+// next-auth/jwt must be imported too: without it the JWT augmentation is not applied.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import NextAuth from "next-auth";
+import NextAuth, { type DefaultSession } from "next-auth";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import type { JWT } from "next-auth/jwt";
 
 declare module "next-auth" {
   interface Session {
@@ -12,7 +15,7 @@ declare module "next-auth" {
       email: string;
       loginAt?: Date;          // this session's login
       previousLoginAt?: Date;  // the login before it (LOG)
-    };
+    } & DefaultSession["user"];
   }
 }
 

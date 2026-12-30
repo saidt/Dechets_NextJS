@@ -3,8 +3,7 @@ import MyApp from "./app";
 import NextTopLoader from 'nextjs-toploader';
 //import "./global.css";
 import { CustomizerContextProvider } from "@/app/context/customizerContext";
-import { getServerSession } from 'next-auth';
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { NavigationHistory } from "./providers/navigation-history";
 
 export const metadata = {
@@ -18,7 +17,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
 
-  const session = await getServerSession(authOptions);
+  const session = await auth();
 
   return (
     <html lang="fr" suppressHydrationWarning>

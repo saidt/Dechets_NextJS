@@ -27,10 +27,15 @@ export async function proxy(req: NextRequest) {
       url.searchParams.set("error", message); 
       const res = NextResponse.redirect(url)
 
-      // Remove NextAuth cookies
-      res.cookies.set("next-auth.session-token", "", { maxAge: 0 })
-      res.cookies.set("__Secure-next-auth.session-token", "", { maxAge: 0 })
-      res.cookies.set("next-auth.csrf-token", "", { maxAge: 0 })
+      // Remove the Auth.js cookies (v5 names; "__Secure-" / "__Host-" when served over HTTPS).
+      // The v4 names are cleared too, for browsers that still have them.
+      for (const name of [
+        "authjs.session-token", "__Secure-authjs.session-token",
+        "authjs.csrf-token", "__Host-authjs.csrf-token",
+        "next-auth.session-token", "__Secure-next-auth.session-token", "next-auth.csrf-token",
+      ]) {
+        res.cookies.set(name, "", { maxAge: 0 })
+      }
 
       return res;
     }

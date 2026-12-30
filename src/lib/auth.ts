@@ -1,6 +1,6 @@
-import { AuthOptions } from 'next-auth';
+import NextAuth, { CredentialsSignin, type NextAuthConfig } from 'next-auth';
 import { v4 as uuid } from "uuid"
-import CredentialsProvider  from 'next-auth/providers/credentials';
+import Credentials from 'next-auth/providers/credentials';
 import { credentials_Schema } from '@/types/credentials';
 import { prisma } from './prisma';
 import { Log_Type } from '@/types/log-db';
@@ -12,7 +12,27 @@ import { LOGIN_MAX_FAILURES, SESSION_MAX_AGE_HOURS } from './authSettings';
 import { hashSessionToken } from './crypt';
 import { consoleDebug, consoleError, consoleWarn } from './consoleLog';
 
-export const authOptions: AuthOptions = {
+/**
+ * Refused login. Auth.js v5 sends only `code` to the browser (signIn() result `code`,
+ * error "CredentialsSignin"); any other error thrown in authorize() reaches the browser
+ * as "Configuration" without its message. The codes are read by LoginForm.
+ */
+class LoginRefused extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
+  }
+}
+
+/** Codes sent to the login page (LoginForm turns them into messages). */
+export const LOGIN_CODE_INVALID = 'invalid';            // wrong user id or password
+export const LOGIN_CODE_UNAVAILABLE = 'unavailable';    // database or other technical error
+export const LOGIN_CODE_LOCKED = 'locked';              // followed by ":<minutes>"
+
+export const authConfig: NextAuthConfig = {
+  // Behind the ingress the host comes from the proxy headers; without this Auth.js v5
+  // refuses requests in production ("UntrustedHost") unless AUTH_URL is set.
+  trustHost: true,
   // No adapter: with Credentials + JWT strategy NextAuth never uses one; the Session
   // rows are created, checked and deleted by this app (jwt callback, auth-lib).
   session: {
@@ -20,7 +40,7 @@ export const authOptions: AuthOptions = {
     maxAge: SESSION_MAX_AGE_HOURS * 60 * 60, // seconds
   },
   providers: [
-    CredentialsProvider({
+    Credentials({
       name: 'Credentials',
       credentials: {
         userId: { label: "User Id" },
@@ -38,7 +58,7 @@ export const authOptions: AuthOptions = {
         }
         catch (err) {
           logError('authorize lockout check', err);
-          throw new Error("Login unavailable, please try again later !");
+          throw new LoginRefused(LOGIN_CODE_UNAVAILABLE);
         }
         if (lockedUntil) {
           await create_Log({
@@ -51,7 +71,7 @@ export const authOptions: AuthOptions = {
           }).catch(() => undefined);
           const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60000));
           logWarn(`Login refused for user "${userId}"`, `user id locked for ${minutes} more minute(s) after ${LOGIN_MAX_FAILURES} failed logins`);
-          throw new Error(`Too many failed logins (${LOGIN_MAX_FAILURES}): try again in ${minutes} minute(s) !`);
+          throw new LoginRefused(`${LOGIN_CODE_LOCKED}:${minutes}`);
         }
 
         try {
@@ -63,9 +83,9 @@ export const authOptions: AuthOptions = {
           if (!rejected) {
             // Database or other technical error: not a failed login
             logError('authorize', err);
-            throw new Error("Login unavailable, please try again later !");
+            throw new LoginRefused(LOGIN_CODE_UNAVAILABLE);
           }
-          // Why it was refused: server log only (the user always gets INVALID_CREDENTIALS)
+          // Why it was refused: server log only (the browser always gets LOGIN_CODE_INVALID)
           const reason = err instanceof ZodError
             ? `invalid input (${err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')})`
             : err instanceof LoginRejectedError ? err.reason : 'invalid credentials';
@@ -80,7 +100,7 @@ export const authOptions: AuthOptions = {
             contexte: '',
           }).catch(() => undefined);
           // Same message whatever the reason (unknown user, wrong password, invalid input)
-          throw new Error(INVALID_CREDENTIALS);
+          throw new LoginRefused(LOGIN_CODE_INVALID);
         }
       }
     }),
@@ -141,9 +161,8 @@ export const authOptions: AuthOptions = {
     },
 
     async jwt({ token, user }) {
-      if (user) {
+      if (user?.id) {
         token.sub = user.id;
-        token.credentials = true
 
         // Housekeeping: drop expired sessions (logins are rare, so this is cheap)
         await prisma.session.deleteMany({
@@ -190,6 +209,7 @@ export const authOptions: AuthOptions = {
   events: {
     async signIn({ user }) {
       //consoleInfo("User signed in:", user.id);
+      if (!user.id) return;
       const log : Log_Type = {
         id: 0,
         date_oper: new Date(),
@@ -200,23 +220,35 @@ export const authOptions: AuthOptions = {
       }
       await create_Log(log)
     },
-    async signOut({ token }) {
-      //consoleInfo("User signed out:", token.userId);
+    async signOut(message) {
+      // JWT sessions: the message holds the token (no adapter, so never { session })
+      const sessionUuid = 'token' in message ? message.token?.sessionUuid : undefined;
+      //consoleInfo("User signed out:", message.token?.userId);
+      if (!sessionUuid) return;
       await prisma.session.deleteMany({
-        where: { sessionToken: hashSessionToken(token.sessionUuid) },
+        where: { sessionToken: hashSessionToken(sessionUuid) },
       });
     },
   },
   logger: {
-    error(code, metadata) {
-      consoleError(code, metadata)
+    error(error) {
+      // A refused login is expected (already in the server log and LOG): not an error
+      if (error instanceof CredentialsSignin) return;
+      consoleError(error.name, error)
     },
     warn(code) {
       consoleWarn(code)
     },
-    debug(code, metadata) {
-      consoleDebug(code, metadata)
+    debug(message, metadata) {
+      consoleDebug(message, metadata)
     }
   },
+  // Same variable as before: the password hashes depend on it (see crypt.ts)
   secret: process.env.NEXTAUTH_SECRET,
 };
+
+/**
+ * handlers: the /api/auth/* route; auth(): the current session on the server
+ * (replaces getServerSession(authOptions)); signIn / signOut: server-side versions.
+ */
+export const { handlers, auth, signIn, signOut } = NextAuth(authConfig);

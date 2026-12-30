@@ -33,6 +33,23 @@ function sameSitePath(callbackUrl: string | null): string {
   }
 }
 
+/**
+ * Message for a refused login. Auth.js v5 sends only a code (LoginRefused in lib/auth.ts):
+ * "invalid", "unavailable" or "locked:<minutes>". No code: an unexpected server error.
+ */
+function loginErrorMessage(code: string | undefined): string {
+  const [kind, minutes] = (code ?? '').split(':');
+  switch (kind) {
+    case 'invalid':
+      return 'Invalid credentials !';
+    case 'locked':
+      return `Too many failed logins: try again in ${minutes || 'a few'} minute(s) !`;
+    case 'unavailable':
+    default:
+      return 'Login unavailable, please try again later !';
+  }
+}
+
 export default function LoginForm({ 
   credentials, errorMsg }: {credentials: Credentials, errorMsg: string | null}) {
   const { 
@@ -70,7 +87,7 @@ export default function LoginForm({
         callbackUrl,
       })
       if (result?.error) {
-        setError(result.error,)
+        setError(loginErrorMessage(result.code))
       } 
       else if (result?.ok) {
         // Full page load (not router.push): browsers' password managers (Firefox in
