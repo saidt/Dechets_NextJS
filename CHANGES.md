@@ -285,7 +285,7 @@ About 40 commits, 105 files changed.
 - Contexts saved in the browsers before the deploy are not carried over: users save them once again.
 
 ### Forms
-- **Unsaved changes:** leaving a record page being edited (app links, Annuler / Échap, closing or reloading the tab) asks "Des modifications ne sont pas enregistrées. Les abandonner ?" (`GenericShowPage.tsx`). The browser's Back button isn't caught.
+- **Unsaved changes:** leaving a record page being edited (app links, Annuler / Échap, closing or reloading the tab) asks "Des modifications ne sont pas enregistrées. Les abandonner ?" (`GenericShowPage.tsx`). The browser's Back button asks too: while the form has unsaved changes, the page adds a history entry with the same address, and Back only removes it and asks (Annuler keeps the form, OK goes back) (`src/lib/useUnsavedChangesGuard.ts`).
 - **Fields:** every text field and drop-down goes through `MuiTextField` / `MuiNumberField` / `MuiSelect`; new `MuiPasswordInput` (show / hide eye) for the login page. `CustomTextField` and `CustomSelect` removed.
 - **Login page:** labels above the fields; no coloured background on fields filled in by the browser (theme).
 - **Record navigation:** fixed "Argument `raison_sociale` is missing" when the list is sorted on a required column (`prismaUtils.ts`: no `IS NULL` branch on a required column).
@@ -371,7 +371,7 @@ About 40 commits, 105 files changed.
 - A change of browser or IP address still logs users out, as now.
 - Phones: lists as cards, round buttons, toolbars at the top, notifications at the bottom, full-screen dialogs.
 - Keyboard shortcuts on lists and record pages, shown in the button tooltips.
-- Leaving a record being edited asks before losing the changes.
+- Leaving a record being edited (links, Annuler, Back button, closing the tab) asks before losing the changes.
 - Saved contexts (Enregistrer contexte) and "Last accessed" follow the user to any computer; those saved in the browser before are gone, save them once again.
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
 - Users can change their own password (Profile › Mot de passe, password login only); it logs them out everywhere. New passwords need 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol.
