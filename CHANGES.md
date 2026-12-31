@@ -249,7 +249,19 @@ About 40 commits, 105 files changed.
 
 ---
 
-## 14. Since production 39da50a (2026-12-22 → 2026-12-24), not deployed yet
+## 14. Since production 39da50a (2026-12-22 → 2026-12-31), not deployed yet
+
+### Login: Auth.js 5 and Microsoft Entra ID
+- **Auth.js 5** (`next-auth` 4.24 → 5.0.0-beta.32): `NextAuth(authConfig)` in `src/lib/auth.ts` exports `handlers`, `auth`, `signIn`, `signOut`; `auth()` replaces `getServerSession` (layout, `auth-lib.ts`, `dbLog.ts`); the route is `export const { GET, POST } = handlers`. `trustHost: true`; the secret stays `NEXTAUTH_SECRET` (the password hashes are peppered with it). Cookies are now `authjs.*` (`__Secure-authjs.session-token` over HTTPS); `proxy.ts` clears them and the old `next-auth.*` ones. A refused password login sends only a code (`LoginRefused`: `invalid`, `unavailable`, `locked:<minutes>`), turned into the message by `LoginForm`.
+- **Microsoft Entra ID login** (provider `microsoft-entra-id`): "Se connecter avec Microsoft" on the login page when `AUTH_MICROSOFT_ENTRA_ID_ID`, `AUTH_MICROSOFT_ENTRA_ID_SECRET` and `AUTH_MICROSOFT_ENTRA_ID_ISSUER` are set. The `signIn` callback accepts the account only if it is in the issuer's tenant and a `USER_` row has its UPN as `EMAIL` (`dbEntraLogin()` in `src/app/db-data/auth.ts`); `user.id` becomes `USER_.ID`, so session row, `LOG`, roles and previous login work as before. Refusals: "Login failed" in `LOG`, `/auth/login?error=EntraNotAllowed` or `EntraUnavailable`. No Graph photo (scope `openid profile email`). The "Mot de passe" tab of the profile is hidden after a Microsoft login.
+- **`LOGIN_PASSWORD_ENABLED`** (server, default `false`): the user id / password login (Credentials provider) exists only when `true`. The login page shows the methods the server offers (`getProviders()`), or "Aucune méthode de connexion n'est configurée sur le serveur." with an error in the server log.
+- **New passwords** (profile, Hash mot de passe): 8 characters or more with an uppercase letter, a lowercase letter, a digit and a symbol (`NEW_PASSWORD_CHECKS`, `new_Password_Schema` in `src/types/credentials.ts`), shown as a checklist under the field. Login itself still accepts the old ones.
+- **No debug logger:** Auth.js calls a custom `logger.debug` even without `debug: true`, and its details printed the login request body with the password. Removed; `logger.error` / `logger.warn` stay.
+- **`npm run dev:https`** (`next dev --webpack --experimental-https`, SaidT): HTTPS on a development PC, needed by Microsoft login; set `NEXTAUTH_URL=https://localhost:3000`. The `certificates` folder is not committed.
+
+### Column filters
+- **Wildcard `*`** as well as `%` in text.
+- **`OR`, `AND`, `NOT`** as whole words, upper or lower case (`|`, `&`, `!` still work); `NOT` (or `!`) before a term or a parenthesised group; `AND` before `OR`, as in SQL. A real `OR`, `|`, `&` or `!` is written `\OR`, `\|`, `\&`, `\!`. Examples: `=CM or =KM or COUR%`, `NOT (C0% OR COUR%)`. Same parser for server and in-memory lists (`src/lib/filterOperator.ts`).
 
 ### Phone interface
 - **Lists as cards:** below the `md` breakpoint, one card per row with one "Label: value" line per field (labels grey, values left-aligned); the key field in bold, or, when the key isn't on the card, the field(s) unique in the list (`meta.isUniqueKey`, from the Prisma `@@unique` indexes). Each list has its card fields (`*_Mobile_Columns`, `pickColumns()` in `src/lib/columns.ts`); stored-procedure lists show every result column.
@@ -260,6 +272,7 @@ About 40 commits, 105 files changed.
 - **Notifications** at the bottom of the screen, full width, solid colour with black or white text (`AlertManager.tsx`).
 - **Home page:** a portrait image on phones (`public/images/cables-mobile.png`, 540 × 720), no sideways scroll.
 - **Settings** ("Paramètres d'affichage") in the user menu; the floating button and the phone's right menu are removed (SaidT).
+- **Cards** keep 16 px of padding on phones.
 
 ### Keyboard (desktop)
 - **Shortcuts** (`src/lib/useShortcuts.tsx`). Lists: Ctrl+R refresh, Ctrl+E export, Ctrl+P print, Ctrl+I add. Record pages: Ctrl+← / ← / → / Ctrl+→ first / previous / next / last, Ctrl+I add, Ctrl+E edit, Ctrl+Suppr delete, Ctrl+P print, Ctrl+R refresh; while editing, Entrée saves and Échap cancels. Each key only when its button is shown; off in dialogs, pick-lists and the lists of a record's tabs.
@@ -278,8 +291,7 @@ About 40 commits, 105 files changed.
 - **Record navigation:** fixed "Argument `raison_sociale` is missing" when the list is sorted on a required column (`prismaUtils.ts`: no `IS NULL` branch on a required column).
 
 ### Sessions
-- **No more browser / IP binding:** a session is no longer ended when its browser (User-Agent) or IP address changes, so a phone moving between Wi-Fi and 4G stays logged in. `checkSession()` (`src/lib/auth-lib.ts`) checks the Session row and its expiry only; the "Session revoked: … changed" `LOG` entries and the `SessionClientChanged` error are gone.
-- **`SESSION.USER_AGENT` and `SESSION.IP_ADDRESS` removed** from `auth.prisma`, `sql/Tables.sql` and the login; the "Navigateur" and "Adresse IP" columns are gone from Profil › Sessions and Admin › Sessions actives (the confirmation names the login time instead). `src/lib/client-info.ts` and `src/lib/user-agent.ts` deleted. Drop the columns in the database: see the production checklist.
+- **Browser / IP binding kept:** it was removed during this period (9ad70b4) and restored (b027335), so it works as in production: `SESSION.USER_AGENT` and `SESSION.IP_ADDRESS` are stored at login, and a request from another browser or IP address deletes the row, writes "Session revoked: … changed" to `LOG` and shows "Session closed: used from another browser or network !" (`SessionClientChanged`). The client IP is the last `X-Forwarded-For` entry (`src/lib/client-info.ts`). Profil › Sessions and Admin › Sessions actives show the "Navigateur" and "Adresse IP" columns. **Don't drop the columns.**
 
 ### Other
 - **Internationalisation removed** (i18next, react-i18next, language files and selector; `<html lang="fr">`) (SaidT).
@@ -287,7 +299,8 @@ About 40 commits, 105 files changed.
 - `.gitignore`: Office lock files (`~$*`).
 
 ### Documentation
-- `Features.docx`, `RAPPORT_TECHNIQUE.docx`: phone interface, keyboard shortcuts, unsaved changes, sessions without browser / IP binding, saved context in the database.
+- `Features.docx`, `RAPPORT_TECHNIQUE.docx`: phone interface, keyboard shortcuts, unsaved changes, saved context in the database.
+- `RAPPORT_TECHNIQUE.docx`: Auth.js 5, Microsoft login, `LOGIN_PASSWORD_ENABLED`, binding restored, HTTPS, new password rule, filter keywords. `Features.docx`: SaidT's own updates.
 
 ---
 
@@ -320,10 +333,10 @@ About 40 commits, 105 files changed.
    ```sql
    ALTER TABLE dbo.USER_ DROP COLUMN LAST_CONNECT;
    ```
-9. **After deploying section 14**, drop the session's browser and IP columns if they exist (the code no longer reads them):
+9. **Keep `SESSION.USER_AGENT` and `SESSION.IP_ADDRESS`** (the binding is back). Check they exist; on a database where they were dropped, add them again:
    ```sql
-   IF COL_LENGTH('dbo.SESSION', 'USER_AGENT') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN USER_AGENT;
-   IF COL_LENGTH('dbo.SESSION', 'IP_ADDRESS') IS NOT NULL ALTER TABLE dbo.SESSION DROP COLUMN IP_ADDRESS;
+   IF COL_LENGTH('dbo.SESSION', 'USER_AGENT') IS NULL ALTER TABLE dbo.SESSION ADD USER_AGENT nvarchar(500) NULL;
+   IF COL_LENGTH('dbo.SESSION', 'IP_ADDRESS') IS NULL ALTER TABLE dbo.SESSION ADD IP_ADDRESS nvarchar(45) NULL;
    ```
 10. **Before deploying section 14**, rename the last-accessed column (the code reads `LAST_ACCESSED_ID`), and check the unique index on `(USER_ID, TABLE_NAME)` exists (`is_unique = 1`):
    ```sql
@@ -331,31 +344,38 @@ About 40 commits, 105 files changed.
      EXEC sp_rename 'dbo.USER_TABLE_PARAM.TABLE_ID', 'LAST_ACCESSED_ID', 'COLUMN';
    SELECT name, is_unique FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.USER_TABLE_PARAM');
    ```
+11. **Microsoft login:** every user who logs in with Microsoft needs `USER_.EMAIL` = their Microsoft sign-in name (UPN, e.g. `name@company.ma`), unique.
 
 ### Configuration
 - **Telemetry** (set by the Helm chart): `OTEL_EXPORTER_OTLP_ENDPOINT` (nothing is exported without it), `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` (`service.version`, `deployment.environment.name`), `OTEL_METRIC_EXPORT_INTERVAL`; `LOG_FORMAT=json` for JSON logs.
 - **`NEXTAUTH_SECRET`** must be the same as the one used for the hashes. Changing it invalidates every password.
-- **Client IP behind proxies:** nothing to set since section 14: the app no longer reads the client IP (`X-Forwarded-For`), so `externalTrafficPolicy: Local` is no longer needed for it.
-- **`NEXTAUTH_URL`:** set it to the public HTTPS address (for example `https://<production host>`). Logout no longer depends on it, but NextAuth still uses it for its own addresses and to mark the session cookie `Secure`; once set, the cookie name changes and everyone logs in once again.
+- **Client IP behind proxies:** the browser / IP binding reads the last `X-Forwarded-For` entry, so the ingress must pass the real client IP (`externalTrafficPolicy: Local` on its service, for example). Otherwise every user has the ingress's IP: nobody is logged out wrongly, but the IP check protects nothing.
+- **`NEXTAUTH_URL`:** the public HTTPS address (for example `https://<production host>`). Auth.js uses it for its own addresses and the `Secure` cookie.
+- **Microsoft Entra ID app registration:**
+  - Authentication › Web › Add URI: `https://<production host>/api/auth/callback/microsoft-entra-id` (the localhost one can stay for development).
+  - Set `AUTH_MICROSOFT_ENTRA_ID_ID` (application (client) ID), `AUTH_MICROSOFT_ENTRA_ID_SECRET` (the secret's **value**, not its ID) and `AUTH_MICROSOFT_ENTRA_ID_ISSUER` (`https://login.microsoftonline.com/<directory (tenant) ID>/v2.0`) in the production secrets.
+  - Admin consent is already granted. Note the client secret's expiry date and renew it before then.
+- **`LOGIN_PASSWORD_ENABLED`:** leave it unset (`false`) for Microsoft login only; set `true` to keep the user id / password login as well.
 - **Don't set `NEXT_PUBLIC_USER_ID` / `NEXT_PUBLIC_PASSWORD`** in the production build (the `Dockerfile` passes them as build arguments: leave them empty): their values end up in the JavaScript sent to browsers.
-- **Optional settings** (defaults in brackets, see `.env.example`): `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
+- **Optional settings** (defaults in brackets, see `.env.example`): `LOGIN_PASSWORD_ENABLED` [false], `SESSION_MAX_AGE_HOURS` [24], `LOGIN_MAX_FAILURES` [5], `LOGIN_LOCK_MINUTES` [15] at server start; `NEXT_PUBLIC_FILTER_DEBOUNCE_MS` [500], `NEXT_PUBLIC_SESSION_CHECK_INTERVAL_SECONDS` [60] at build time.
 
 ### Build
-- `npm install`, then `npx prisma generate`, then rebuild (section 14 removes i18next and react-i18next, and changes the Prisma schema). The Excel export needs the new `exceljs` package (installed by `npm install` / `npm ci`).
+- `npm install`, then `npx prisma generate`, then rebuild (section 14 removes i18next and react-i18next, moves to `next-auth` 5, and changes the Prisma schema). The Excel export needs the new `exceljs` package (installed by `npm install` / `npm ci`).
 - Approve npm 12's install scripts for Prisma: `npm install-scripts approve prisma @prisma/engines`.
 
 ### What users will notice
 - Lists come back as they left them in the same browser tab (page, sort, filters); a new tab starts from their saved context, or from the defaults on the last page.
-- Everyone logs in once again.
+- Everyone logs in once again (new Auth.js cookie).
+- Login with the "Se connecter avec Microsoft" button; the user id / password form only if `LOGIN_PASSWORD_ENABLED=true`. A Microsoft account without a matching `USER_.EMAIL` gets "Ce compte Microsoft n'a pas accès à l'application."
 - Sessions end exactly 1 day after login.
-- A change of browser or IP address no longer logs users out (section 14).
+- A change of browser or IP address still logs users out, as now.
 - Phones: lists as cards, round buttons, toolbars at the top, notifications at the bottom, full-screen dialogs.
 - Keyboard shortcuts on lists and record pages, shown in the button tooltips.
 - Leaving a record being edited asks before losing the changes.
 - Saved contexts (Enregistrer contexte) and "Last accessed" follow the user to any computer; those saved in the browser before are gone, save them once again.
 - An idle page goes to the login page when its session ends, and comes back to the same page after login.
-- Users can change their own password (Profile › Mot de passe); it logs them out everywhere.
-- Column filters and saved filters accept `|` (or), `&` (and) and parentheses, e.g. `=G|=GR|=KG|=TONNE`.
+- Users can change their own password (Profile › Mot de passe, password login only); it logs them out everywhere. New passwords need 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol.
+- Column filters and saved filters accept `OR`, `AND`, `NOT` (or `|`, `&`, `!`), parentheses and the `*` wildcard, e.g. `=G or =GR or =KG or =TONNE`, `not COUR*`.
 - Excel exports have a styled header, borders, right-aligned numbers, and amounts Excel can sum.
 - The dashboard shows the current période.
 - Sortie and sortie line pages have First / Previous / Next / Last buttons, following the list they were opened from.
