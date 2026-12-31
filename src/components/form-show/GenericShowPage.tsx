@@ -23,6 +23,7 @@ import { serializeDates } from "@/lib/date-utils";
 import { useMediaQuery, useTheme } from "@mui/material";
 import MobileToolBarEdit from "./MobileToolBarEdit";
 import { ShortcutsProvider, ShortcutsScope, useShortcuts } from "@/lib/useShortcuts";
+import { UNSAVED_CHANGES_MESSAGE, useUnsavedChangesGuard } from "@/lib/useUnsavedChangesGuard";
 
 interface GenericShowPageProps<T extends Record<string, any>> {
   tableName: string;
@@ -68,8 +69,6 @@ function comparable(value: unknown): unknown {
   return String(value).trim();
 }
 const snapshot = (entity: unknown) => JSON.stringify(comparable(entity));
-
-const UNSAVED_CHANGES_MESSAGE = "Des modifications ne sont pas enregistrées. Les abandonner ?";
 
 export function GenericShowPage<T extends Record<string, any>>({
   tableName,
@@ -126,35 +125,10 @@ export function GenericShowPage<T extends Record<string, any>>({
   const [localLoading, setLocalLoading] = useState(mode!=="Create");
   const [isSaving, setIsSaving] = useState(false);
 
-  // Leaving the page with unsaved changes asks first: closing or reloading the tab (the
-  // browser's own question), and the app's links (menu, breadcrumb, page search...).
-  // Not caught: the browser's Back button.
+  // Leaving the page with unsaved changes asks first: closing or reloading the tab, the
+  // app's links and the browser's Back button (useUnsavedChangesGuard)
   const isDirty = mode !== "Browse" && !isSaving && snapshot(getEditedEntity()) !== savedSnapshot;
-  useEffect(() => {
-    if (!isDirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";   // older browsers need it set to show their question
-    };
-    // Capture phase on document: runs before the link's own (Next.js) click handler
-    const onLinkClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const link = (e.target as Element | null)?.closest?.("a[href]");
-      if (!link || link.getAttribute("target") === "_blank") return;
-      const href = link.getAttribute("href") ?? "";
-      if (href === "" || href.startsWith("#")) return;
-      if (!window.confirm(UNSAVED_CHANGES_MESSAGE)) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("click", onLinkClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onLinkClick, true);
-    };
-  }, [isDirty]);
+  const { leaveGuard } = useUnsavedChangesGuard(isDirty);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   const { data: session, status } = useSession()
@@ -307,8 +281,9 @@ export function GenericShowPage<T extends Record<string, any>>({
     setRemoteMode("Edit");
   }
 
-  const handleCancelClick = () => {
+  const handleCancelClick = async () => {
     if (isDirty && !window.confirm(UNSAVED_CHANGES_MESSAGE)) return;
+    await leaveGuard();   // the Back below must not land on the unsaved-changes entry
     //consoleInfo('handleCancelClick mode==="Create": ', mode==="Create")
     //consoleInfo('handleCancelClick entity: ', entity)
     if (mode==="Create") {
@@ -435,6 +410,7 @@ export function GenericShowPage<T extends Record<string, any>>({
 
         const newId = getId(newEntity)        
         const newPath = pathname.replace('/null', `/${idToUrl(newId)}`);
+        await leaveGuard();   // replace the page's own entry, not the unsaved-changes one
         router.replace(newPath);
       } 
       else if (entityId) {
