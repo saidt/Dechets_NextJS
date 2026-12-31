@@ -12,7 +12,7 @@ import { logError, logWarn } from './serverFileLog';
 import { LOGIN_MAX_FAILURES, LOGIN_PASSWORD_ENABLED, SESSION_MAX_AGE_HOURS } from './authSettings';
 import { getClientInfo } from './client-info';
 import { hashSessionToken } from './crypt';
-import { consoleDebug, consoleError, consoleWarn } from './consoleLog';
+import { consoleError, consoleWarn } from './consoleLog';
 
 /**
  * Refused login. Auth.js v5 sends only `code` to the browser (signIn() result `code`,
@@ -342,9 +342,8 @@ export const authConfig: NextAuthConfig = {
     warn(code) {
       consoleWarn(code)
     },
-    debug(message, metadata) {
-      consoleDebug(message, metadata)
-    }
+    // No debug logger: Auth.js calls a custom one even without `debug: true`, and its
+    // debug details include the login request body (user id and password in clear).
   },
   // Same variable as before: the password hashes depend on it (see crypt.ts)
   secret: process.env.NEXTAUTH_SECRET,
