@@ -76,12 +76,16 @@ export default function LoginForm({
   const callbackUrl = sameSitePath(searchParams.get("callbackUrl"));
   const [error, setError] = useState(errorMsg)
 
-  // "Se connecter avec Microsoft" only when the server has the Entra settings
-  const [entraEnabled, setEntraEnabled] = useState(false);
+  // The login methods the server offers: Microsoft when its Entra settings exist,
+  // user id / password when LOGIN_PASSWORD_ENABLED=true (null while loading)
+  const [methods, setMethods] = useState<{ entra: boolean; password: boolean } | null>(null);
   useEffect(() => {
     getProviders()
-      .then((providers) => setEntraEnabled(!!providers?.['microsoft-entra-id']))
-      .catch(() => setEntraEnabled(false));
+      .then((providers) => setMethods({
+        entra: !!providers?.['microsoft-entra-id'],
+        password: !!providers?.['credentials'],
+      }))
+      .catch(() => setMethods({ entra: false, password: false }));
   }, []);
 
   const onMicrosoftLogin = () => {
@@ -141,64 +145,71 @@ export default function LoginForm({
         Connexion
       </Typography>
       <Divider sx={{ mb: 3 }} />
-      {/* Controlled (MuiTextField / MuiPasswordInput take a value): the browser's autofill
-          still reaches react-hook-form through onChange */}
-      <Controller
-        name="userId"
-        control={control}
-        render={({ field: { ref, ...field } }) => (
-          <MuiTextField
-            {...field}
-            inputRef={ref}   // on the <input>: react-hook-form focuses it on an error
-            mode="Create"
-            label="User id"
-            id="userId"
-            autoComplete="username"   // lets password managers recognise the login form
-            error={!!errors.userId}
-            helperText={errors.userId?.message}
-            fullWidth
-          />
-        )}
-      />
-      <Controller
-        name="password"
-        control={control}
-        render={({ field: { ref, ...field } }) => (
-          <MuiPasswordInput
-            {...field}
-            inputRef={ref}
-            mode="Create"
-            label="Password"
-            id="password"
-            autoComplete="current-password"
-            error={!!errors.password}
-            helperText={errors.password?.message}
-            fullWidth
-          />
-        )}
-      />
-      <Button
-        type="submit"
-        variant="contained"
-        color="primary"
-        disabled={submitting}
-        sx={{ mt: 2 }}
-        startIcon={<LoginIcon />}
-      >
-        {submitting ? 'Signing In...' : 'Login'}
-      </Button>
-      {entraEnabled && (
+      {methods?.entra && (
+        <Button
+          variant="contained"
+          color="primary"
+          size="large"
+          disabled={submitting}
+          startIcon={<MicrosoftLogo />}
+          onClick={onMicrosoftLogin}
+        >
+          Se connecter avec Microsoft
+        </Button>
+      )}
+      {methods?.entra && methods.password && <Divider sx={{ my: 2 }}>ou</Divider>}
+      {methods?.password && (
         <>
-          <Divider sx={{ my: 2 }}>ou</Divider>
+          {/* Controlled (MuiTextField / MuiPasswordInput take a value): the browser's autofill
+              still reaches react-hook-form through onChange */}
+          <Controller
+            name="userId"
+            control={control}
+            render={({ field: { ref, ...field } }) => (
+              <MuiTextField
+                {...field}
+                inputRef={ref}   // on the <input>: react-hook-form focuses it on an error
+                mode="Create"
+                label="User id"
+                id="userId"
+                autoComplete="username"   // lets password managers recognise the login form
+                error={!!errors.userId}
+                helperText={errors.userId?.message}
+                fullWidth
+              />
+            )}
+          />
+          <Controller
+            name="password"
+            control={control}
+            render={({ field: { ref, ...field } }) => (
+              <MuiPasswordInput
+                {...field}
+                inputRef={ref}
+                mode="Create"
+                label="Password"
+                id="password"
+                autoComplete="current-password"
+                error={!!errors.password}
+                helperText={errors.password?.message}
+                fullWidth
+              />
+            )}
+          />
           <Button
-            variant="outlined"
+            type="submit"
+            variant="contained"
+            color="primary"
             disabled={submitting}
-            startIcon={<MicrosoftLogo />}
-            onClick={onMicrosoftLogin}
+            sx={{ mt: 2 }}
+            startIcon={<LoginIcon />}
           >
-            Se connecter avec Microsoft
+            {submitting ? 'Signing In...' : 'Login'}
           </Button>
         </>
+      )}
+      {methods && !methods.entra && !methods.password && (
+        <ErrorMsg error="Aucune méthode de connexion n'est configurée sur le serveur." />
       )}
       {error && <ErrorMsg error={error} />}
     </Box>

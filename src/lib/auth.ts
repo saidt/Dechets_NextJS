@@ -9,7 +9,8 @@ import { create_Log } from '@/app/db-data/log';
 import { dbEntraLogin, dbLogin, INVALID_CREDENTIALS, LoginRejectedError, loginLockedUntil, LOGIN_BLOCKED_MESSAGE, LOGIN_FAILED_MESSAGE, LOGIN_SUCCESS_MESSAGE } from '@/app/db-data/auth';
 import { ZodError } from 'zod';
 import { logError, logWarn } from './serverFileLog';
-import { LOGIN_MAX_FAILURES, SESSION_MAX_AGE_HOURS } from './authSettings';
+import { LOGIN_MAX_FAILURES, LOGIN_PASSWORD_ENABLED, SESSION_MAX_AGE_HOURS } from './authSettings';
+import { getClientInfo } from './client-info';
 import { hashSessionToken } from './crypt';
 import { consoleDebug, consoleError, consoleWarn } from './consoleLog';
 
@@ -39,6 +40,11 @@ export const LOGIN_CODE_LOCKED = 'locked';              // followed by ":<minute
  */
 const entraIssuer = process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER ?? '';
 const entraConfigured = !!(process.env.AUTH_MICROSOFT_ENTRA_ID_ID && process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET && entraIssuer);
+if (!entraConfigured && !LOGIN_PASSWORD_ENABLED && process.env.NEXT_PHASE !== 'phase-production-build') {
+  // Nobody can log in: say so in the server log at startup (not during the image build,
+  // which has no secrets)
+  logError('auth', new Error('No login method: set the 3 AUTH_MICROSOFT_ENTRA_ID_* settings, or LOGIN_PASSWORD_ENABLED=true'));
+}
 // Tenant id from the issuer: only accounts of this tenant may log in
 const entraTenantId = entraIssuer.match(/microsoftonline\.com\/([^/]+)\/v2\.0/)?.[1] ?? '';
 export const ENTRA_PROVIDER_ID = 'microsoft-entra-id';
@@ -62,70 +68,73 @@ export const authConfig: NextAuthConfig = {
     maxAge: SESSION_MAX_AGE_HOURS * 60 * 60, // seconds
   },
   providers: [
-    Credentials({
-      name: 'Credentials',
-      credentials: {
-        userId: { label: "User Id" },
-        password: { label: "Password", type: "password" },
-      },
-      // Checks the password directly (no HTTP call to a public login route)
-      async authorize(credentials) {
-        // User id as stored in LOG (USER_ID is 20 characters)
-        const userId = typeof credentials?.userId === 'string' ? credentials.userId.trim().slice(0, 20) : '';
+    // User id / password: only when LOGIN_PASSWORD_ENABLED=true (see authSettings.ts)
+    ...(LOGIN_PASSWORD_ENABLED ? [
+      Credentials({
+        name: 'Credentials',
+        credentials: {
+          userId: { label: "User Id" },
+          password: { label: "Password", type: "password" },
+        },
+        // Checks the password directly (no HTTP call to a public login route)
+        async authorize(credentials) {
+          // User id as stored in LOG (USER_ID is 20 characters)
+          const userId = typeof credentials?.userId === 'string' ? credentials.userId.trim().slice(0, 20) : '';
 
-        // Lockout after LOGIN_MAX_FAILURES failed logins: refuse without checking the password
-        let lockedUntil: Date | null = null;
-        try {
-          lockedUntil = userId ? await loginLockedUntil(userId) : null;
-        }
-        catch (err) {
-          logError('authorize lockout check', err);
-          throw new LoginRefused(LOGIN_CODE_UNAVAILABLE);
-        }
-        if (lockedUntil) {
-          await create_Log({
-            id: 0,
-            date_oper: new Date(),
-            user_id: userId,
-            severite: 'warn',
-            message: LOGIN_BLOCKED_MESSAGE,
-            contexte: JSON.stringify({ lockedUntil }),
-          }).catch(() => undefined);
-          const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60000));
-          logWarn(`Login refused for user "${userId}"`, `user id locked for ${minutes} more minute(s) after ${LOGIN_MAX_FAILURES} failed logins`);
-          throw new LoginRefused(`${LOGIN_CODE_LOCKED}:${minutes}`);
-        }
-
-        try {
-          const parsedCredentials = credentials_Schema.parse(credentials);
-          return await dbLogin(parsedCredentials);
-        }
-        catch (err) {
-          const rejected = err instanceof ZodError || (err instanceof Error && err.message === INVALID_CREDENTIALS);
-          if (!rejected) {
-            // Database or other technical error: not a failed login
-            logError('authorize', err);
+          // Lockout after LOGIN_MAX_FAILURES failed logins: refuse without checking the password
+          let lockedUntil: Date | null = null;
+          try {
+            lockedUntil = userId ? await loginLockedUntil(userId) : null;
+          }
+          catch (err) {
+            logError('authorize lockout check', err);
             throw new LoginRefused(LOGIN_CODE_UNAVAILABLE);
           }
-          // Why it was refused: server log only (the browser always gets LOGIN_CODE_INVALID)
-          const reason = err instanceof ZodError
-            ? `invalid input (${err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')})`
-            : err instanceof LoginRejectedError ? err.reason : 'invalid credentials';
-          logWarn(`Login failed for user "${userId}"`, reason);
-          // Failed attempts are logged (user id only, never the password), to spot password guessing
-          await create_Log({
-            id: 0,
-            date_oper: new Date(),
-            user_id: userId || null,
-            severite: 'warn',
-            message: LOGIN_FAILED_MESSAGE,
-            contexte: '',
-          }).catch(() => undefined);
-          // Same message whatever the reason (unknown user, wrong password, invalid input)
-          throw new LoginRefused(LOGIN_CODE_INVALID);
+          if (lockedUntil) {
+            await create_Log({
+              id: 0,
+              date_oper: new Date(),
+              user_id: userId,
+              severite: 'warn',
+              message: LOGIN_BLOCKED_MESSAGE,
+              contexte: JSON.stringify({ lockedUntil }),
+            }).catch(() => undefined);
+            const minutes = Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 60000));
+            logWarn(`Login refused for user "${userId}"`, `user id locked for ${minutes} more minute(s) after ${LOGIN_MAX_FAILURES} failed logins`);
+            throw new LoginRefused(`${LOGIN_CODE_LOCKED}:${minutes}`);
+          }
+
+          try {
+            const parsedCredentials = credentials_Schema.parse(credentials);
+            return await dbLogin(parsedCredentials);
+          }
+          catch (err) {
+            const rejected = err instanceof ZodError || (err instanceof Error && err.message === INVALID_CREDENTIALS);
+            if (!rejected) {
+              // Database or other technical error: not a failed login
+              logError('authorize', err);
+              throw new LoginRefused(LOGIN_CODE_UNAVAILABLE);
+            }
+            // Why it was refused: server log only (the browser always gets LOGIN_CODE_INVALID)
+            const reason = err instanceof ZodError
+              ? `invalid input (${err.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')})`
+              : err instanceof LoginRejectedError ? err.reason : 'invalid credentials';
+            logWarn(`Login failed for user "${userId}"`, reason);
+            // Failed attempts are logged (user id only, never the password), to spot password guessing
+            await create_Log({
+              id: 0,
+              date_oper: new Date(),
+              user_id: userId || null,
+              severite: 'warn',
+              message: LOGIN_FAILED_MESSAGE,
+              contexte: '',
+            }).catch(() => undefined);
+            // Same message whatever the reason (unknown user, wrong password, invalid input)
+            throw new LoginRefused(LOGIN_CODE_INVALID);
+          }
         }
-      }
-    }),
+      }),
+    ] : []),
     ...(entraConfigured ? [
       MicrosoftEntraID({
         clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
@@ -261,12 +270,17 @@ export const authConfig: NextAuthConfig = {
         const sessionUuid = uuid()
         const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_HOURS * 60 * 60 * 1000) // SESSION_MAX_AGE_HOURS after login
 
+        // Bind the session to the browser and IP address it is created from
+        const { userAgent, ip } = await getClientInfo()
+
         const createdSession = await prisma.session.create({
           data: { 
             // Only the hash is stored; the clear id goes into the encrypted cookie (token.sessionUuid)
             sessionToken : hashSessionToken(sessionUuid),
             userId: user.id,
             expires: expiresAt,
+            userAgent,
+            ipAddress: ip,
           }
         })
 
