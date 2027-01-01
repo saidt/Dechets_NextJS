@@ -1,11 +1,5 @@
-- https
 - Ajouter REGLEMENT_DECHET_RETOUR_DECHET
 - Ajouter un état de pointage des sorties déchets pour KarimJ
-- Refresh SORTIE_DECHET_DETAIL after Màj prix détail
-- Migration à Auth 5
 - Clé météo : NEXT_PUBLIC_OPENWEATHER_API_KEY est envoyée au navigateur ; une route serveur la cacherait.
-- Mot de passe oublié !?
-- Double authentification
-- Avertissement de modifications non enregistrées : le bouton Retour du navigateur ne le déclenche pas.
 
 Last commit to imacab: 39da50a

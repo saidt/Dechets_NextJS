@@ -84,6 +84,11 @@ const Sortie_Dechet_Show = () => {
   const [client_code_forceOpen, set_client_code_forceOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [majPrixDetailOpen, setMajPrixDetailOpen] = useState(false);
+  // update Sortie_Dechet_Detail  when "Màj prix détail" closes: the Détails list is remounted (key) and
+  
+  // fetches its rows again, with the new prices; page, sort and filters are kept
+  // (sessionStorage)
+  const [detailRefreshKey, setDetailRefreshKey] = useState(0);
   const [value, setValue] = useSessionStorageState(TAB_STORAGE_KEY, "1");
 
   function validate(sortie_Dechet: Sortie_Dechet_Type) : boolean {    
