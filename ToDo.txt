@@ -2,4 +2,4 @@
 - Ajouter un état de pointage des sorties déchets pour KarimJ
 - Clé météo : NEXT_PUBLIC_OPENWEATHER_API_KEY est envoyée au navigateur ; une route serveur la cacherait.
 
-Last commit to imacab: 39da50a
+Last commit to imacab: 44f6467

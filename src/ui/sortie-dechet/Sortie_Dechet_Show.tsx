@@ -84,10 +84,7 @@ const Sortie_Dechet_Show = () => {
   const [client_code_forceOpen, set_client_code_forceOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [majPrixDetailOpen, setMajPrixDetailOpen] = useState(false);
-  // update Sortie_Dechet_Detail  when "Màj prix détail" closes: the Détails list is remounted (key) and
-  
-  // fetches its rows again, with the new prices; page, sort and filters are kept
-  // (sessionStorage)
+  // update Sortie_Dechet_Detail  when "Màj prix détail" closes (the Détails list is remounted (key))
   const [detailRefreshKey, setDetailRefreshKey] = useState(0);
   const [value, setValue] = useSessionStorageState(TAB_STORAGE_KEY, "1");
 
@@ -499,14 +496,17 @@ const Sortie_Dechet_Show = () => {
             )}
             {canListDetails && (
               <TabPanel key={"3"} value={"3"}>
-                <Sortie_Dechet_Detail_Child />
+                <Sortie_Dechet_Detail_Child key={detailRefreshKey}/>
               </TabPanel>
             )}
           </TabContext>
           <Sortie_Dechet_Maj_Prix_Detail 
             numero={sortie_Dechet.numero}
             open={majPrixDetailOpen}
-            onClose={() => setMajPrixDetailOpen(false)}
+            onClose={() => {
+              setMajPrixDetailOpen(false);
+              setDetailRefreshKey((k) => k + 1);
+            }}
           />
         </>
       }
